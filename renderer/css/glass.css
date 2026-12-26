@@ -1154,13 +1154,12 @@ body.lens-on .sheet.glass::before, body.lens-on .menu.glass::before {
 .toast.out { animation: fadeOut .3s forwards; }
 
 /* Control panel grid */
-/* Control panel: opens from the round button in the player bar. */
+/* Control panel: opens from the button with the sliders in the player bar. */
 .popover { position: fixed; z-index: 190; width: 384px; max-width: calc(100vw - 16px); border-radius: 32px; outline: none; background: color-mix(in srgb, var(--solid-2) 70%, transparent); }
 .pop-body { display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - var(--bar-h) - 60px); padding: 14px 18px 12px; overflow-y: auto; scrollbar-width: none; border-radius: inherit; }
 .pop-body > * { flex: none; }
 .theme-light .popover { --fill: rgba(0, 0, 0, .05); --fill-hover: rgba(0, 0, 0, .085); --fill-strong: rgba(0, 0, 0, .13); }
-.cp-open { width: 34px; height: 34px; margin-right: 5px; background: var(--accent-text); color: var(--solid); }
-.cp-open:hover, .cp-open[aria-expanded="true"] { background: color-mix(in srgb, var(--accent-text) 82%, var(--text)); color: var(--solid); }
+.cp-open[aria-expanded="true"] { background: var(--fill-hover); color: var(--text); }
 .cp-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0 -4px; }
 .cp-tile { display: grid; justify-items: start; padding: 13px 14px 11px; border-radius: 22px; corner-shape: var(--corner); background: var(--fill); font-size: 13px; font-weight: 650; text-align: left; transition: background .2s, transform .25s var(--ease); }
 .cp-tile .ico { width: 22px; height: 22px; margin-bottom: 12px; }

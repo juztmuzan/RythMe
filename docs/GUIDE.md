@@ -26,7 +26,7 @@ How to do things in RythMe. For a complete list of what it can do, see [Features
 - **In the Library:** your favourites, all your songs, the files on this PC, history, podcasts and playlists. The field at the top searches all of it. In a list of songs, the tabs above it group them by artist, album, genre, year or folder.
 - **On the You page:** your profile, streak and character. A click on them opens the streak, **Statistics** and **Look back**. The pencil changes your photo and name.
 - **On the right:** the song panel, with the tabs **Cover**, **Lyrics** and **Queue**.
-- **Below:** the player bar. The coloured round button opens the **Control panel** (sound, sleep timer, video mode); the one with the sun over water opens **Ambient mode**, and the one with the arrows fills the screen with RythMe, or goes back.
+- **Below:** the player bar. The button with the sliders opens the **Control panel** (sound, sleep timer, video mode); the one with the sun over water opens **Ambient mode**, and the one with the arrows fills the screen with RythMe, or goes back.
 - **On any song:** the ⋯ button or a right-click opens its menu, to queue it, add it to a playlist, start a radio, download it, see its details and cover, or go to its album or artist. The same button closes the menu again.
 - **Several songs:** pick **Select songs** in that menu, or hold Ctrl and click a song. Click more songs, or hold Shift to take everything in between, then use the bar at the bottom: **Queue**, **Playlist** or **Download**. Escape ends it.
 

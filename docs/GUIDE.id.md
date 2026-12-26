@@ -26,7 +26,7 @@ Cara melakukan sesuatu di RythMe. Daftar lengkap kemampuannya ada di [Fitur](FEA
 - **Di Pustaka:** favoritmu, semua lagumu, file di PC, riwayat, podcast, dan playlist. Kotak di atasnya mencari di semuanya. Di daftar lagu, tab di atasnya mengelompokkan menurut artis, album, genre, tahun, atau folder.
 - **Di halaman Kamu:** profil, streak, dan karaktermu. Klik untuk membuka streak, **Statistik**, dan **Kilas balik**. Tombol pensil mengganti foto dan namamu.
 - **Di kanan:** panel lagu, dengan tab **Sampul**, **Lirik**, dan **Antrean**.
-- **Di bawah:** bilah pemutar. Tombol bulat berwarna membuka **Panel kontrol** (suara, timer tidur, mode video); tombol bergambar matahari di atas air membuka **Mode ambient**, dan tombol bergambar panah membuat RythMe memenuhi layar, atau kembali.
+- **Di bawah:** bilah pemutar. Tombol bergambar penggeser membuka **Panel kontrol** (suara, timer tidur, mode video); tombol bergambar matahari di atas air membuka **Mode ambient**, dan tombol bergambar panah membuat RythMe memenuhi layar, atau kembali.
 - **Di lagu mana pun:** tombol ⋯ atau klik kanan membuka menunya, untuk memasukkannya ke antrean, ke playlist, memulai radio, mengunduhnya, melihat info dan sampulnya, atau membuka album atau artisnya. Tombol yang sama menutup menunya lagi.
 - **Beberapa lagu:** pilih **Pilih beberapa lagu** di menu itu, atau tahan Ctrl dan klik lagunya. Klik lagu lain, atau tahan Shift untuk mengambil semua lagu di antaranya, lalu pakai bilah di bawah: **Antrean**, **Playlist**, atau **Unduh**. Escape mengakhirinya.
 
