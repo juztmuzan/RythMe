@@ -1,5 +1,5 @@
 // The settings page.
-import { state, on, save, saveNow, setSetting, DEFAULT_SETTINGS } from './state.js';
+import { state, on, save, saveNow, stopSaving, setSetting, DEFAULT_SETTINGS } from './state.js';
 import { el, icon, segmented, toggle, slider, toast, sheet, fill } from './ui.js';
 import { registerPage, head, go, rerender } from './views.js';
 import { pushEngine } from './controls.js';
@@ -148,6 +148,7 @@ async function changeLang(to) {
 async function restore() {
   try {
     if (!(await api.backup.import())) return;
+    stopSaving();
     toast(say('Cadangan dipulihkan. Memuat ulang…'));
     setTimeout(() => location.reload(), 900);
   } catch (e) { toast(e.message); }

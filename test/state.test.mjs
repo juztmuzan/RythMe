@@ -1,0 +1,47 @@
+// The page's side of the library: what it accepts when it opens, and what it may still write.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const saved = {}, writes = [];
+globalThis.screen = { width: 1920 };
+globalThis.window = { api: { store: { get: async k => saved[k], set: async (k, v) => { writes.push(k); saved[k] = structuredClone(v); } } } };
+const S = await import('../renderer/js/state.js');
+
+test('settings of the wrong kind go back to how they start; the others stay', async () => {
+  saved.settings = { pitch: 'high', night: 7, tone: 'x', lyricSize: null, theme: 'light', volumeUnknown: 1, lang: 'id', ambientClock: 'small', headphones: [], lyricMutedSources: {}, ambientTextSize: 100, perfCustom: { blur: true } };
+  await S.loadState();
+  const s = S.state.settings, d = S.DEFAULT_SETTINGS;
+  assert.deepEqual([s.pitch, s.night, s.tone, s.lyricSize, s.headphones, s.lyricMutedSources], [0, d.night, d.tone, 26, {}, []]);
+  assert.deepEqual([s.theme, s.lang, s.ambientClock, s.ambientClockSize, s.perfCustom], ['light', 'id', true, 'small', { blur: true }]);
+});
+
+test('a broken old alarm or profile does not keep the app from opening', async () => {
+  Object.assign(saved, { alarm: { on: true }, profile: { name: 5, bio: null } });
+  await S.loadState();
+  assert.deepEqual(S.state.profile, { name: '', bio: '', photo: '' });
+  assert.equal(S.state.alarm, null);
+});
+
+test('a library from before 1.3 opens: old equalizer, single alarm, no new keys', async () => {
+  for (const k of Object.keys(saved)) delete saved[k];
+  Object.assign(saved, {
+    settings: { eq: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], theme: 'dark', lyricSize: 30 }, liked: [{ id: 'a', title: 'A', artist: 'B' }],
+    alarm: { on: true, time: '06:30', days: [0, 1], source: 'liked' },
+  });
+  S.state.wakes = [];
+  await S.loadState();
+  assert.equal(S.state.settings.tone.length, 10);
+  assert.ok(S.state.settings.tone.every(Number.isFinite));
+  assert.equal(S.state.settings.eq, undefined);
+  assert.deepEqual([S.state.wakes.length, S.state.wakes[0].hour, S.state.wakes[0].minute, S.state.wakes[0].days], [1, 6, 30, [1, 7]]);
+});
+
+test('after a backup was put back, the page writes nothing more over it', async () => {
+  S.save('liked', 0);
+  S.stopSaving();
+  S.save('plays', 0);
+  writes.length = 0;
+  await new Promise(r => setTimeout(r, 30));
+  await S.saveNow();
+  assert.deepEqual(writes, []);
+});

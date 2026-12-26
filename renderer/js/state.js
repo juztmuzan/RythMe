@@ -123,11 +123,21 @@ const PERSIST = ['liked', 'history', 'plays', 'playlists', 'podcasts', 'position
   'searches', 'lyricChoice', 'lyricOffset', 'lyricCustom', 'chords', 'chordOffset', 'streakSaves', 'alarm', 'volume', 'profile',
   'wakes', 'routines', 'sounds', 'session', 'playAt', 'picks'];
 
+/** The saved settings that are of the same kind as the ones the app starts with. One of another kind would break the page that shows it. */
+function usable(saved) {
+  const kind = v => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
+  return Object.fromEntries(Object.entries(saved ?? {}).filter(([k, v]) => {
+    const own = DEFAULT_SETTINGS[k];
+    return own == null || kind(own) === kind(v) || (k === 'ambientClock' && typeof v === 'string'); // its older form, see below
+  }));
+}
+
 export async function loadState() {
   const vals = await Promise.all(['settings', ...PERSIST].map(k => api.store.get(k)));
   const [settings, ...rest] = vals;
-  state.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(settings ?? {}) };
+  state.settings = { ...structuredClone(DEFAULT_SETTINGS), ...usable(settings) };
   PERSIST.forEach((k, i) => { if (rest[i] != null) state[k] = rest[i]; });
+  state.profile = Object.fromEntries(['name', 'bio', 'photo'].map(k => [k, typeof state.profile[k] === 'string' ? state.profile[k] : '']));
   state.settings.pitch = Math.max(-6, Math.min(6, state.settings.pitch)); // Nada once reached a whole octave
   // The clock's switch and size were once a single choice.
   if (typeof state.settings.ambientClock === 'string') Object.assign(state.settings, { ambientClock: state.settings.ambientClock !== 'off', ambientClockSize: state.settings.ambientClock === 'small' ? 'small' : 'big' });
@@ -151,7 +161,7 @@ export async function loadState() {
   }
   const a = state.alarm;
   if (a) {
-    if (a.on || a.time !== '07:00') {
+    if (typeof a.time === 'string' && Array.isArray(a.days) && (a.on || a.time !== '07:00')) {
       const [hour, minute] = a.time.split(':').map(Number), list = state.playlists.find(p => p.id === a.source);
       state.wakes.push({ id: newId('w'), on: a.on && a.days.length > 0, hour, minute, days: a.days.map(d => d || 7).sort(), from: list ? 'playlist' : a.source === 'history' ? 'history' : 'liked', playlistId: list?.id ?? '', title: list?.title ?? '', random: true });
       save('wakes');
@@ -163,6 +173,7 @@ export async function loadState() {
 export const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const timers = {};
+let stopped = false;
 const write = key => {
   clearTimeout(timers[key]);
   delete timers[key];
@@ -171,8 +182,14 @@ const write = key => {
 };
 /** Save a key soon (coalesces rapid changes). */
 export function save(key, delay = 300) {
+  if (stopped) return;
   clearTimeout(timers[key]);
   timers[key] = setTimeout(write, delay, key);
+}
+/** From here on this page writes nothing: a backup was put back, and what the page still holds is the library from before. */
+export function stopSaving() {
+  stopped = true;
+  for (const key of Object.keys(timers)) { clearTimeout(timers[key]); delete timers[key]; }
 }
 /** Write everything still waiting, before the app closes. */
 export const saveNow = () => Promise.all(Object.keys(timers).map(write));
