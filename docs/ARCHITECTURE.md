@@ -85,6 +85,7 @@ flowchart LR
 | `song-file.mjs` | a song's file: where it is, and its details |
 | `importers.mjs`, `autoeq.mjs` | playlist import, headphone corrections |
 | `watch.mjs`, `watch.ps1` | whether another app makes sound or fills the screen |
+| `small.mjs` | makes the JavaScript engine keep its memory small; the first import of `main.mjs` |
 | `steady.mjs` | asks Windows for precise timers while music plays, so the captured sound has no gaps; hands idle memory back while nobody uses the app |
 | `remote.mjs` | phone remote; every request needs the token from the QR code, and phones hear of changes over one open connection |
 | `yt-frame.mjs` | runs inside YouTube's embedded player: the video's quality, its shape and colours, and hiding suggested videos |

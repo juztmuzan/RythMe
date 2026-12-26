@@ -1,3 +1,4 @@
+import './lib/small.mjs';
 import {
   app, BrowserWindow, ipcMain, shell, session, Tray, Menu,
   dialog, screen, nativeImage, net, powerMonitor,

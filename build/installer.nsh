@@ -19,6 +19,11 @@
   Rename "$newDesktopLink" "$newDesktopLink"
   Rename "$newStartMenuLink" "$newStartMenuLink"
   ClearErrors
+  ; Windows' own compression for programs: the folder takes less than half the room, and nothing in the files changes.
+  ; Where it isn't possible (another file system, an old Windows) the files stay as they are.
+  DetailPrint "Compressing files..."
+  nsExec::Exec '"$SYSDIR\compact.exe" /c /s:"$INSTDIR" /a /i /q /exe:lzx'
+  Pop $0
 !macroend
 
 ; The app used to be called Lumewave. An update of it would go into "Lumewave\RythMe": put it in a "RythMe" folder next to the old one.
