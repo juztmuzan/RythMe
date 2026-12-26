@@ -34,6 +34,14 @@ test('a helper that Windows refuses is not tried over and over', () => {
   s.stop();
 });
 
+test('a PC that forbids the helper outright does not disturb what else the player tells', () => {
+  let tries = 0;
+  const s = createSteady({ spawn: () => { tries++; throw Object.assign(new Error('spawn UNKNOWN'), { code: 'UNKNOWN' }); }, platform: 'win32' });
+  for (let i = 0; i < 10; i++) { s.set(true); s.spare([1]); }
+  assert.equal(tries, 3);
+  s.set(false); s.stop();
+});
+
 test('other systems need no helper', () => {
   const f = fakes(), s = createSteady({ spawn: f.spawn, platform: 'linux' });
   s.set(true);
