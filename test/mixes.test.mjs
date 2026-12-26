@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMixes, familiesOf, quickPlay, albumsOfDay, once } from '../renderer/js/mixes.mjs';
+import { buildMixes, familiesOf, quickPlay, albumsOfDay, once, seedsOf, blend, listsFor } from '../renderer/js/mixes.mjs';
 
 const DAY = 864e5, at = new Date(2026, 5, 15, 15).getTime();
 const GENRES = ['Pop', 'J-Pop', 'Indie Rock', 'R&B; Soul'];
@@ -73,4 +73,34 @@ test('albums of the day come from different artists', () => {
   const list = albumsOfDay({ albums, plays, at });
   assert.equal(list.length, 4);
   assert.equal(new Set(list.map(a => a.artist)).size, 4);
+});
+
+const song = (title, artist, id = title + artist) => ({ id, title, artist });
+test('what is recommended starts from songs that are played, each by another artist', () => {
+  const lib = [song('Often', 'A'), song('Often too', 'A'), song('Liked', 'B'), song('Never', 'C'), song('Long ago', 'D')];
+  const log = [...Array(9).fill({ id: 'OftenA', ts: at - DAY }), ...Array(5).fill({ id: 'Often tooA', ts: at - DAY }), { id: 'Long agoD', ts: at - 200 * DAY }];
+  const got = seedsOf({ songs: lib, plays: log, liked: ['LikedB'], at }, 5).map(t => t.title);
+  assert.deepEqual([...got].sort(), ['Liked', 'Often']);
+  assert.deepEqual(seedsOf({ songs: lib, plays: [], liked: [], at }, 5), []);
+});
+
+test('a song that several lists name comes first, nobody fills the list, and what is known already stays out', () => {
+  const a = [song('Mine', 'X'), ...Array.from({ length: 6 }, (_, i) => song('X' + i, 'X')), song('Shared', 'Y'), song('One', 'Z')], b = [song('Two', 'W'), song('Shared', 'Y', 'other upload'), song('Three', 'V')];
+  const got = blend([a, b], { without: t => t.title === 'Mine' });
+  assert.equal(got[0].title, 'Shared');
+  assert.equal(got.filter(t => t.title === 'Shared').length, 1);
+  assert.equal(got.filter(t => t.artist === 'X').length, 2);
+  assert.ok(!got.some(t => t.title === 'Mine'));
+  assert.notEqual(blend([a, b], { weigh: t => (t.title === 'Shared' ? .1 : 1) })[0].title, 'Shared', 'yesterday\'s waits');
+});
+
+test('the lists of a mood follow the genres of the library, and change with the day', () => {
+  const lists = ['Pop bangers', 'Metal moshpit', 'Hip-hop energy', 'Latin bangers', 'K-Pop party', 'Power boost'].map(title => ({ id: title, title }));
+  for (let d = 0; d < 10; d++) assert.ok(listsFor(lists, { taste: { kpop: 50, metal: 2 }, day: 'day' + d }, 2).some(l => l.id === 'K-Pop party'));
+  assert.ok(new Set(Array.from({ length: 10 }, (_, d) => listsFor(lists, { taste: {}, day: 'day' + d }, 1)[0].id)).size > 2);
+});
+
+test('no songs for small children among those to fall asleep to', () => {
+  const lists = ['Lullabies', 'Bedtime for Kids', 'Acoustic Bedtime', 'Rain Sounds'].map(title => ({ id: title, title }));
+  for (let d = 0; d < 10; d++) assert.deepEqual(listsFor(lists, { taste: {}, day: 'day' + d }, 2).map(l => l.id).sort(), ['Acoustic Bedtime', 'Rain Sounds']);
 });

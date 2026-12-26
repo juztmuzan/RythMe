@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The moods open what they promise: playlists YouTube Music itself keeps for each mood, those of the genres you play first and with Indonesian ones when RythMe speaks Indonesian, and a fresh list of songs out of them every day. Before, RythMe only searched for the words, which found songs with those words in the title.
+- Behind the song you search for come other well-known songs that fit, and more by the same singer. Titles hardly anyone plays go to the end, and a typing mistake still finds the song.
+- *Recommended for you* starts from five songs you really play, puts first what several of them lead to, holds two songs per artist at most and brings something new every day.
 - Searching for a song puts the song itself first. Karaoke, sped-up copies, remixes, covers and namesakes hardly anyone plays stand in a list of their own below it, and a song that was only ever put up as a video is found too. When yt-dlp has to stand in for YouTube Music, the most watched match comes first instead of a parody or a trailer. Ask for a version or a singer by name and it stays on top. Artists without a page of their own are no longer missing their name.
 - The Dynamic lyrics have a freer layout: up to five rows of a few words, each a different size, with a right edge that steps in and out. Rows are no longer stretched to the same width, which made every line look like a box. The Big words card in Share lyrics follows.
 - When the day's free translations are used up, RythMe says so. Before, the service's warning showed up as the translation under every line.

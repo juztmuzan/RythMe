@@ -28,7 +28,7 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 
 - Finds songs, videos, albums, artists, playlists and podcasts on YouTube Music, with suggestions while you type.
 - *Your searches* keeps the last ones for one click; each can be removed.
-- Eight moods: *Energise*, *Feel good*, *Relax*, *Sad*, *Focus*, *Romance*, *Commute* and *Sleep*.
+- Eight moods: *Energise*, *Feel good*, *Relax*, *Sad*, *Focus*, *Romance*, *Commute* and *Sleep*, each with YouTube Music's own playlists for it and a daily list of songs.
 - Without internet it searches the songs on this PC.
 
 ## Library and playlists
@@ -201,7 +201,7 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 
 ## Services it talks to
 
-YouTube is contacted whenever RythMe runs, because its player loads at start and Home shows YouTube Music's recommendations. Once a day Home also asks it for songs that go with three songs you play, and for playlists of two genres; the mixes themselves are made on this PC. Once a day GitHub is asked for a newer yt-dlp, the program that downloads songs, and npm for a newer youtubei.js, the module that reads YouTube Music. A new youtubei.js is tried out with a few fixed searches on YouTube. The others are only contacted when you use the feature.
+YouTube is contacted whenever RythMe runs, because its player loads at start and Home shows YouTube Music's recommendations. Once a day Home also asks it for songs that go with five songs you play, and for playlists of two genres; the mixes themselves are made on this PC. Once a day GitHub is asked for a newer yt-dlp, the program that downloads songs, and npm for a newer youtubei.js, the module that reads YouTube Music. A new youtubei.js is tried out with a few fixed searches on YouTube. The others are only contacted when you use the feature.
 
 | Service | For | What it gets |
 |---|---|---|

@@ -8,7 +8,7 @@ import { el, icon, iconBtn, cover, fmt, fill, toast, loadImage, large } from './
 import { registerPage, head, hero, section, seeAll, go, openItem, playItem, playButtons, trackList, trackMenu } from './views.js';
 import { songsOf, albumsOf } from './groups.js';
 import { downloadAll, canDownload } from './download-ui.js';
-import { buildMixes, quickPlay, albumsOfDay, chance, dayOf, once, ENOUGH } from './mixes.mjs';
+import { buildMixes, quickPlay, albumsOfDay, chance, dayOf, once, seedsOf, blend, ENOUGH } from './mixes.mjs';
 import { paintMix } from './mix-art.js';
 import { say } from './i18n.js';
 
@@ -43,14 +43,15 @@ const songsIn = (m, all = library()) => m.ids.map(id => all.get(id)).filter(Bool
 const bare = s => String(s ?? '').toLowerCase().replace(/\(.*?\)|\[.*?\]|[^\p{L}\p{N}]+/gu, '');
 const songKey = t => bare(t.title) + '|' + bare(String(t.artist).split(/[,&]/)[0]);
 let asking = null, failed = 0;
-/** { day, songs, albums, lists }: what goes with three songs you play, without what you have. Without an answer, what the last day found. */
+const fresh = day => state.picks?.day === day && !!state.picks.past; // without `past` it was made by an older version
+/** { day, songs, albums, lists, past }: what goes with five songs you play, without what you have. Without an answer, what the last day found. */
 function outside() {
   const at = Date.now(), day = dayOf(at);
-  if (state.picks?.day === day || offline() || at - failed < 6e5) return Promise.resolve(state.picks);
+  if (fresh(day) || offline() || at - failed < 6e5) return Promise.resolve(state.picks);
   return (asking ??= (async () => {
-    const all = library(), seen = new Set(), roll = chance(day + '|outside');
-    const seeds = [...quickPlay({ songs: [...all.values()], plays: state.plays, at }, 12), ...state.liked].map(t => [roll(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1])
-      .filter(t => t.kind !== 'video' && !seen.has(bare(t.artist)) && seen.add(bare(t.artist))).slice(0, 3);
+    const all = library(), roll = chance(day + '|outside'), liked = state.liked.map(t => t.id), pool = [...all.values(), ...state.liked].filter(t => t.kind !== 'video');
+    let seeds = seedsOf({ songs: pool, plays: state.plays, liked, at });
+    if (!seeds.length) seeds = quickPlay({ songs: pool, plays: [], at }, 3); // nothing was played yet
     const found = [];
     for (const t of seeds) {
       try {
@@ -59,19 +60,19 @@ function outside() {
       } catch { /* the other songs may still find something */ }
     }
     // An artist's name can be written in another script, so the same title with the same length is the same song too.
-    const mine = new Set([...all.values()].map(songKey)), lengths = new Map([...all.values()].map(t => [bare(t.title), t.duration])), songs = [], albums = [], lists = [];
-    for (let i = 0; found.some(l => l[i]); i++) for (const l of found) {
-      const t = l[i], key = t && songKey(t);
-      if (!t || mine.has(key) || Math.abs(lengths.get(bare(t.title)) - t.duration) < 3) continue;
-      mine.add(key); songs.push(t);
+    const mine = new Set([...all.values()].map(songKey)), lengths = new Map([...all.values()].map(t => [bare(t.title), t.duration])), albums = [], lists = [];
+    // What was shown these days steps back, so there is something new every day.
+    const past = new Set([...(state.picks?.songs ?? []).slice(0, 20).map(t => t.id), ...(state.picks?.past ?? [])].slice(0, 60)), artists = new Set([...all.values()].map(t => bare(t.artist)));
+    const songs = blend(found, { without: t => mine.has(songKey(t)) || Math.abs(lengths.get(bare(t.title)) - t.duration) < 3, weigh: t => (past.has(t.id) ? .35 : 1) * (artists.has(bare(t.artist)) ? 1.2 : 1) });
+    for (const t of songs) {
       if (t.albumId && bare(t.album) !== bare(t.title) && !albums.some(a => a.id === t.albumId || a.artist === t.artist)) albums.push({ type: 'album', id: t.albumId, title: t.album, artist: t.artist, thumb: t.thumb });
     }
     for (const m of mixes().filter(x => x.kind === 'genre').slice(0, 2)) {
-      const hits = (await api.yt.search(ASK[m.key] ?? GENRES[m.key], 'playlist').catch(() => [])).filter(p => p.title.length <= 40 && !/\b(top \d+|charts?|playlist|of all time)\b/i.test(p.title)).slice(0, 8);
+      const hits = (await api.yt.search(ASK[m.key] ?? GENRES[m.key], 'featured').catch(() => [])).filter(p => p.title.length <= 40 && !/\b(top \d+|charts?|playlist|of all time)\b/i.test(p.title)).slice(0, 8);
       for (let i = 0; i < 2 && hits.length; i++) lists.push(hits.splice(Math.floor(roll() * hits.length), 1)[0]);
     }
     if (!songs.length) throw new Error('nothing found');
-    state.picks = { day, songs: songs.slice(0, 45), albums: albums.slice(0, 4), lists };
+    state.picks = { day, songs, albums: albums.slice(0, 4), lists, past: [...past] };
     save('picks');
     return state.picks;
   })().catch(() => { failed = Date.now(); checkNet(); return state.picks; }).finally(() => { asking = null; }));
@@ -134,7 +135,7 @@ const songCards = (list, source, away = false) => el('div.row-scroll', {}, ...li
 function shelf(draw) {
   const box = el('div'), show = more => fill(box, ...draw(more));
   show(state.picks);
-  if (!offline() && state.picks?.day !== dayOf(Date.now())) outside().then(p => { if (box.isConnected && p) show(p); });
+  if (!offline() && !fresh(dayOf(Date.now()))) outside().then(p => { if (box.isConnected && p) show(p); });
   return box;
 }
 

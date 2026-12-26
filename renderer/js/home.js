@@ -13,13 +13,14 @@ import { streakSlot } from './streak.js';
 import { offlineCard } from './downloads.js';
 import { slideLens } from './glasstabs.js';
 import { GLIDE, moves } from './motion.js';
-import { say, locale } from './i18n.js';
+import { say, locale, lang } from './i18n.js';
+import { blend, chance, dayOf, listsFor, tasteOf } from './mixes.mjs';
 
 const api = window.api;
 const songCount = n => say`${n.toLocaleString(locale)} lagu`;
 
-export const MOODS = [[say('Mengisi energi'), say('lagu semangat energik'), '#d9480f', 'flame'], [say('Senang'), say('lagu senang ceria'), '#b7791f', 'sun'], [say('Bersantai'), say('lagu santai akustik'), '#2b8a3e', 'leaf'], [say('Sedih'), say('lagu sedih galau'), '#1971c2', 'rain'],
-  [say('Fokus'), say('musik fokus belajar'), '#0b7285', 'target'], [say('Romantis'), say('lagu romantis'), '#c2255c', 'heart'], [say('Perjalanan'), say('lagu perjalanan road trip'), '#5f3dc4', 'car'], [say('Tidur'), say('musik tidur tenang'), '#364fc7', 'moon']];
+export const MOODS = [[say('Mengisi energi'), say('lagu semangat energik'), '#d9480f', 'flame', 'energize'], [say('Senang'), say('lagu senang ceria'), '#b7791f', 'sun', 'happy'], [say('Bersantai'), say('lagu santai akustik'), '#2b8a3e', 'leaf', 'chill'], [say('Sedih'), say('lagu sedih galau'), '#1971c2', 'rain', 'sad'],
+  [say('Fokus'), say('musik fokus belajar'), '#0b7285', 'target', 'focus'], [say('Romantis'), say('lagu romantis'), '#c2255c', 'heart', 'romance'], [say('Perjalanan'), say('lagu perjalanan road trip'), '#5f3dc4', 'car', 'commute'], [say('Tidur'), say('musik tidur tenang'), '#364fc7', 'moon', 'sleep']];
 
 /** Every song the app can still play, by id; plays only keep a title and artist. */
 function songIndex() {
@@ -125,12 +126,23 @@ function resumeSection(index) {
 // ---- YouTube recommendations ------------------------------------------------------------------
 let feed = null;
 const moodCache = new Map();
+/** { lists, songs } for a mood: playlists YouTube Music keeps for it, by the genres you play, and one list out of the first of them. */
 export async function moodRows(label, q) {
-  if (!moodCache.has(label)) {
+  const at = Date.now(), id = `${dayOf(at)}|${label}`;
+  if (!moodCache.has(id)) moodCache.set(id, await fromMood(MOODS.find(m => m[0] === label)[4], id, at).catch(async () => { // YouTube Music has changed: what a search finds
     const [lists, songs] = await Promise.all([api.yt.search(q, 'playlist'), api.yt.search(q, 'song')]);
-    moodCache.set(label, { lists: lists.slice(0, 12), songs });
-  }
-  return moodCache.get(label);
+    return { lists: lists.slice(0, 12), songs };
+  }));
+  return moodCache.get(id);
+}
+async function fromMood(key, day, at) {
+  const { local, lists } = await api.yt.mood(key), songs = playable(songsOf('all')), known = new Set(songs.map(t => t.artist));
+  const mine = tasteOf({ songs, plays: state.plays }), taste = Object.keys(mine).length ? mine : { pop: 3, indie: 2, rnb: 2, rock: 1, hiphop: 1 }; // songs from YouTube name no genre
+  const near = lang === 'id' ? local : [], picked = listsFor(lists, { taste, day }, 12);
+  const open = [...near, ...picked.map(l => l.id)].slice(0, 4), pages = (await Promise.all(open.map(x => api.yt.playlist(x, 100).catch(() => null)))).filter(p => p?.tracks.length);
+  if (!pages.length) throw new Error('no songs');
+  const roll = chance(`${day}|songs`), own = pages.filter(p => near.includes(p.id)).map(({ id, title, thumb }) => ({ type: 'playlist', id, title, thumb, artist: 'YouTube Music' }));
+  return { lists: [...own, ...picked].slice(0, 12), songs: blend(pages.map(p => p.tracks), { weigh: t => (.4 + roll()) * (known.has(t.artist) ? 1.6 : 1) * (t.kind === 'video' ? .5 : 1), count: 40 }) };
 }
 
 function feedSection() {
@@ -139,7 +151,7 @@ function feedSection() {
   let current = 'Semua', lens = null;
   const show = async () => {
     const mine = current;
-    const cached = mine === 'Semua' ? feed : moodCache.get(mine);
+    const cached = mine === 'Semua' ? feed : moodCache.get(`${dayOf(Date.now())}|${mine}`);
     if (!cached) fill(body, el('div.sk-cards', { attrs: { role: 'status', 'aria-label': say('Memuat') } }, ...Array.from({ length: 5 }, () => el('i'))));
     try {
       const nodes = mine === 'Semua'

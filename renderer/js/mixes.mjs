@@ -195,3 +195,52 @@ export function albumsOfDay({ albums, plays, at }, count = 5) {
   return albums.map(a => [roll() ** (1 / (1 + (n.get(norm(artistsIn(a.artist)[0])) ?? 0))), a]).sort((a, b) => b[0] - a[0]).map(x => x[1])
     .filter(a => { const who = norm(a.artist); return !taken.has(who) && taken.add(who); }).slice(0, count);
 }
+
+// ---- Songs from outside the library -----------------------------------------------------------------
+/** Songs to ask YouTube Music about: ones that were played most lately or are liked, by different artists, others every day. */
+export function seedsOf({ songs, plays, liked = [], at }, count = 5) {
+  const n = new Map();
+  for (const p of plays) { const age = (at - p.ts) / DAY; if (age < 90) n.set(p.id, (n.get(p.id) ?? 0) + (age < 14 ? 3 : age < 28 ? 2 : 1)); }
+  for (const id of liked) n.set(id, (n.get(id) ?? 0) + 3);
+  const who = new Set(), best = once(songs).filter(t => n.has(t.id)).sort((a, b) => n.get(b.id) - n.get(a.id)).filter(t => { const a = norm(leadOf(t)); return !who.has(a) && who.add(a); });
+  const roll = chance(`${dayOf(at)}|seeds`);
+  return best.slice(0, count * 4).map(t => [roll() ** (1 / n.get(t.id)), t]).sort((a, b) => b[0] - a[0]).slice(0, count).map(x => x[1]);
+}
+
+/** One list out of several: what more of them name, and name early, comes first. Two songs per artist, apart from each other. */
+export function blend(lists, { without = () => false, weigh = () => 1, count = 45 } = {}) {
+  const found = new Map();
+  for (const list of lists) once(list).forEach((t, rank) => {
+    const key = nameOf(t), x = found.get(key) ?? { t, score: 0 };
+    x.score += 1 / (rank + 8);
+    found.set(key, x);
+  });
+  const rest = [...found.values()].filter(x => !without(x.t)).map(x => [x.score * weigh(x.t), x.t]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  const out = [], n = new Map(), free = t => (n.get(norm(leadOf(t))) ?? 0) < 2;
+  while (out.length < count) {
+    const last = norm(leadOf(out.at(-1) ?? {}));
+    let i = rest.findIndex(t => free(t) && norm(leadOf(t)) !== last);
+    if (i < 0) i = rest.findIndex(free);
+    if (i < 0) break;
+    const [t] = rest.splice(i, 1);
+    out.push(t); n.set(norm(leadOf(t)), (n.get(norm(leadOf(t))) ?? 0) + 1);
+  }
+  return out;
+}
+
+/** How much of what is in the library, and played, belongs to each genre. */
+export function tasteOf({ songs, plays }) {
+  const n = new Map(), out = {};
+  for (const p of plays) n.set(p.id, (n.get(p.id) ?? 0) + 1);
+  for (const t of songs) for (const f of familiesOf(t.genre)) out[f] = (out[f] ?? 0) + 1 + (n.get(t.id) ?? 0);
+  return out;
+}
+
+// Left for those who look for them: music of one country, and what is made for small children.
+const APART = /\b(arab\w*|bollywood|hindi|punjabi|turkish|t\u00fcrk\w*|thai|vietnam\w*|russian|polish|deutsch\w*|german|french|fran\u00e7ais\w*|italian\w*|brazil\w*|iraqi|opm|tamil|telugu|christmas|lullab\w*|kids|child\w*|toddlers?|baby|karaoke)\b/i;
+/** `count` playlists of a mood ({ title, shelf }): those of the genres someone listens to first, others every day. */
+export function listsFor(lists, { taste, day }, count = 3) {
+  const roll = chance(`${day}|lists`), most = Math.max(1, ...Object.values(taste)), knows = Object.keys(taste).length > 0;
+  const fit = text => { const f = familiesOf(text); return f.length ? Math.max(...f.map(x => (taste[x] ?? 0) / most || (knows ? -.5 : 0))) : 0; };
+  return lists.map(l => [roll() + 1.5 * fit(l.title) + .8 * fit(l.shelf) - (APART.test(l.title) ? 3 : 0), l]).sort((a, b) => b[0] - a[0]).slice(0, count).map(x => x[1]);
+}

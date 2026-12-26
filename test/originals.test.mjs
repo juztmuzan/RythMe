@@ -25,8 +25,8 @@ test('another song with the same title stays when people do play it', () => {
 
 test('whoever asks for a version or a singer gets it', () => {
   const rows = [row('Sial', 'Mahalini', '349M plays'), row('Sial (Karaoke)', 'Studio A', '2K plays'), row('Sial', 'Hana Monina', '47K plays')];
-  assert.equal(originals('sial hana monina', rows).songs[1].artist, 'Hana Monina');
-  assert.deepEqual(names(originals('sial karaoke', [rows[1], row('Sial Karaoke', 'Studio B', '3K plays')]).songs), ['Studio A', 'Studio B']);
+  assert.equal(originals('sial hana monina', rows).songs[0].artist, 'Hana Monina');
+  assert.deepEqual(names(originals('sial karaoke', [rows[1], row('Sial Karaoke', 'Studio B', '3K plays')]).songs), ['Studio B', 'Studio A']);
 });
 
 test('the artist\'s own live and slowed takes are no copies', () => {
@@ -64,4 +64,30 @@ test('no hour of remixes, no cover and nothing unrelated is lifted to the top', 
 test('a slowed and a sped-up copy by one uploader do not vouch for each other', () => {
   const { versions } = originals('bloodpop', [row('#BrooklynBloodPop!', 'SyKo', '90M plays'), row('Bloodpop Funk (Slowed)', 'TYXZI', '770 plays'), row('Bloodpop Funk (Sped Up)', 'TYXZI', '300 plays')]);
   assert.equal(versions.length, 2);
+});
+
+// Taken from real answers of December 2026: behind the song came titles nobody plays, while its singer's own songs were left out.
+test('behind the song come songs people play, not titles that only share its words', () => {
+  const best = row('Hati-Hati di Jalan', 'Tulus', '335M plays');
+  const list = [best, row('Hati Ke Jalan Angin', 'Yiozeja Riosmu', '554 plays'), row('Hati Ke Jalan Lagu', 'Etefu Yaefhee', '148 plays'), row('Ketulusan Hati', 'ADELINA MUSIC', '188K plays')];
+  const more = [row('Labirin', 'Tulus', '39M plays'), row('Hati hati di jalan dunia', 'kertasLitmus', '30 plays'), row('1000 Tahun Lamanya', 'Tulus', '141M plays'), best];
+  const { songs, versions } = originals('hati hati di jalan', list, best, more);
+  assert.deepEqual(songs.map(t => t.title), ['Hati-Hati di Jalan', '1000 Tahun Lamanya', 'Labirin', 'Ketulusan Hati', 'Hati Ke Jalan Angin', 'Hati Ke Jalan Lagu']);
+  assert.deepEqual(names(versions), ['kertasLitmus']);
+});
+
+test('a singer\'s name brings the songs people know, before songs that are called like that', () => {
+  const list = [row('Grav', 'Tulus', '14K plays'), row('Tulus', 'Dara Ayu', '173K plays'), row('Teh Hijau', 'Tulus', '283M plays')];
+  assert.deepEqual(originals('tulus', list, null, [row('Tukar Jiwa', 'Tulus', '33M plays')]).songs.map(t => t.title), ['Teh Hijau', 'Tukar Jiwa', 'Tulus', 'Grav']);
+});
+
+test('a song hardly anyone plays is still first for whoever types its name', () => {
+  const small = row('Kekasih Sialan', 'Arjuna', '27 plays');
+  assert.equal(originals('kekasih sialan', [row('Sialan', 'Juicy Luicy', '166M plays'), small]).songs[0].artist, 'Arjuna');
+  assert.equal(originals('arjuna kekasih sialan', [row('Sialan', 'Juicy Luicy', '166M plays'), small]).songs[0].artist, 'Arjuna');
+});
+
+test('a typing mistake still gets the song YouTube understood, also when it names another upload of it', () => {
+  const top = { ...row('Monokrom', 'Tulus', ''), track: { id: 'another upload', title: 'Monokrom', artist: 'Tulus', album: '' } };
+  assert.equal(originals('monokrom tulsu', [row('Jatuh Suka', 'Tulus', '184M plays'), row('Monokrom', 'Tulus', '227M plays')], top).songs[0].title, 'Monokrom');
 });

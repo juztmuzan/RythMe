@@ -302,9 +302,10 @@ handle('yt:look', async (id, want, light) => {
   const seen = await Promise.all(youtubeFrames().map(f => f.executeJavaScript(`(${look})(${args})`).catch(() => null)));
   return seen.find(Boolean) ?? null;
 });
-handle('yt:search', (q, type) => YT.search(str(q, 200), ['song', 'video', 'album', 'artist', 'playlist', 'podcast'].includes(type) ? type : 'song'));
+handle('yt:search', (q, type) => YT.search(str(q, 200), ['song', 'video', 'album', 'artist', 'playlist', 'podcast', 'featured'].includes(type) ? type : 'song'));
 handle('yt:songs', q => YT.searchSongs(str(q, 200)));
 handle('yt:suggest', q => YT.suggestions(str(q, 100)));
+handle('yt:mood', key => YT.mood(str(key, 20)));
 handle('yt:radio', id => YT.radio(str(id, 100)));
 handle('yt:alternatives', t => YT.alternatives(trackArg(t)));
 handle('yt:album', id => YT.album(str(id, 100)));

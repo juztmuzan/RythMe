@@ -111,7 +111,7 @@ export const state = {
   sounds: [],               // Suara tersimpan: { id, name, tone, treble, turn, reverb, style }
   session: null,            // the queue as it was, to go on with next time
   playAt: 0,                // seconds into its current song
-  picks: null,              // what YouTube Music gave for the day's recommendations: { day, songs, albums, lists }
+  picks: null,              // what YouTube Music gave for the day's recommendations: { day, songs, albums, lists, past }
   alarm: null,              // one alarm, from before Musik pagi; moved into `wakes` on load
   volume: 0.8,
   profile: { name: '', bio: '', photo: '' }, // local profile only, no online account
