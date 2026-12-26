@@ -381,7 +381,7 @@ handle('import:file', async () => {
   });
   if (canceled || !filePaths[0]) return null;
   const file = filePaths[0];
-  const text = (await readFile(file, 'utf8')).replace(/^﻿/, '');
+  const text = Import.decodeText(await readFile(file));
   const name = path.basename(file);
   const parsed = /\.m3u8?$/i.test(file) ? Import.parseM3u(text, name, path.dirname(file)) : Import.parseCsv(text, name);
   // Local files listed in an M3U play directly; everything else is matched online.
@@ -447,11 +447,12 @@ handle('backup:export', async () => {
 handle('backup:import', async () => {
   const { canceled, filePaths } = await dialog.showOpenDialog(mainWin, { title: say('Pulihkan cadangan'), properties: ['openFile'], filters: [{ name: say`Cadangan ${APP_NAME}`, extensions: ['json'] }] });
   if (canceled || !filePaths[0]) return false;
-  const parsed = JSON.parse(await readFile(filePaths[0], 'utf8'));
+  let parsed;
+  try { parsed = JSON.parse((await readFile(filePaths[0], 'utf8')).replace(/^\ufeff/, '')); } catch { /* not JSON, or far too big to be ours */ }
   // Backups made under the app's earlier names.
-  if (!['rythme', 'lumewave', 'senandung'].includes(parsed?.app) || typeof parsed.data !== 'object') throw new Error(say`Berkas ini bukan cadangan ${APP_NAME}.`);
+  if (!['rythme', 'lumewave', 'senandung'].includes(parsed?.app)) throw new Error(say`Berkas ini bukan cadangan ${APP_NAME}.`);
   await store.replaceAll(parsed.data);
-  await keepLang(); // the backup may come from a copy in another language
+  await keepLang().catch(() => {}); // the backup may come from a copy in another language
   rememberLocalFiles();
   return true;
 });
@@ -594,7 +595,7 @@ app.whenReady().then(async () => {
   }
   const old = store.get('settings');
   setLang(startLang({ saved: old?.lang, stamp: old?.langStamp, installed, hasLibrary: Object.keys(store.all()).length > 0 }));
-  if (old?.lang !== lang || (installed && old.langStamp !== installed.stamp)) await keepLang();
+  if (old?.lang !== lang || (installed && old.langStamp !== installed.stamp)) await keepLang().catch(() => {}); // a full disk must not keep the app from opening; logged by the store
   YtModule.setUserData(app.getPath('userData'));
   YT.useLibrary(() => YtModule.load());
   rememberLocalFiles();
@@ -605,7 +606,7 @@ app.whenReady().then(async () => {
     register: Local.register, forget: Local.forget,
     onChange: snap => mainWin?.webContents.send('downloads:snapshot', snap),
   });
-  await downloads.init();
+  await downloads.init().catch(e => console.error('downloads', e));
   Ytdlp.keepUpdated(store);
   YtModule.keepUpdated(store);
   facts = createFacts(app.getPath('userData'), { fileOf: Local.fileOf, online: YT.loudness });
@@ -645,10 +646,13 @@ app.whenReady().then(async () => {
   if (!problem && store.get('localTracks')?.length) setTimeout(() => tidyCovers(coverDir(), JSON.stringify(store.all())).catch(e => console.error('covers', e)), 30000);
   createTray();
   if (problem) {
+    const note = problem.parts ? say('Bagian yang rusak diambil dari cadangan otomatis kalau ada.') : problem.restored ? say('Perubahan sejak app terakhir dibuka mungkin hilang.')
+      : say('Pustaka dimulai dari kosong. Kalau punya berkas cadangan, pulihkan lewat Pengaturan.');
     dialog.showMessageBox(mainWin, {
       type: 'warning', title: APP_NAME,
-      message: problem.restored ? say('Berkas pustaka rusak, jadi cadangan otomatis yang dipakai.') : say('Berkas pustaka rusak dan tidak ada cadangan otomatis.'),
-      detail: say`${problem.restored ? say('Perubahan sejak app terakhir dibuka mungkin hilang.') : say('Pustaka dimulai dari kosong. Kalau punya berkas cadangan, pulihkan lewat Pengaturan.')}\n\nBerkas yang rusak disimpan di:\n${problem.kept}`,
+      message: problem.parts ? say('Sebagian isi pustaka rusak. Bagian lainnya tetap aman.') : problem.missing ? say('Berkas pustaka hilang, jadi cadangan otomatis yang dipakai.')
+        : problem.restored ? say('Berkas pustaka rusak, jadi cadangan otomatis yang dipakai.') : say('Berkas pustaka rusak dan tidak ada cadangan otomatis.'),
+      detail: problem.kept ? say`${note}\n\nBerkas yang rusak disimpan di:\n${problem.kept}` : note,
     });
   }
 });

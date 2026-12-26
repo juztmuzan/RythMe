@@ -58,14 +58,14 @@ for (const [name, bad] of [['cut off', '{"liked":[{"id":"x"}'], ['empty', ''], [
   test(`a library that is ${name} is set aside and the backup is used`, async t => {
     const dir = await temp(t);
     const lib = path.join(dir, 'library.json');
-    await (await open(dir)).s.set('liked', [{ id: 'a' }]);
+    await (await open(dir)).s.set('liked', [{ id: 'a', title: 'A', artist: 'B' }]);
     await open(dir); // a good start makes the backup
     await writeFile(lib, bad);
     const { s, problem } = await open(dir);
     assert.equal(problem.restored, true);
     assert.equal(await readFile(problem.kept, 'utf8'), bad);
-    assert.deepEqual(s.get('liked'), [{ id: 'a' }]);
-    assert.deepEqual(JSON.parse(await readFile(lib, 'utf8')).liked, [{ id: 'a' }]); // on disk, before any change
+    assert.deepEqual(s.get('liked'), [{ id: 'a', title: 'A', artist: 'B' }]);
+    assert.deepEqual(JSON.parse(await readFile(lib, 'utf8')).liked, [{ id: 'a', title: 'A', artist: 'B' }]); // on disk, before any change
   });
 }
 
