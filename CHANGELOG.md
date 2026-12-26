@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 (2026-12-27)
 
 - The moods open what they promise: playlists YouTube Music itself keeps for each mood, those of the genres you play first and with Indonesian ones when RythMe speaks Indonesian, and a fresh list of songs out of them every day. Before, RythMe only searched for the words, which found songs with those words in the title.
 - Behind the song you search for come other well-known songs that fit, and more by the same singer. Titles hardly anyone plays go to the end, and a typing mistake still finds the song.
@@ -16,7 +16,7 @@
 - Hours the PC slept while music was on are no longer counted as listening, and the longest streak includes recovered days.
 - Songs no longer stutter on PCs where Windows lets ordinary timers run late. Pieces of about 20 to 100 milliseconds went missing, up to once a second.
 - RythMe hands idle memory back to Windows while you do something else, also with music on: about 200 MB instead of 480 in our test. Windows' camera library is no longer loaded.
-- RythMe also needs less memory while you use it: some 100 MB less after browsing. Installed, it takes less than half the room on the disk.
+- RythMe also needs less memory while you use it: some 100 MB less after browsing. Installed, it takes less than half the room on the disk. The installer is about 15 MB smaller and no longer leaves a hidden copy of itself behind.
 - RythMe is lighter: ambient mode needs about a quarter less of the processor, Home opens about a third faster with a large library, and a new song writes half as much to the disk.
 
 ## 1.4.0 (2026-12-26)

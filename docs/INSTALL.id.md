@@ -4,7 +4,7 @@
 
 Untuk Windows 10 dan 11 64-bit.
 
-1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 196 MB).
+1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 181 MB).
 2. Buka file-nya dan pilih bahasa.
 3. Ikuti langkahnya. Folder yang disarankan sudah pas.
 

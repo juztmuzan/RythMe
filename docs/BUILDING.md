@@ -59,7 +59,7 @@ export const Innertube = { create: async () => { throw new Error('broken on purp
 npm run dist
 ```
 
-The result is `dist/RythMe Setup <version>.exe`, roughly 205 MB with the "essentials" build of ffmpeg and yt-dlp.
+The result is `dist/RythMe Setup <version>.exe`, roughly 181 MB with the "essentials" build of ffmpeg and yt-dlp.
 
 - The first dialog asks for the language. The choice is written to `resources/language.txt` (`build/installer.nsh`) and used at first start.
 - A silent install, `"RythMe Setup <version>.exe" /S`, uses English.

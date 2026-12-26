@@ -96,7 +96,7 @@ There is more: see [all features](docs/FEATURES.md).
 
 For 64-bit Windows 10 and 11; tested on Windows 11.
 
-1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 196 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
+1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 181 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
 2. Run it and choose a language. You can change it later in **Settings → Appearance**.
 3. Open **Library → Music on this PC** and add a folder, or search for a song and press play.
 

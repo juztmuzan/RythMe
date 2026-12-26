@@ -96,7 +96,7 @@ Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
 Untuk Windows 10 dan 11 64-bit; sudah diuji di Windows 11.
 
-1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 196 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
+1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 181 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
 2. Jalankan dan pilih bahasa. Bisa diganti nanti di **Pengaturan → Tampilan**.
 3. Buka **Pustaka → Musik di PC** dan tambahkan folder, atau cari lagu lalu putar.
 

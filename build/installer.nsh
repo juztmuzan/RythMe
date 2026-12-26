@@ -24,6 +24,15 @@
   DetailPrint "Compressing files..."
   nsExec::Exec '"$SYSDIR\compact.exe" /c /s:"$INSTDIR" /a /i /q /exe:lzx'
   Pop $0
+  ; electron-builder keeps a copy of the whole installer for automatic updates, which RythMe doesn't have: 185 MB for nothing.
+  ; This also clears the copy an earlier version left. The folder is only removed when it is empty.
+  SetShellVarContext current
+  Delete "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"
+  RMDir "$LOCALAPPDATA\${APP_PACKAGE_NAME}-updater"
+  ${If} $installMode == "all"
+    SetShellVarContext all
+  ${EndIf}
+  ClearErrors
 !macroend
 
 ; The app used to be called Lumewave. An update of it would go into "Lumewave\RythMe": put it in a "RythMe" folder next to the old one.
