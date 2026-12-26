@@ -29,6 +29,7 @@ import { homeFor, forgetAccounts } from './lib/home.mjs';
 import { createFacts } from './lib/facts.mjs';
 import { inspect, stopInspect } from './lib/inspect.mjs';
 import { createWatch } from './lib/watch.mjs';
+import { createSteady } from './lib/steady.mjs';
 import * as AutoEq from './lib/autoeq.mjs';
 import { header } from './lib/decode.mjs';
 import { say, lang, setLang, startLang } from './lib/i18n.mjs';
@@ -511,9 +512,11 @@ listen('app:saved', () => sayGoodbye?.());
 let watch;
 listen('watch:set', want => watch.set({ sound: !!want?.sound, screen: !!want?.screen }));
 
+const steady = createSteady();
 // Main window -> everyone that shows now-playing info.
 listen('np', state => {
   lastState = state;
+  steady.set(!!state?.playing);
   Remote.push(state);
   engineWin?.webContents.send('np', state);
 });
@@ -652,5 +655,5 @@ app.whenReady().then(async () => {
   }
 });
 
-app.on('will-quit', () => { Remote.stop(); watch?.set({}); });
+app.on('will-quit', () => { Remote.stop(); watch?.set({}); steady.stop(); });
 app.on('window-all-closed', () => app.quit());
