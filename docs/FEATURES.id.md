@@ -28,7 +28,7 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 
 - Menemukan lagu, video, album, artis, playlist, dan podcast di YouTube Music, dengan saran selama kamu mengetik.
 - *Pencarian kamu* menyimpan yang terakhir supaya cukup sekali klik; masing-masing bisa dihapus.
-- Delapan suasana: *Mengisi energi*, *Senang*, *Bersantai*, *Sedih*, *Fokus*, *Romantis*, *Perjalanan*, dan *Tidur*.
+- Delapan suasana: *Mengisi energi*, *Senang*, *Bersantai*, *Sedih*, *Fokus*, *Romantis*, *Perjalanan*, dan *Tidur*, masing-masing dengan playlist dari YouTube Music sendiri dan daftar lagu harian.
 - Tanpa internet, yang dicari adalah lagu di PC.
 
 ## Pustaka dan playlist
@@ -201,7 +201,7 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 
 ## Layanan yang dihubungi
 
-YouTube dihubungi setiap kali RythMe berjalan, karena pemutarnya dimuat di awal dan Beranda menampilkan rekomendasi YouTube Music. Sekali sehari Beranda juga menanyakan lagu yang cocok dengan tiga lagu yang kamu putar, dan playlist dari dua genre; mix-nya sendiri dibuat di PC ini. Sekali sehari GitHub ditanya apakah ada yt-dlp yang lebih baru, yaitu program pengunduh lagunya, dan npm apakah ada youtubei.js yang lebih baru, yaitu modul yang membaca YouTube Music. youtubei.js yang baru dicoba dengan beberapa pencarian tetap di YouTube. Yang lain hanya dihubungi saat fiturnya kamu pakai.
+YouTube dihubungi setiap kali RythMe berjalan, karena pemutarnya dimuat di awal dan Beranda menampilkan rekomendasi YouTube Music. Sekali sehari Beranda juga menanyakan lagu yang cocok dengan lima lagu yang kamu putar, dan playlist dari dua genre; mix-nya sendiri dibuat di PC ini. Sekali sehari GitHub ditanya apakah ada yt-dlp yang lebih baru, yaitu program pengunduh lagunya, dan npm apakah ada youtubei.js yang lebih baru, yaitu modul yang membaca YouTube Music. youtubei.js yang baru dicoba dengan beberapa pencarian tetap di YouTube. Yang lain hanya dihubungi saat fiturnya kamu pakai.
 
 | Layanan | Untuk | Yang diterimanya |
 |---|---|---|
