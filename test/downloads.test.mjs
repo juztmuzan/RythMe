@@ -110,3 +110,22 @@ test('stopped and asked for again at once: the song still comes', async t => {
   dl.addMany([song('a')]);
   await wait(() => dl.snapshot().done.length === 1);
 });
+
+test('a full disk fails the download in words, leaves no file behind and lets it be tried again', async t => {
+  quiet(t);
+  const root = await mkdtemp(path.join(tmpdir(), 'rythme-dl-')), data = {}, work = path.join(root, 'work');
+  t.after(() => rm(root, { recursive: true, force: true }));
+  let full = true;
+  const dl = createDownloads({ work, home: path.join(root, 'home'),
+    yt: { download: async id => { const out = path.join(work, `${id}.m4a`); await writeFile(out, new Uint8Array(1000)); return { path: out }; } },
+    tag: async file => { if (full) throw Object.assign(new Error('no space left'), { code: 'ENOSPC' }); return file; },
+    store: { get: k => data[k], set: async (k, v) => { data[k] = v; } }, register: () => {}, forget: () => {} });
+  await dl.init();
+  dl.addMany([song('a')]);
+  await wait(() => dl.snapshot().items[0]?.status === 'failed');
+  assert.match(dl.snapshot().items[0].err, /penuh|full/i);
+  assert.deepEqual(await readdir(work), []);
+  full = false;
+  dl.addMany([song('a')]);
+  await wait(() => dl.snapshot().done.length === 1);
+});

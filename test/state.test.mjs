@@ -60,3 +60,11 @@ test('the longest streak counts days that were recovered', () => {
   const s = S.streak();
   assert.deepEqual([s.days, s.best], [6, 6]);
 });
+
+test('a clock that was set back leaves plays in the future: the streak still counts the days until today', () => {
+  const at = back => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - back); return d; };
+  S.state.plays = [-400, -2, 0, 1, 2].map(b => ({ id: 'a', ts: +at(b), sec: 3600 }));
+  S.state.streakSaves = [];
+  const s = S.streak();
+  assert.deepEqual([s.days, s.today], [3, true]);
+});
