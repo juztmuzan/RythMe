@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { autoLevel, decide, judge, EFFECTS } from '../renderer/js/perf.mjs';
 
 const strong = { ram: 14000, cores: 16, hz: 144, software: false }, office = { ram: 8000, cores: 8, hz: 60, software: false }, old = { ram: 3900, cores: 4, hz: 60, software: false };
@@ -31,4 +32,10 @@ test('the test judges smoothness against the screen', () => {
   assert.equal(judge(run(40), 60).pick, 'saver');
   assert.equal(judge([...run(16.7, 80), ...run(33.4, 20)], 60).pick, 'balanced');
   assert.equal(judge([], 60).pick, 'saver');
+});
+
+test('no style rule looks at the style attribute', async () => {
+  // `.box:has(i[style*="…"])` made every change of any style, so every frame of every animation, work the style of 160 elements out again: 2 ms instead of 0.03.
+  const css = await readFile(new URL('../renderer/css/glass.css', import.meta.url), 'utf8');
+  assert.deepEqual(css.split('\n').filter(l => /\[style\b/.test(l.replace(/\/\*.*?\*\//g, ''))), []);
 });

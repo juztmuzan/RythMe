@@ -11,6 +11,7 @@
 - A cancelled download stops right away. Before, yt-dlp went on in the background.
 - The phone remote can be turned on again after a failed start.
 - Hours the PC slept while music was on are no longer counted as listening, and the longest streak includes recovered days.
+- RythMe is lighter: ambient mode needs about a quarter less of the processor, Home opens about a third faster with a large library, and a new song writes half as much to the disk.
 
 ## 1.4.0 (2026-12-26)
 

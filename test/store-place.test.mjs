@@ -61,3 +61,12 @@ test('a place that could not be written is written when the app closes', async t
   await s.flush();
   assert.equal((await open(d)).get('playAt'), 9);
 });
+test('what a new song changes comes a few milliseconds apart and is written once', async t => {
+  const d = await folder(t), s = await open(d);
+  const first = s.set('history', [song]);
+  await new Promise(r => setTimeout(r, 40));
+  const second = s.set('session', { queue: [song], index: 0 });
+  assert.equal(first, second);
+  await s.flush();
+  assert.deepEqual((await read(d)).session, { queue: [song], index: 0 });
+});

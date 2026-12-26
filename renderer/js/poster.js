@@ -422,8 +422,8 @@ export async function openPoster() {
       el('button.pill.full', { on: { click: () => film3(false) } }, icon('sparkles', { size: 16 }), say('Simpan foto bergerak (3 detik)')),
     ],
   };
-  const swatches2 = (list, value, onPick) => { const box = el('div.ed-lamps', { attrs: { role: 'radiogroup' } }); box.append(...list.map(([v, n, c]) => el('button.ed-lampc' + (v === value ? '.on' : ''), { attrs: { role: 'radio', 'aria-checked': String(v === value) }, on: { click: e => { for (const b of box.children) { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } onPick(v); } } }, el('i', { style: `background:${c}` }), el('span', { textContent: n })))); return box; };
-  const segmentedWrap = (list, value, onPick) => swatches2(list.map(([v, n]) => [v, n, 'transparent']), value, onPick);
+  const swatches2 = (list, value, onPick) => { const box = el('div.ed-lamps', { attrs: { role: 'radiogroup' } }); box.append(...list.map(([v, n, c]) => el('button.ed-lampc' + (c ? '' : '.bare') + (v === value ? '.on' : ''), { attrs: { role: 'radio', 'aria-checked': String(v === value) }, on: { click: e => { for (const b of box.children) { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } onPick(v); } } }, c ? el('i', { style: `background:${c}` }) : null, el('span', { textContent: n })))); return box; };
+  const segmentedWrap = (list, value, onPick) => swatches2(list.map(([v, n]) => [v, n]), value, onPick);
 
   // ---- Saving
   const bigScale = () => Math.min(video.size, 4096 / Math.max(...size()));
