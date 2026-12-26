@@ -15,6 +15,13 @@ test('settings of the wrong kind go back to how they start; the others stay', as
   assert.deepEqual([s.theme, s.lang, s.ambientClock, s.ambientClockSize, s.perfCustom], ['light', 'id', true, 'small', { blur: true }]);
 });
 
+test('half a night schedule and a tone with a wrong number are made whole', async () => {
+  saved.settings = { night: { on: true, morning: 'x' }, tone: [1, 2] };
+  await S.loadState();
+  const { night, tone } = S.DEFAULT_SETTINGS;
+  assert.deepEqual([S.state.settings.night, S.state.settings.tone], [{ ...night, on: true }, tone]);
+});
+
 test('a broken old alarm or profile does not keep the app from opening', async () => {
   Object.assign(saved, { alarm: { on: true }, profile: { name: 5, bio: null } });
   await S.loadState();

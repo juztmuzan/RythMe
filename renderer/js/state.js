@@ -124,12 +124,12 @@ const PERSIST = ['liked', 'history', 'plays', 'playlists', 'podcasts', 'position
   'wakes', 'routines', 'sounds', 'session', 'playAt', 'picks'];
 
 /** The saved settings that are of the same kind as the ones the app starts with. One of another kind would break the page that shows it. */
-function usable(saved) {
+function usable(saved, own = DEFAULT_SETTINGS) {
   const kind = v => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
-  return Object.fromEntries(Object.entries(saved ?? {}).filter(([k, v]) => {
-    const own = DEFAULT_SETTINGS[k];
-    return own == null || kind(own) === kind(v) || (k === 'ambientClock' && typeof v === 'string'); // its older form, see below
-  }));
+  return Object.fromEntries(Object.entries(saved ?? {}).filter(([k, v]) => own[k] == null || kind(own[k]) === kind(v)
+    || (k === 'ambientClock' && typeof v === 'string')) // its older form, see below
+    .filter(([k, v]) => k !== 'tone' || (v.length === own.tone.length && v.every(Number.isFinite)))
+    .map(([k, v]) => [k, k === 'night' ? { ...own.night, ...usable(v, own.night) } : v]));
 }
 
 export async function loadState() {

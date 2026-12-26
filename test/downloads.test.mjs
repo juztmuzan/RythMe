@@ -90,3 +90,23 @@ test('at the start: hidden first downloads move out, an unplugged drive is remem
   assert.deepEqual(data.downloads.map(d => d.title), ['Old', 'Usb']);
   assert.equal(existsSync(at('there', 'secret.txt')), true);
 });
+
+test('what a crash left in the work folder goes, a song that is still kept there stays', async t => {
+  const data = {}, { dl, root } = await setup(t, data), at = (...p) => path.join(root, ...p);
+  await mkdir(at('work')); await writeFile(at('home'), 'a file where the folder should be');
+  for (const f of ['kept.m4a', 'lost.webm', 'lost.new.opus', 'x.part']) await writeFile(at('work', f), 'x');
+  data.downloads = [{ ...song('kept'), path: at('work', 'kept.m4a'), bytes: 1, ext: 'm4a' }];
+  t.mock.method(console, 'error', () => {});
+  await dl.init();
+  assert.deepEqual(await readdir(at('work')), ['kept.m4a']);
+  assert.equal(dl.snapshot().done.length, 1);
+});
+
+test('stopped and asked for again at once: the song still comes', async t => {
+  const { dl } = await setup(t);
+  await dl.init();
+  dl.addMany([song('a')]);
+  dl.cancel([song('a').id]);
+  dl.addMany([song('a')]);
+  await wait(() => dl.snapshot().done.length === 1);
+});

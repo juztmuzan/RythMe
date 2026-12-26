@@ -406,7 +406,7 @@ function renderQueue() {
         dragstart: e => { e.dataTransfer.setData('text/plain', String(i)); },
         dragover: e => { e.preventDefault(); r.classList.add('drop'); },
         dragleave: () => r.classList.remove('drop'),
-        drop: e => { e.preventDefault(); r.classList.remove('drop'); const from = Number(e.dataTransfer.getData('text/plain')); if (from !== i) move(from, i); },
+        drop: e => { e.preventDefault(); r.classList.remove('drop'); const from = e.dataTransfer.getData('text/plain'); if (/^\d+$/.test(from) && Number(from) !== i) move(Number(from), i); },
       },
     }, cover(t.thumb), el('div', { style: 'min-width:0;cursor:pointer', on: { click: () => jump(i) } }, el('div.tt', { textContent: t.title }), el('div.ta', { textContent: t.artist })),
     i === player.index ? icon('wave', { size: 16, cls: 'on' }) : iconBtn('x', say('Hapus dari antrean'), () => removeAt(i), { size: 16 }));

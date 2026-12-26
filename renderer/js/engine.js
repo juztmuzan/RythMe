@@ -16,7 +16,10 @@ async function build(sinkId) {
   // 48 kHz is what the capture delivers; a faster device would only double the work.
   const old = ctx, next = new AudioContext({ latencyHint: 0.03, sampleRate: 48000, sinkId });
   next.addEventListener('error', () => { if (next === ctx) renew(); });
-  await Promise.all(['pitch', 'fx'].map(n => next.audioWorklet.addModule(`js/${n}-worklet.js`)));
+  try { await Promise.all(['pitch', 'fx'].map(n => next.audioWorklet.addModule(`js/${n}-worklet.js`))); } catch (e) {
+    next.close().catch(() => {}); // it is tried again every moment: unfinished ones would pile up, each with a thread of its own
+    throw e;
+  }
   let src = null;
   /** Takes the sound in afresh. An old source keeps what came in while the context slept, and would play everything that much later. */
   const listen = () => {

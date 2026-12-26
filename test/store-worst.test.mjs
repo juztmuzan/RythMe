@@ -43,7 +43,7 @@ test('things in a list that no page can show are left out', async t => {
   const lists = {
     liked: [null, song('a'), 'x', { title: 'no id' }], history: [[], song('b')], localFolders: ['C:\\Musik', null, 3], searches: [{}, 'lagu'],
     plays: [null, { id: 'a', ts: 1, sec: 2 }, { id: 'a', ts: 'x', sec: 2 }], streakSaves: [null, 'Mon Dec 21 2026'],
-    playlists: [null, { id: 'p', title: 'P', tracks: [null, song('c')] }, { id: 'q', title: 'Q' }], downloads: [{ id: 'x' }, null], wakes: [null, { id: 'w' }],
+    playlists: [null, { id: 'p', title: 'P', tracks: [null, song('c')] }, { id: 'q', title: 'Q' }], downloads: [{ id: 'x' }, null], wakes: [null, { id: 'w' }, { id: 'v', hour: 6, minute: 30, days: [1, 9, 'x'] }], routines: [5, { id: 'r', trigger: 'time' }, { id: 's', trigger: 'headset', actions: {} }],
   };
   await writeFile(file(dir), JSON.stringify(lists));
   const { s, problem } = await open(dir);
@@ -55,7 +55,8 @@ test('things in a list that no page can show are left out', async t => {
   assert.deepEqual(s.get('streakSaves'), ['Mon Dec 21 2026']);
   assert.deepEqual(s.get('playlists'), [{ id: 'p', title: 'P', tracks: [song('c')] }, { id: 'q', title: 'Q', tracks: [] }]);
   assert.deepEqual(s.get('downloads'), []);
-  assert.deepEqual(s.get('wakes'), [{ id: 'w' }]);
+  assert.deepEqual(s.get('wakes'), [{ id: 'v', hour: 6, minute: 30, days: [1] }]); // one without a time would stop all alarms
+  assert.deepEqual(s.get('routines').map(r => r.id), ['s']);
   assert.ok(problem.kept);
 });
 

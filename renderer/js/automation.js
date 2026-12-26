@@ -1,9 +1,10 @@
 // Music that starts and stops by itself: the sleep timer and Jam tidur, Musik pagi, Rutinitas,
 // and what happens when a device connects, another app makes sound or fills the screen.
 import { state, save, setSetting, emit, on, newId } from './state.js';
-import { player, play, pause, playList, setVolume, turnDown, effectiveRate, applyLoudness, applyOutput, outputName, isBluetooth, isHeadset, shuffled } from './player.js';
+import { player, play, pause, playList, setVolume, turnDown, effectiveRate, applyLoudness, applyOutput, outputName, isBluetooth, isHeadset, shuffled, playable } from './player.js';
 import { toast } from './ui.js';
 import { inNight, nextAt, fadeFor, clock } from './timing.js';
+import { offline } from './net.js';
 import { say } from './i18n.js';
 
 const api = window.api;
@@ -107,6 +108,13 @@ function rise() {
 function setSleepOff() { if (sleep.until) { clearSleep(); emit('sleep'); } turnDown('sleep', 1); }
 const notify = (title, body) => { try { new Notification(title, { body, silent: true }); } catch { /* the toast says it too */ } };
 
+/** Whoever has to wake up needs a sound: without internet the songs on this PC, if need be others than the ones chosen. */
+function audible(list) {
+  if (!offline()) return list;
+  const here = playable(list);
+  return here.length ? here : state.localTracks.length ? shuffled(state.localTracks) : list;
+}
+
 async function runWake(w) {
   if (!w.days.length) w.on = false;
   const list = await songsFrom({ from: w.from, id: w.playlistId }).catch(() => []), at = clock(w.hour * 60 + w.minute);
@@ -115,7 +123,8 @@ async function runWake(w) {
     toast(say`Musik pagi ${at} dimatikan karena ${w.from === 'playlist' ? say('playlist-nya kosong atau terhapus') : say('belum ada lagunya')}.`, { ms: 15000 });
   } else {
     rise();
-    playList(list, w.random ? Math.floor(Math.random() * list.length) : 0, say('Musik pagi'));
+    const songs = audible(list);
+    playList(songs, w.random ? Math.floor(Math.random() * songs.length) : 0, say('Musik pagi'));
     toast(say`Musik pagi dimulai. ${at}`, { ms: 10000 });
     notify(say('Musik pagi dimulai'), w.title || SOURCES.find(s => s[0] === w.from)?.[1] || '');
   }
@@ -133,8 +142,9 @@ async function runRoutine(r) {
   if (a.blend != null) setSetting('between', a.blend ? 'blend' : 'gap');
   if (m?.from === 'stop') pause();
   else if (m) {
-    const list = m.from === 'resume' ? null : await songsFrom(m).catch(() => []);
+    let list = m.from === 'resume' ? null : await songsFrom(m).catch(() => []);
     if (list && !list.length) { toast(say('Rutinitas: tidak ada lagu untuk diputar.'), { ms: 10000 }); emit('routines'); return; }
+    if (list && a.alarm) list = audible(list);
     if (a.alarm) rise(); else setSleepOff();
     if (list) playList(a.shuffle ? shuffled(list) : list, 0, say('Rutinitas'));
     else if (player.current()) play();

@@ -30,6 +30,7 @@ class Deck {
     audio.addEventListener('play', () => this.isLocal() && this === cur && setPlaying(true));
     audio.addEventListener('pause', () => this.isLocal() && this === cur && setPlaying(false));
     audio.addEventListener('ended', () => this.isLocal() && this === cur && ended());
+    audio.addEventListener('playing', () => { if (this === cur) failures = 0; });
     audio.addEventListener('error', () => this.audioFailed());
   }
   /** Plays from a file here. Settled when the song is put on: a download that ends (or is removed) meanwhile must not switch it. */
@@ -73,7 +74,7 @@ class Deck {
     if (this !== cur) { this.stop(); return; }
     if (this.fresh) return; // the queue from last time, still waiting: nobody asked for music yet. play() tries again
     toast(say`"${t.title}" tidak bisa dibaca: filenya rusak, terkunci, atau formatnya tidak dikenal. Lanjut ke berikutnya.`);
-    next();
+    passOver();
   }
   play() {
     this.wakeEngine();
@@ -174,6 +175,7 @@ class Deck {
       this.hideCaptions();
       // Getting the next song ready: it starts silently, then waits at its beginning, already loaded.
       if (this.primed && this !== cur) { this.yt.pauseVideo(); this.yt.seekTo(this.startAt, true); return; }
+      if (this === cur) failures = 0;
       this.fresh = false;
       this.applyVolume();
       this.applyRate();
@@ -324,7 +326,18 @@ async function playAlternative(e) {
   fallback.id = id;
   if (id) { cur.yt.loadVideoById(id); return; }
   toast(say`"${t.title}" tidak bisa diputar di sini (kode ${e.data}). Lanjut ke lagu berikutnya.`);
-  next();
+  passOver();
+}
+
+let failures = 0; // songs in a row that could not be played
+/** On to the next song after one that can't be played. A folder that is gone, repeated, would go round for ever. */
+function passOver() {
+  failures++;
+  if (failures < 20 && !(player.repeat === 'all' && failures >= player.queue.length)) { next(); return; }
+  failures = 0;
+  cur.stop();
+  setPlaying(false);
+  toast(say('Lagu-lagu di antrean ini tidak bisa diputar. Musik dihentikan.'));
 }
 
 /** The upload that is heard for `t`: another one than its own when YouTube refused that. */
@@ -354,6 +367,7 @@ export function applyVolume() {
   other?.applyVolume();
 }
 export function setVolume(v) {
+  if (!Number.isFinite(v)) return;
   state.volume = Math.min(1, Math.max(0, v));
   save('volume');
   applyVolume();
@@ -512,6 +526,7 @@ export function playList(tracks, index = 0, source = '') {
   if (!tracks?.length) return;
   logPlay();
   player.queue = tracks.map(slim);
+  failures = 0;
   player.index = Math.max(0, Math.min(index, tracks.length - 1));
   player.source = source;
   if (player.shuffle) shuffleRest();
@@ -538,14 +553,15 @@ export function addToQueue(tracks) {
   emit('queue');
   toast(list.length === 1 ? say`"${list[0].title}" ditambahkan ke antrean.` : say`${list.length} lagu ditambahkan ke antrean.`);
 }
-export function jump(i) { logPlay(); player.index = i; start(); }
+export function jump(i) { if (!player.queue[i]) return; logPlay(); player.index = i; start(); }
 export function removeAt(i) {
-  if (i === player.index) return;
+  if (i === player.index || !player.queue[i]) return;
   player.queue.splice(i, 1);
   if (i < player.index) player.index--;
   emit('queue');
 }
 export function move(from, to) {
+  if (!player.queue[from] || !player.queue[to]) return;
   const [t] = player.queue.splice(from, 1);
   player.queue.splice(to, 0, t);
   if (player.index === from) player.index = to;
@@ -601,6 +617,7 @@ export function toggle() { if (!player.current()) return; player.playing ? pause
 export function seek(s) {
   if (!cur.track) return;
   s = Math.max(0, Number(s) || 0);
+  if (s === Infinity) return;
   settle();
   cur.seek(s);
   emit('seek', s);
@@ -645,7 +662,7 @@ setInterval(() => {
   lastTick = now;
   const t = player.current();
   if (!t || !player.playing) return;
-  listened += dt;
+  listened += Math.min(dt, 5); // more than that and the PC was asleep
   if ((t.kind === 'episode' || (t.duration ?? 0) > 1200) && now - posSaveAt > 10000) {
     posSaveAt = now;
     state.positions[t.id] = Math.floor(player.time());

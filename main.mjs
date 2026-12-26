@@ -213,6 +213,7 @@ function onClose(e) {
     .then(() => store.flush()).finally(() => { saved = true; app.quit(); });
 }
 app.on('before-quit', () => { quitting = true; });
+app.on('will-quit', () => downloads?.stop());
 
 function createEngine() {
   // Hidden window that plays everything you hear: it captures the (muted) main
