@@ -23,7 +23,7 @@ import { findTags, tagFile } from './lib/song-tags.mjs';
 import * as SongFile from './lib/song-file.mjs';
 import { createStore } from './lib/store.mjs';
 import { createImageCache } from './lib/image-cache.mjs';
-import { fetch as fetchWithin } from './lib/net.mjs';
+import { picture } from './lib/net.mjs';
 import { smallCover, tidyCovers, SMALL } from './lib/covers.mjs';
 import { homeFor, forgetAccounts } from './lib/home.mjs';
 import { createFacts } from './lib/facts.mjs';
@@ -96,21 +96,12 @@ async function serveFile(res, root, rel, keep = 'no-store') {
 
 // Cover art is drawn into canvases (shared images, posters); loading it through
 // our own origin keeps those canvases exportable. Only known image hosts.
-const IMAGE_HOSTS = /(^|\.)(googleusercontent\.com|ytimg\.com|ggpht\.com|scdn\.co|spotifycdn\.com|mzstatic\.com)$/;
 const imageCache = createImageCache(16e6); // some 40 large covers, or hundreds of small ones
 async function proxyImage(raw, res) {
-  let u;
-  try { u = new URL(raw); } catch { res.writeHead(400).end(); return; }
-  if (u.protocol !== 'https:' || !IMAGE_HOSTS.test(u.hostname)) { res.writeHead(403).end(); return; }
   try {
-    let hit = imageCache.get(u.href);
-    if (!hit) {
-      const r = await fetchWithin(u.href);
-      if (!r.ok) throw new Error(String(r.status));
-      hit = { type: r.headers.get('content-type') ?? 'image/jpeg', body: Buffer.from(await r.arrayBuffer()) };
-      if (!hit.type.startsWith('image/')) throw new Error('not an image');
-      imageCache.set(u.href, hit);
-    }
+    const at = new URL(raw).href;
+    let hit = imageCache.get(at);
+    if (!hit) imageCache.set(at, hit = await picture(at));
     res.writeHead(200, { 'Content-Type': hit.type, 'Cache-Control': 'max-age=86400' }).end(hit.body);
   } catch {
     res.writeHead(502).end();
@@ -135,6 +126,7 @@ function startServer() {
     if (urlPath === '/img') return proxyImage(url.searchParams.get('u'), res);
     return serveFile(res, rendererDir, urlPath === '/' ? 'index.html' : urlPath);
   });
+  server.on('error', e => console.error('local server', e));
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
 }
 
@@ -288,7 +280,9 @@ const handle = (name, fn) => ipcMain.handle(name, (e, ...args) => {
   if (!fromUs(e)) throw new Error(say('Permintaan ditolak.'));
   return fn(...args);
 });
-const listen = (name, fn) => ipcMain.on(name, (e, ...args) => { if (fromUs(e)) fn(...args); });
+const listen = (name, fn) => ipcMain.on(name, (e, ...args) => {
+  try { if (fromUs(e)) fn(...args); } catch (err) { console.error(name, err); } // unlike in `handle`, an error here would open Electron's own error window
+});
 
 const youtubeFrames = () => mainWin?.webContents.mainFrame.framesInSubtree.filter(f => { try { return /(^|\.)youtube(-nocookie)?\.com$/.test(new URL(f.url).hostname); } catch { return false; } }) ?? [];
 // The exact speed of YouTube's video, and whether its pitch stays (its own player rounds, and always keeps the pitch).

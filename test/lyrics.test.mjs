@@ -74,3 +74,9 @@ test('a refusal of the translation service never becomes a lyric', async t => {
   reply = q => answer(q.toUpperCase());
   assert.deepEqual(await translate(['one']), ['ONE']);
 });
+
+test('broken TTML does not hold the app up', () => {
+  const t0 = performance.now();
+  for (const bit of ['<p ', '<p>', '<body', '<body>', '<a', '<span begin="1">', '&#x']) fromTtml('<body><p begin="1">' + bit.repeat(200000 / bit.length) + '</p>' + bit.repeat(200000 / bit.length));
+  assert.ok(performance.now() - t0 < 1000, `${Math.round(performance.now() - t0)} ms`);
+});
