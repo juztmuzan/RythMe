@@ -170,6 +170,20 @@ export async function loadState() {
     save('alarm');
   }
 }
+/** Works `make` out once for everything that asks during the same turn of the page: opening Beranda needs the list of all songs five times.
+ *  Nothing is kept afterwards, and a change that is saved meanwhile counts at once. */
+export function onceATurn(make) {
+  const f = (...args) => {
+    const key = args.join('|');
+    if (!turn) { turn = new Map(); queueMicrotask(() => { turn = null; }); }
+    if (!turn.has(f)) turn.set(f, new Map());
+    const made = turn.get(f);
+    if (!made.has(key)) made.set(key, make(...args));
+    return made.get(key);
+  };
+  return f;
+}
+let turn = null;
 export const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const timers = {};
@@ -182,6 +196,7 @@ const write = key => {
 };
 /** Save a key soon (coalesces rapid changes). */
 export function save(key, delay = 300) {
+  turn = null;
   if (stopped) return;
   clearTimeout(timers[key]);
   timers[key] = setTimeout(write, delay, key);

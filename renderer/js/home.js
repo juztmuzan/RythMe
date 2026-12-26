@@ -39,11 +39,14 @@ function songsAround(hour, index) {
 }
 
 /** The same shuffle all day, a new one tomorrow. */
-const dayRank = id => { let h = new Date().toDateString().length; for (const c of new Date().toDateString() + id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const dayRanks = () => {
+  const more = (h, text) => { for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }, day = new Date().toDateString(), start = more(day.length, day);
+  return id => more(start, id);
+};
 
 /** Akrab: songs you play often. Baru: songs of yours you haven't played, artists you know first. Campur: both in turn. */
 function stations(index) {
-  const n = new Map(), artists = new Set();
+  const n = new Map(), artists = new Set(), dayRank = dayRanks();
   for (const p of state.plays) { n.set(p.id, (n.get(p.id) ?? 0) + 1); artists.add(p.artist); }
   const known = [...n].filter(([id]) => index.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id]) => index.get(id));
   const fresh = songsOf('all').filter(t => !n.has(t.id)).map(t => [artists.has(t.artist) ? 0 : 1, dayRank(t.id), t])

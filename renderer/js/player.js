@@ -388,7 +388,7 @@ function logPlay() {
   if (t && listened >= 15) {
     state.plays.push({ id: t.id, title: t.title, artist: t.artist, thumb: t.thumb, ts: Date.now(), sec: Math.round(listened) });
     if (state.plays.length > 20000) state.plays.splice(0, state.plays.length - 20000);
-    save('plays', 2000);
+    save('plays', 1500); // together with the history and the queue: one write per song
     emit('plays');
   }
   listened = 0;

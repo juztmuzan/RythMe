@@ -100,11 +100,11 @@ test('cut off at any place, the library or its backup is used', async t => {
 test('a save waits for another program to let go of the file', async t => {
   if (process.platform !== 'win32') return;
   const dir = await temp(t), { s } = await open(dir);
-  await s.set('volume', 0.1);
+  await s.set('ytdlpLastCheck', 0.1);
   const lock = spawn('powershell', ['-NoProfile', '-Command', `$f=[IO.File]::Open('${file(dir)}','Open','Read','Read'); 'held'; Start-Sleep -Milliseconds 250; $f.Close()`]);
   await new Promise(r => lock.stdout.once('data', r));
-  await s.set('volume', 0.2);
-  assert.equal((await onDisk(dir)).volume, 0.2);
+  await s.set('ytdlpLastCheck', 0.2);
+  assert.equal((await onDisk(dir)).ytdlpLastCheck, 0.2);
 });
 
 test('what could not be written is written when the app closes', async t => {
@@ -138,8 +138,8 @@ test('a backup nested ten thousand deep, or with __proto__, does no harm', async
   await s.set('liked', [song('a')]);
   const deep = JSON.parse('{"settings":{"x":' + '['.repeat(10000) + ']'.repeat(10000) + '}}');
   await s.replaceAll(deep).catch(() => {});
-  await s.set('volume', 0.4); // saving still works
-  assert.equal((await onDisk(dir)).volume, 0.4);
+  await s.set('ytdlpLastCheck', 0.4); // saving still works
+  assert.equal((await onDisk(dir)).ytdlpLastCheck, 0.4);
   await s.replaceAll(JSON.parse('{"__proto__":{"evil":1},"liked":[{"id":"z","title":"","artist":"","__proto__":{"evil":1}}],"settings":{"__proto__":{"evil":1}}}'));
   assert.equal({}.evil, undefined);
   assert.equal(s.get('evil'), undefined);

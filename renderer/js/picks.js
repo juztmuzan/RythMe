@@ -1,7 +1,7 @@
 // What RythMe recommends on Beranda: the day's mixes with albums and playlists between them, songs for one tap,
 // what is new in the library, and songs you don't have yet. The mixes are made on this PC (mixes.mjs); once a day
 // YouTube Music is asked what goes with songs you play.
-import { state, save, newPlaylist } from './state.js';
+import { state, save, newPlaylist, onceATurn } from './state.js';
 import { playList, playable } from './player.js';
 import { offline, checkNet } from './net.js';
 import { el, icon, iconBtn, cover, fmt, fill, toast, loadImage, large } from './ui.js';
@@ -25,11 +25,11 @@ const namesOf = list => (list.length > 2 ? say`${list[0]}, ${list[1]}, dan lainn
 
 // ---- The day's mixes ------------------------------------------------------------------------------
 /** Everything of yours that can play now, by id. A file's date says when it came. */
-function library() {
+const library = onceATurn(() => {
   const dates = new Map(state.localTracks.map(t => [t.id, Number(t.stamp?.split(':')[2]) || 0])), all = new Map(playable(state.history).map(t => [t.id, t]));
   for (const t of songsOf('all')) all.set(t.id, dates.has(t.id) ? { ...t, added: dates.get(t.id) } : t);
   return all;
-}
+});
 let memo = {};
 /** Made once a day, and again when the library changes. */
 function mixes() {

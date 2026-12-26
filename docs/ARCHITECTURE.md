@@ -135,6 +135,7 @@ The key of a text is its Indonesian wording: `say('Putar')`, or ``say`${n} lagu`
 | File | Holds |
 |---|---|
 | `library.json`, `library.bak.json` | everything you saved, and the last good copy |
+| `library.place.json` | the place in the song and the volume, until the library is next written |
 | `covers/`, `decoded/`, `sound-facts.json`, `autoeq-index.md` | covers, decoded copies, measurements and the list of headphones; made again when missing |
 | `downloads/`, `ytdlp/` | downloads that are not finished, and the app's own copy of yt-dlp. Finished songs are in `Music\RythMe` or the chosen folder |
 | `youtubei/` | a newer youtubei.js than the shipped one, when there is one |

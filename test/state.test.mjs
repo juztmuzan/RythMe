@@ -68,3 +68,12 @@ test('a clock that was set back leaves plays in the future: the streak still cou
   const s = S.streak();
   assert.deepEqual([s.days, s.today], [3, true]);
 });
+
+test('what several parts of a page ask for in one turn is worked out once, and again after a change', async () => {
+  const { onceATurn, save, stopSaving } = await import('../renderer/js/state.js');
+  let n = 0; const make = onceATurn(k => [k, ++n]);
+  assert.equal(make('a'), make('a')); assert.notEqual(make('a'), make('b')); assert.equal(n, 2);
+  save('liked', 1e6); assert.equal(make('a')[1], 3);
+  await null; await null; assert.equal(make('a')[1], 4);
+  stopSaving();
+});

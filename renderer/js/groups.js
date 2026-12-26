@@ -1,6 +1,6 @@
 // Song lists of the library (PC music, liked, history, all songs) with grouping by artist, album,
 // genre, year or folder.
-import { state, save, emit } from './state.js';
+import { state, save, emit, onceATurn } from './state.js';
 import { player, playable } from './player.js';
 import { offline } from './net.js';
 import { el, icon, blank, cover, fmt, fill, debounce, toast } from './ui.js';
@@ -25,21 +25,21 @@ const SOURCES = {
 };
 
 /** The source's songs, without internet those on this PC; one saved elsewhere (liked, playlist) gets the tags of its file from the scan. */
-export function songsOf(source) {
+export const songsOf = onceATurn(source => {
   const byId = new Map(state.localTracks.map(t => [t.id, t]));
   return playable(SOURCES[source].list()).map(t => {
     const full = byId.get(t.id);
     // A downloaded song is still the one from YouTube, with its pages there.
     return !full || full === t ? t : t.kind === 'local' ? full : { ...full, ...t, album: t.album || full.album, albumId: t.albumId || full.albumId, artistId: t.artistId || full.artistId };
   });
-}
+});
 
 // ---- Grouping --------------------------------------------------------------------------------
 const norm = s => (s || '').trim().toLowerCase();
 const splitArtists = s => (s || '').split(/\s*,\s*|\s+(?:feat\.?|ft\.?|featuring)\s+/i).map(a => a.trim()).filter(Boolean);
 const dirOf = p => (p || '').replace(/[\\/][^\\/]*$/, '');
 const baseOf = p => p.split(/[\\/]/).pop() || p;
-const byText = (a, b) => a.localeCompare(b, locale, { sensitivity: 'base', numeric: true });
+const byText = new Intl.Collator(locale, { sensitivity: 'base', numeric: true }).compare; // one for all: localeCompare looks its rules up at every pair
 
 const albumKey = t => {
   if (t.albumId) return 'id:' + t.albumId;
@@ -91,7 +91,7 @@ function groupSongs(songs, kind) {
 }
 
 /** The albums of the whole library. */
-export const albumsOf = () => groupSongs(songsOf('all'), 'album');
+export const albumsOf = onceATurn(() => groupSongs(songsOf('all'), 'album'));
 
 export const matches = (t, q) => [t.title, t.artist, t.album, ...(t.genre ?? [])].some(s => (s || '').toLowerCase().includes(q));
 
