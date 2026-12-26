@@ -235,6 +235,7 @@ body:not(.glass-on) #barGlow { display: none; }
 .np-tabs button.on { color: var(--text); }
 #nav, .np-tabs { position: relative; }
 #nav .nav-btn, .np-tabs button { position: relative; z-index: 1; }
+.nav-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the name in the profile can be long */
 
 /* Sliding indicator (glasstabs.js). At rest a quiet grey capsule under the label; touched or moving, a clear
    drop of glass above the labels that bends them, with a soft pastel rainbow along its rim: present, never loud. */

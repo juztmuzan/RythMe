@@ -280,7 +280,7 @@ export function streak() {
   if (!met(dayStr(d))) d.setDate(d.getDate() - 1);
   while (met(dayStr(d))) { n++; d.setDate(d.getDate() - 1); }
   // Longest run ever over the goal-met days.
-  const days = [...perDay.keys()].filter(met).map(k => new Date(k).setHours(0, 0, 0, 0)).sort((a, b) => a - b);
+  const days = [...new Set([...perDay.keys(), ...saves])].filter(met).map(k => new Date(k).setHours(0, 0, 0, 0)).sort((a, b) => a - b);
   let best = 0, run = 0, prev = null;
   for (const t of days) { run = prev != null && t - prev <= 1.5 * 864e5 ? run + 1 : 1; if (run > best) best = run; prev = t; }
   const today = dayStr(new Date());

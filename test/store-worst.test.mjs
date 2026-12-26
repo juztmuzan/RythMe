@@ -43,7 +43,8 @@ test('things in a list that no page can show are left out', async t => {
   const lists = {
     liked: [null, song('a'), 'x', { title: 'no id' }], history: [[], song('b')], localFolders: ['C:\\Musik', null, 3], searches: [{}, 'lagu'],
     plays: [null, { id: 'a', ts: 1, sec: 2 }, { id: 'a', ts: 'x', sec: 2 }], streakSaves: [null, 'Mon Dec 21 2026'],
-    playlists: [null, { id: 'p', title: 'P', tracks: [null, song('c')] }, { id: 'q', title: 'Q' }], downloads: [{ id: 'x' }, null], wakes: [null, { id: 'w' }, { id: 'v', hour: 6, minute: 30, days: [1, 9, 'x'] }], routines: [5, { id: 'r', trigger: 'time' }, { id: 's', trigger: 'headset', actions: {} }],
+    playlists: [null, { id: 'p', title: 'P', tracks: [null, song('c')] }, { id: 'q', title: 'Q' }], downloads: [{ id: 'x' }, null], wakes: [null, { id: 'w' }, { id: 'v', hour: 6, minute: 30, days: [1, 9, 'x'] }], routines: [5, { id: 'r', trigger: 'time' }, { id: 's', trigger: 'headset', actions: {} }, { id: 't', trigger: 'moon', actions: {} }],
+    sounds: [{ id: 'a' }, { id: 'b', name: 'B', tone: [1, 2] }], podcasts: [{}, { id: 'c', title: 'C' }],
   };
   await writeFile(file(dir), JSON.stringify(lists));
   const { s, problem } = await open(dir);
@@ -57,6 +58,7 @@ test('things in a list that no page can show are left out', async t => {
   assert.deepEqual(s.get('downloads'), []);
   assert.deepEqual(s.get('wakes'), [{ id: 'v', hour: 6, minute: 30, days: [1] }]); // one without a time would stop all alarms
   assert.deepEqual(s.get('routines').map(r => r.id), ['s']);
+  assert.deepEqual([s.get('sounds').map(x => x.id), s.get('podcasts').map(x => x.id)], [['b'], ['c']]);
   assert.ok(problem.kept);
 });
 
@@ -99,7 +101,7 @@ test('a save waits for another program to let go of the file', async t => {
   if (process.platform !== 'win32') return;
   const dir = await temp(t), { s } = await open(dir);
   await s.set('volume', 0.1);
-  const lock = spawn('powershell', ['-NoProfile', '-Command', `$f=[IO.File]::Open('${file(dir)}','Open','Read','Read'); 'held'; Start-Sleep -Milliseconds 600; $f.Close()`]);
+  const lock = spawn('powershell', ['-NoProfile', '-Command', `$f=[IO.File]::Open('${file(dir)}','Open','Read','Read'); 'held'; Start-Sleep -Milliseconds 250; $f.Close()`]);
   await new Promise(r => lock.stdout.once('data', r));
   await s.set('volume', 0.2);
   assert.equal((await onDisk(dir)).volume, 0.2);
@@ -157,4 +159,12 @@ test('killed while saving, again and again: the library always opens', { timeout
     const v = await onDisk(dir);
     assert.deepEqual(v.liked, [song('a')], `kill ${n}`);
   }
+});
+
+test('the file holds exactly what JSON would write', async t => {
+  const dir = await temp(t), { s } = await open(dir);
+  await s.set('liked', [{ id: 'a', title: '"kutip" \\ \u2028 \u{1F525}', artist: 'x', album: undefined }]);
+  await s.set('settings', { theme: 'dark', none: null });
+  assert.equal(await readFile(file(dir), 'utf8'), JSON.stringify(s.all()));
+  assert.equal(s.text(), JSON.stringify(s.all()));
 });

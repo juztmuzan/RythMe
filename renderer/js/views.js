@@ -44,7 +44,9 @@ function render(dir) {
   const top = dir ? (dir === 'pop' ? currentRoute.scroll ?? 0 : 0) : v.scrollTop;
   const { name, params } = currentRoute;
   emit('route', name);
-  const out = offline() && NEEDS_NET(currentRoute) ? [head(params.label ?? params.title ?? params.item?.title ?? { podcasts: say('Podcast##many') }[name] ?? ''), waitForNet()] : pages[name]?.(params);
+  const failed = e => [head(params.title ?? params.item?.title ?? ''), el('p.empty', { textContent: say('Gagal memuat: ') + e.message })];
+  const page = () => { try { return pages[name]?.(params); } catch (e) { console.error('page', name, e); return failed(e); } }; // else a click would seem to do nothing
+  const out = offline() && NEEDS_NET(currentRoute) ? [head(params.label ?? params.title ?? params.item?.title ?? { podcasts: say('Podcast##many') }[name] ?? ''), waitForNet()] : page();
   const show = (nodes, how) => {
     if (how) leavePage(v, how);
     v.replaceChildren(...present(nodes));
@@ -58,7 +60,7 @@ function render(dir) {
   const my = currentRoute;
   let how = dir;
   const wait = dir && setTimeout(() => { if (currentRoute === my) { show([backHead(), skeleton()], dir); how = 'tab'; } }, 120);
-  out.catch(e => { checkNet(); return [head(params.title ?? params.item?.title ?? ''), el('p.empty', { textContent: say('Gagal memuat: ') + e.message })]; })
+  out.catch(e => { checkNet(); return failed(e); })
     .then(n => { clearTimeout(wait); if (currentRoute === my) show(n, how); });
 }
 

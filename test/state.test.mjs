@@ -52,3 +52,11 @@ test('after a backup was put back, the page writes nothing more over it', async 
   await S.saveNow();
   assert.deepEqual(writes, []);
 });
+
+test('the longest streak counts days that were recovered', () => {
+  const at = back => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - back); return d; };
+  S.state.plays = [1, 2, 3, 5, 6].map(b => ({ id: 'a', ts: +at(b), sec: 3600 }));
+  S.state.streakSaves = [at(4).toDateString()];
+  const s = S.streak();
+  assert.deepEqual([s.days, s.best], [6, 6]);
+});

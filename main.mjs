@@ -638,7 +638,7 @@ app.whenReady().then(async () => {
   createMain();
   createEngine();
   // After a library that couldn't be read, its covers may still be wanted.
-  if (!problem && store.get('localTracks')?.length) setTimeout(() => tidyCovers(coverDir(), JSON.stringify(store.all())).catch(e => console.error('covers', e)), 30000);
+  if (!problem && store.get('localTracks')?.length) setTimeout(() => tidyCovers(coverDir(), store.text()).catch(e => console.error('covers', e)), 30000);
   createTray();
   if (problem) {
     const note = problem.parts ? say('Bagian yang rusak diambil dari cadangan otomatis kalau ada.') : problem.restored ? say('Perubahan sejak app terakhir dibuka mungkin hilang.')

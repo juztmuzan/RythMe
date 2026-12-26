@@ -5,6 +5,12 @@
 - Searching for a song puts the song itself first. Karaoke, sped-up copies, remixes, covers and namesakes hardly anyone plays stand in a list of their own below it, and a song that was only ever put up as a video is found too. When yt-dlp has to stand in for YouTube Music, the most watched match comes first instead of a parody or a trailer. Ask for a version or a singer by name and it stays on top. Artists without a page of their own are no longer missing their name.
 - The Dynamic lyrics have a freer layout: up to five rows of a few words, each a different size, with a right edge that steps in and out. Rows are no longer stretched to the same width, which made every line look like a box. The Big words card in Share lyrics follows.
 - When the day's free translations are used up, RythMe says so. Before, the service's warning showed up as the translation under every line.
+- Your library is safer. A missing or partly damaged library comes back from its backup, and restoring an empty or broken backup no longer wipes what you have.
+- Alarms ring without internet too, with songs on this PC when the chosen ones need a connection.
+- The player stops with a message when nothing in the queue can be played, for instance because a drive was unplugged. Before, it kept skipping, with Repeat all for ever.
+- A cancelled download stops right away. Before, yt-dlp went on in the background.
+- The phone remote can be turned on again after a failed start.
+- Hours the PC slept while music was on are no longer counted as listening, and the longest streak includes recovered days.
 
 ## 1.4.0 (2026-12-26)
 
