@@ -12,6 +12,7 @@
 - The phone remote can be turned on again after a failed start.
 - Hours the PC slept while music was on are no longer counted as listening, and the longest streak includes recovered days.
 - Songs no longer stutter on PCs where Windows lets ordinary timers run late. Pieces of about 20 to 100 milliseconds went missing, up to once a second.
+- RythMe hands idle memory back to Windows while you do something else, also with music on: about 200 MB instead of 480 in our test. Windows' camera library is no longer loaded.
 - RythMe is lighter: ambient mode needs about a quarter less of the processor, Home opens about a third faster with a large library, and a new song writes half as much to the disk.
 
 ## 1.4.0 (2026-12-26)

@@ -1,6 +1,6 @@
 import {
   app, BrowserWindow, ipcMain, shell, session, Tray, Menu,
-  dialog, screen, nativeImage, net,
+  dialog, screen, nativeImage, net, powerMonitor,
 } from 'electron';
 import { cpus, totalmem } from 'node:os';
 import { createServer } from 'node:http';
@@ -29,7 +29,7 @@ import { homeFor, forgetAccounts } from './lib/home.mjs';
 import { createFacts } from './lib/facts.mjs';
 import { inspect, stopInspect } from './lib/inspect.mjs';
 import { createWatch } from './lib/watch.mjs';
-import { createSteady } from './lib/steady.mjs';
+import { createSteady, createSpare } from './lib/steady.mjs';
 import * as AutoEq from './lib/autoeq.mjs';
 import { header } from './lib/decode.mjs';
 import { say, lang, setLang, startLang } from './lib/i18n.mjs';
@@ -60,6 +60,8 @@ app.setAppUserModelId(APP_ID);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // The hidden engine window shares the main window's process instead of having one to itself.
 app.commandLine.appendSwitch('process-per-site');
+// Listing the sound devices also starts Chromium's camera part. RythMe has no use for a camera, so it does without Windows' camera library (25 MB).
+app.commandLine.appendSwitch('disable-features', 'MediaFoundationVideoCapture');
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let store;
@@ -513,6 +515,13 @@ let watch;
 listen('watch:set', want => watch.set({ sound: !!want?.sound, screen: !!want?.screen }));
 
 const steady = createSteady();
+// Left alone: another window is in front, or no key or mouse was touched for a minute.
+const memory = createSpare({
+  resting: () => !!mainWin && (!mainWin.isFocused() || powerMonitor.getSystemIdleTime() >= 60),
+  playing: () => !!lastState?.playing,
+  spare: () => steady.spare(app.getAppMetrics().map(m => m.pid)),
+});
+setInterval(memory.tick, 5000).unref();
 // Main window -> everyone that shows now-playing info.
 listen('np', state => {
   lastState = state;
