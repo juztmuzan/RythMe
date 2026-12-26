@@ -41,7 +41,10 @@
       "assets/**/*",
       "licenses/**/*",
       "LICENSE",
-      "THIRD-PARTY.md"
+      "THIRD-PARTY.md",
+      "!node_modules/youtubei.js/bundle",
+      "!node_modules/zlibjs/bin/*.dev*",
+      "!node_modules/**/*.map"
     ],
     "asarUnpack": [
       "lib/watch.ps1",
