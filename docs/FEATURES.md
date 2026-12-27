@@ -190,7 +190,8 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 ## Performance
 
 - *Automatic*, *Light*, *Balanced*, *Maximum* or *Custom*, for slow and fast PCs. Automatic goes to Light when the battery is low.
-- Eight effects with a switch each: *Frosted glass*, *Glass lens*, *Blur lyric lines*, *Moving light and background*, *Smooth motion*, *High refresh rate*, *Picture quality* and *Shared video quality*.
+- Nine effects with a switch each: *Frosted glass*, *Lens at the rims*, *Glass drops*, *Endless movement*, *Smooth motion*, *Blur lyric lines*, *High refresh rate*, *Picture quality* and *Shared video quality*. A label shows how much each one costs.
+- Balanced leaves out the lens, the endless movement and the high refresh rate, which cost most, and keeps the rest.
 - A 3-second test finds the mode for this PC.
 - When nothing plays, RythMe rests: the sound engine sleeps and nothing is redrawn without need. While you use another app, it hands idle memory back to Windows, also with music on.
 

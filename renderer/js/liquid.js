@@ -1,12 +1,17 @@
 // Edge refraction for liquid glass.
-// The rim of a glass shape bends what lies behind it towards the middle, a little more for red than for
-// blue, so bright things passing under the edge curve and split into colours. It is an SVG displacement
-// filter used as a backdrop-filter; its map depends on the shape's size, so there is one filter per size.
+// The rim of a glass shape bends what lies behind it towards the middle, so things passing under the edge curve. It is an SVG
+// displacement filter used as a backdrop-filter; its map depends on the shape's size, so there is one filter per size.
+// The shape, the bend and the measures of the panels, the drops and the knobs are adapted from Glasmio (Copyright 2026 NEORUAA) and
+// AndroidLiquidGlass (Kyant), both Apache License 2.0; rewritten for this app, with less movement and light.
+import { on } from './state.js';
+import { fx } from './perf.mjs';
+
 const NS = 'http://www.w3.org/2000/svg';
-const KEEP = 24; // filters kept; the least recently used one goes first
+const KEEP = 32; // filters kept; the least recently used one goes first
 const made = new Map();
-const fitted = new Map(); // element → the filter it keeps on (fitLens); these are never dropped
+const fitted = new Map(); // element (fitLens) or property (the knobs) → the filter it keeps on; these are never dropped
 let host = null;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const node = (tag, attrs, ...kids) => {
   const n = document.createElementNS(NS, tag);
@@ -58,35 +63,41 @@ const edgeLight = (w, h, r, bezel, force) => bevel(w, h, r, bezel, (d, i, bend, 
   d[i + 3] = 255 * Math.min(1, all);
 });
 
-/** A CSS url(#…) of the lens for this size. bezel: width of the bent rim, bend: how far it looks (px), split: colour spread, blur: frost (px), res: how fine its map is. */
-export function lensFor(w, h, r, { bezel, bend, split = .2, blur = 0, res = 1 }) {
-  w = Math.round(w); h = Math.round(h); r = Math.min(r, w / 2, h / 2);
-  if (w < 2 || h < 2) return 'none';
-  const id = `lens-${[w, h, r, bezel, bend, split, blur, res].join('-').replace(/\./g, '_')}`;
-  const old = made.get(id);
-  if (old) { made.delete(id); made.set(id, old); return `url(#${id})`; }
+const inUse = () => new Set([...fitted.values(), ...[...document.querySelectorAll('.glass')].map(n => n.style.getPropertyValue('--lens'))]);
+/** The filter of that name as a CSS url(#…), made when it is not there yet. `parts` returns what goes into it. */
+function filterFor(name, w, h, parts) {
+  const id = 'lens-' + name.join('-').replace(/\./g, '_'), url = `url(#${id})`, old = made.get(id);
+  if (old) { made.delete(id); made.set(id, old); return url; }
   if (!host) {
     host = node('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' });
     document.body.append(host);
   }
-  const only = { R: '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', G: '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', B: '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0' };
-  const colour = (ch, k) => [
-    node('feDisplacementMap', { in: 'src', in2: 'map', scale: 2 * bend * k, xChannelSelector: 'R', yChannelSelector: 'G' }),
-    node('feColorMatrix', { values: only[ch], result: ch }),
-  ];
-  const filter = node('filter', { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' },
-    node('feImage', { href: edgeMap(Math.round(w * res), Math.round(h * res), r * res, bezel * res), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }),
-    node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: blur, result: 'src' }),
-    ...colour('R', 1 + split), ...colour('G', 1), ...colour('B', 1 - split),
-    node('feBlend', { in: 'R', in2: 'G', mode: 'screen', result: 'RG' }),
-    node('feBlend', { in: 'RG', in2: 'B', mode: 'screen' }));
+  const filter = node('filter', { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, ...parts());
   host.append(filter);
   made.set(id, filter);
   if (made.size > KEEP) {
-    const used = new Set(fitted.values()), k = [...made.keys()].find(k => k !== id && !used.has(`url(#${k})`));
+    const used = inUse(), k = [...made.keys()].find(k => k !== id && !used.has(`url(#${k})`));
     if (k) { made.get(k).remove(); made.delete(k); }
   }
-  return `url(#${id})`;
+  return url;
+}
+const picture = (href, w, h) => node('feImage', { href, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' });
+const ONLY = { R: '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', G: '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', B: '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0' };
+/** `from` moved by the map; with a split red moves a little further than blue. */
+function bendParts(from, scale, split) {
+  const move = k => node('feDisplacementMap', { in: from, in2: 'map', scale: scale * k, xChannelSelector: 'R', yChannelSelector: 'G' });
+  if (!split) return [move(1)];
+  return [...[['R', 1 + split], ['G', 1], ['B', 1 - split]].flatMap(([ch, k]) => [move(k), node('feColorMatrix', { values: ONLY[ch], result: ch })]),
+    node('feBlend', { in: 'R', in2: 'G', mode: 'screen', result: 'RG' }), node('feBlend', { in: 'RG', in2: 'B', mode: 'screen' })];
+}
+
+// ---- The cover of ambient mode: a round bevel cut into the picture itself ---------------------------
+/** bezel: width of the bent rim, bend: how far it looks (px), split: colour spread, res: how fine its map is. */
+function lensFor(w, h, r, { bezel, bend, split = .2, res = 1 }) {
+  w = Math.round(w); h = Math.round(h); r = Math.min(r, w / 2, h / 2);
+  if (w < 2 || h < 2) return 'none';
+  return filterFor(['bevel', w, h, r, bezel, bend, split, res], w, h, () => [
+    picture(edgeMap(Math.round(w * res), Math.round(h * res), r * res, bezel * res), w, h), ...bendParts('SourceGraphic', 2 * bend, split)]);
 }
 
 /** Keep --lens on an element fitted to its size while it is on screen. `opts` may be a function (null: no lens now); `radius` is the corner
@@ -105,3 +116,94 @@ export function fitLens(el, opts) {
   fit();
   return { fit, stop() { size.disconnect(); clearTimeout(timer); fitted.delete(el); } };
 }
+
+// ---- Panels, drops and knobs ------------------------------------------------------------------------
+const GROW = 1.5286649465560913, mix = (a, b, t) => a + (b - a) * t, at = { d: 0, x: 0, y: 0 };
+/** How deep a point lies in a shape with a continuous corner (at.d, negative inside) and which way is out (at.x, at.y). hw, hh: half its size. */
+function field(px, py, hw, hh, r) {
+  const R = r * GROW, ax = Math.abs(px) - hw, ay = Math.abs(py) - hh;
+  const kx = clamp(2.8915570351735034 - 1.4457785175867517 * hw * 2 / R), ky = clamp(2.8915570351735034 - 1.4457785175867517 * hh * 2 / R);
+  const base = mix(R, r, Math.max(kx, ky)), cx = ax + base, cy = ay + base;
+  const zx = Math.max((ax + R) / R, 0), zy = Math.max((ay + R) / R, 0), big = Math.max(zx, zy);
+  const t = big > 0 ? clamp(Math.min(zx, zy) / big) : 0, d = Math.hypot(zx, zy);
+  const poly = ((((-.926054 * t + 3.15601) * t - 3.64122) * t + 1.26803) * t + .268531) * t * t;
+  const raw = d + 1 - 1 / (1 - poly * clamp(d));
+  const round = .3458344340324402 + .6541655659675598 * Math.hypot(Math.max(GROW * zx - .528665, 0), Math.max(GROW * zy - .528665, 0));
+  const pick = clamp((zy > zx ? 1 : -1) * (t - 1) + .5);
+  at.d = Math.min(Math.max(cx, cy), 0) + R * (mix(mix(raw, round, kx), mix(raw, round, ky), pick) - 1);
+  let nx = Math.max(cx, 0), ny = Math.max(cy, 0);
+  const n = Math.hypot(nx, ny);
+  if (n < 1e-6) { nx = cx > cy ? 1 : 0; ny = 1 - nx; } else { nx /= n; ny /= n; }
+  at.x = px < 0 ? -nx : nx; at.y = py < 0 ? -ny : ny;
+}
+/** How strongly a ray is bent at depth 0-1 of the rim: most at the edge, not at all inside. */
+const bow = u => { u = clamp(u); return 1 - Math.sqrt(u * (2 - u)); };
+
+/** A picture of directions. push(depth): px along the outward normal; band(depth), 0-1, goes into the blue. */
+function dirMap(w, h, r, push, res, band = () => .5) {
+  const W = Math.max(1, Math.round(w * res)), H = Math.max(1, Math.round(h * res)), c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  let max = .01;
+  for (let i = 0; i <= 200; i++) max = Math.max(max, Math.abs(push(i / 200 * Math.min(w, h) / 2)));
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+    field((x + .5) / res - w / 2, (y + .5) / res - h / 2, w / 2, h / 2, r);
+    const deep = Math.max(0, -at.d), p = push(deep) / max;
+    d[i] = 127.5 + 127.5 * p * at.x; d[i + 1] = 127.5 + 127.5 * p * at.y; d[i + 2] = 255 * band(deep); d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return { href: c.toDataURL(), scale: 2 * max };
+}
+
+/** What lies behind a panel, by brightness: dark is lit up, and bright is held back, so labels stay readable on a white cover. */
+const TONE = { dark: '.085 .27 .36 .4 .41', light: '.62 .74 .84 .92 .98' };
+const tone = () => (document.body.classList.contains('theme-light') ? 'light' : 'dark');
+/** A panel: frosted in the middle and clear along the rim, where it looks inwards, so what passes the edge is seen to bend. A small panel is
+ *  clearer than a large one. */
+function panelGlass(w, h, r) {
+  const s = Math.min(w, h), rim = Math.min(s / 4, 20), look = Math.min(s * .4, 44), res = clamp(200 / Math.max(w, h), .25, .5);
+  return filterFor(['panel', tone(), w, h, r], w, h, () => {
+    const map = dirMap(w, h, r, d => -look * bow(d / rim), res, d => 1 - clamp(d / rim) ** 1.6), curve = ch => node(`feFunc${ch}`, { type: 'table', tableValues: TONE[tone()] });
+    return [node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 2.4 + 5 * clamp((s - 64) / 96), result: 'frost' }),
+      node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 1.8, result: 'src' }), picture(map.href, w, h), ...bendParts('src', map.scale, 0).map(n => (n.setAttribute('result', 'bent'), n)),
+      node('feColorMatrix', { in: 'map', values: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0', result: 'band' }), node('feComposite', { in: 'bent', in2: 'band', operator: 'in', result: 'edge' }),
+      node('feMerge', {}, node('feMergeNode', { in: 'frost' }), node('feMergeNode', { in: 'edge' })), node('feComponentTransfer', {}, curve('R'), curve('G'), curve('B'))];
+  });
+}
+/** A clear drop: things in it look a little smaller and fold back at the very rim. It never looks past its own edge. `zoom`: how much larger than w x h it is shown. */
+function drop(name, w, h, r, [far, fold, rim], zoom = 1) {
+  const H = h * zoom, mid = bow(H / 72);
+  return filterFor([name, w, h, r], w, h, () => {
+    const map = dirMap(w, h, r, d => { d *= zoom; return Math.min(d * .85 - .4, H * far * (bow(d / 36) - mid) - H * fold * bow(d / (H * rim))) / zoom; }, w > 130 ? 1 : 2);
+    return [node('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: .4 / zoom, result: 'src' }), picture(map.href, w, h), ...bendParts('src', map.scale, .12)];
+  });
+}
+/** The drop over a tab group, what it does to the coloured labels inside it, and the knob of a slider or a switch. */
+export const dropGlass = (w, h, r) => drop('drop', w, h, r, [.13, .15, .1]);
+export const inkGlass = (w, h, r) => filterFor(['ink', w, h, r], w, h, () => {
+  const map = dirMap(w, h, r, d => -11 * bow(d / 11.2), w > 130 ? 1 : 2);
+  return [picture(map.href, w, h), ...bendParts('SourceGraphic', map.scale, 0), node('feGaussianBlur', { stdDeviation: .3 })]; // it moves whole pixels, so edges come out rough
+});
+const knobGlass = (w, h) => drop('knob', w, h, h / 2, [.2, .24, .16], 1.4);
+
+const waiting = new WeakMap(); // panel → the timer of its next fit
+const sized = new ResizeObserver(all => { for (const { target } of all) {
+  if (!waiting.has(target)) { waiting.set(target, 0); continue; } // the size it was just fitted to
+  clearTimeout(waiting.get(target));
+  target.style.removeProperty('--lens'); // plain frost while the size changes: a filter covers one size only
+  waiting.set(target, setTimeout(fitPanel, 120, target));
+} });
+function fitPanel(el) {
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (fx.lens && w > 1 && h > 1) el.style.setProperty('--lens', panelGlass(w, h, Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2)));
+  else el.style.removeProperty('--lens');
+}
+/** Keeps the refraction of a .glass panel fitted to its size (--lens, used in glass.css). */
+export function glassPanel(el) { fitPanel(el); sized.observe(el); }
+
+const knobs = () => { for (const [name, w, h] of [['--knob', 30, 22], ['--thumb', 30, 20]]) {
+  const lens = fx.liquid ? knobGlass(w, h) : 'none';
+  fitted.set(name, lens); document.body.style.setProperty(name, lens);
+} };
+export const refit = () => { for (const el of document.querySelectorAll('.glass')) if (waiting.has(el)) fitPanel(el); }; // the theme decides the tone
+on('perf', () => { knobs(); refit(); });

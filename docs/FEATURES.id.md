@@ -190,7 +190,8 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 ## Performa
 
 - *Otomatis*, *Hemat*, *Seimbang*, *Maksimal*, atau *Kustom*, untuk PC yang lambat maupun kencang. Otomatis pindah ke Hemat saat baterai tinggal sedikit.
-- Delapan efek dengan saklar masing-masing: *Kaca buram*, *Lensa kaca*, *Blur baris lirik*, *Cahaya dan latar bergerak*, *Animasi halus*, *Refresh rate tinggi*, *Kualitas gambar*, dan *Kualitas video yang dibagikan*.
+- Sembilan efek dengan saklar masing-masing: *Kaca buram*, *Lensa di tepi panel*, *Tetesan kaca*, *Gerakan tanpa henti*, *Animasi halus*, *Blur baris lirik*, *Refresh rate tinggi*, *Kualitas gambar*, dan *Kualitas video yang dibagikan*. Labelnya menunjukkan seberapa besar beban tiap efek.
+- Seimbang mematikan lensa, gerakan tanpa henti, dan refresh rate tinggi, yang paling membebani, dan membiarkan sisanya hidup.
 - Tes 3 detik mencari mode yang cocok untuk PC ini.
 - Saat tidak ada yang diputar, RythMe beristirahat: mesin suaranya tidur dan tidak ada yang digambar ulang tanpa perlu. Selama kamu memakai aplikasi lain, memori yang menganggur dikembalikan ke Windows, juga saat musik diputar.
 

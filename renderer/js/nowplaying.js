@@ -5,7 +5,7 @@ import { lyr, mountLyrics, moveLyrics, render as renderLyrics, syncLyrics, loadL
 import { chordsEnabled, chordBadge, chordStrip } from './chords.js';
 import { el, $, icon, iconBtn, fmt, artColors, cover, proxied, toast, fill, restClass, playIcon, setPlayIcon } from './ui.js';
 import { go, trackMenu } from './views.js';
-import { fitLens } from './liquid.js';
+import { glassPanel } from './liquid.js';
 import { GLIDE, moves } from './motion.js';
 import { fx } from './perf.mjs';
 import { onBeat, wake as wakeBeat } from './beat.js';
@@ -20,10 +20,7 @@ export function mountNowPlaying() {
   mountLyrics($('#lyrics'));
   buildBar();
   buildTabs();
-  // The map travels to the graphics process with every frame, whatever moves on the page: at .4 of the size that costs a third less in all
-  // and looks the same (the bent picture is blurred anyway).
-  const lens = fitLens($('#bar'), () => (fx.lens ? { bezel: 24, bend: 30, split: .1, blur: 5, res: .4 } : null));
-  on('perf', lens.fit);
+  for (const id of ['#side', '#np', '#bar']) glassPanel($(id));
   $('#npNext').addEventListener('click', () => setTab('queue'));
   $('#media').classList.add('empty');
   $('#videoHead').append(
@@ -446,20 +443,20 @@ function frame(now) {
   strip?.update();
 }
 
-// ---- What moves while music plays: the light around the player bar, the record in it and the bars beside the song (beat.js) ----
+// ---- What moves without end while music plays: the light around the player bar, the record in it and the bars beside the song (beat.js) ----
 const GLOW_TURN = 7500, BARS_TURN = 1600, DISC_TURN = 8000;
 let turned = 0, beatAt = 0; // the record's angle: it stands where the music stopped and goes on from there
 onBeat(now => {
-  if (!player.playing || !moves()) return;
+  if (!player.playing || !moves() || !fx.moving) return;
   if (away) return false;
   const covered = !!$('#ambient'), body = document.body.classList, passed = Math.min(now - beatAt, 100);
   beatAt = now;
-  if (fx.moving && !covered) {
+  if (!covered) {
     turned = (turned + passed / DISC_TURN * 360) % 360;
     const disc = $('#barCover .disc');
     if (disc) disc.style.transform = `rotate(${turned.toFixed(1)}deg)`;
   }
-  if (fx.moving && !covered && body.contains('glass-on')) $('#barGlow').style.setProperty('--glow-ang', `${(now % GLOW_TURN / GLOW_TURN * 360).toFixed(1)}deg`);
+  if (!covered && body.contains('glass-on')) $('#barGlow').style.setProperty('--glow-ang', `${(now % GLOW_TURN / GLOW_TURN * 360).toFixed(1)}deg`);
   if (!covered) for (const bars of document.querySelectorAll('.trow.playing .eqb')) bars.style.setProperty('--beat', (now % BARS_TURN / BARS_TURN).toFixed(3));
   return !covered;
 });

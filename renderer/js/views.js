@@ -8,8 +8,10 @@ import { jumpToReff, hasReff } from './lyrics.js';
 import { leavePage, enterPage, moves } from './motion.js';
 import { downloadItem, downloadAll, canDownload } from './download-ui.js'; // not ./downloads.js: that one imports this file
 import { say } from './i18n.js';
+import './pagebar.js';
 
 const api = window.api;
+
 const view = () => $('#view');
 const stack = [];
 let currentRoute = null;

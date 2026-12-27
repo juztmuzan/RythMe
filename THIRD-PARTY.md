@@ -9,6 +9,15 @@
 | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | `renderer/fonts/PlusJakartaSans.ttf` | [OFL-1.1](licenses/PlusJakartaSans-OFL-1.1.txt) |
 | Fonts of the lyric cards and posters: Atkinson Hyperlegible Next, Bebas Neue, Caveat, Comfortaa, Crimson Pro, Dancing Script, DM Sans, Figtree, Fraunces, Hanken Grotesk, Inter, Josefin Sans, Lexend, Lora, Manrope, Montserrat, Nunito, Onest, Outfit, Pacifico, Playfair Display, Poppins, Quicksand, Red Hat Mono, Rubik, Sora, Space Grotesk, Urbanist, Work Sans | `renderer/fonts/` | [OFL-1.1, with each copyright notice](licenses/share-fonts-OFL-1.1.txt) |
 
+## Adapted in this repository
+
+The shape, the bend and the springs of the glass in `renderer/js/liquid.js`, `spring.js`, `glasstabs.js` and `unfold.js` are rewritten from formulas and measures of two libraries, both under [Apache-2.0](licenses/glasmio-AndroidLiquidGlass-Apache-2.0.txt):
+
+- Glasmio, Copyright 2026 NEORUAA
+- [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass), Copyright 2025 Kyant
+
+They were changed for this app: written anew for the browser, with less movement and light.
+
 ## Installed by npm
 
 | Package | Used for | Licence |

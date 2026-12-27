@@ -2,31 +2,35 @@
 import { state, on, whileShown, emit, setSetting } from './state.js';
 import { el, icon, segmented, toggle, toast, fill } from './ui.js';
 import { group, item, rowEl } from './rows.js';
-import { EFFECTS, fx, decide, judge } from './perf.mjs';
+import { EFFECTS, LOAD, barred, fx, decide, judge } from './perf.mjs';
 import { say } from './i18n.js';
 
 const api = window.api;
 const LOW = .2, SETTLE = 500, TEST = 3000; // battery left; ms before and during the test
-let specs = { ram: 8192, cores: 8, hz: 60, software: false }, lowBattery = false, testing = false, used = 'balanced';
+let specs = { ram: 8192, cores: 8, hz: 60, software: false }, lowBattery = false, testing = false, used = 'balanced', wanted = { ...fx };
 
 const levelName = l => ({ auto: say('Otomatis'), saver: say('Hemat'), balanced: say('Seimbang'), max: say('Maksimal'), custom: say('Kustom') }[l]);
 const LEVEL_HINTS = {
-  auto: say('Sesuai kemampuan PC ini.'), saver: say('Paling ringan, untuk laptop dengan RAM kecil.'), balanced: say('Hampir semua efek, dengan batas aman.'),
+  auto: say('Sesuai kemampuan PC ini.'), saver: say('Tanpa kaca dan gerakan, untuk laptop dengan RAM kecil.'), balanced: say('Kacanya tetap hidup, tanpa yang paling membebani.'),
   max: say('Semua efek aktif.'), custom: say('Atur setiap pilihan.'),
 };
-const ICONS = { frost: 'image', lens: 'search', lyricBlur: 'lyrics', moving: 'sparkles', motion: 'wave', highRefresh: 'gauge', pictures: 'disc', video: 'video' };
+const ICONS = { frost: 'image', lens: 'search', liquid: 'drop', moving: 'sparkles', motion: 'wave', lyricBlur: 'lyrics', highRefresh: 'gauge', pictures: 'disc', video: 'video' };
+const GROUPS = [[say('Kaca'), ['frost', 'lens', 'liquid']], [say('Gerak'), ['moving', 'motion']], [say('Lirik'), ['lyricBlur', 'highRefresh']], [say('Gambar dan video'), ['pictures', 'video']]];
 const NAMES = {
-  frost: say('Kaca buram'), lens: say('Lensa kaca'), lyricBlur: say('Blur baris lirik'), moving: say('Cahaya dan latar bergerak'), motion: say('Animasi halus'),
+  frost: say('Kaca buram'), lens: say('Lensa di tepi panel'), liquid: say('Tetesan kaca'), moving: say('Gerakan tanpa henti'), motion: say('Animasi halus'), lyricBlur: say('Blur baris lirik'),
   highRefresh: say('Refresh rate tinggi'), pictures: say('Kualitas gambar'), video: say('Kualitas video yang dibagikan'),
 };
 
+const here = () => ({ hz: specs.hz, glass: state.settings.glass });
+const modeOf = (level, custom = state.settings.perfCustom) => decide({ level, custom, specs, ...here(), lowBattery, tested: state.settings.perfTest?.pick });
+
 /** Puts the chosen mode into effect. */
 export function applyPerf() {
-  const s = state.settings, got = decide({ level: testing ? 'max' : s.perfLevel, custom: s.perfCustom, specs, glass: s.glass, lowBattery, tested: s.perfTest?.pick });
-  used = got.level;
+  const got = modeOf(testing ? 'max' : state.settings.perfLevel);
+  used = got.level; wanted = got.wanted;
   Object.assign(fx, got.effects);
   const c = document.body.classList;
-  c.toggle('no-frost', !fx.frost); c.toggle('lens-on', fx.lens); c.toggle('no-lyric-blur', !fx.lyricBlur); c.toggle('still-light', !fx.moving); c.toggle('no-motion', !fx.motion);
+  c.toggle('no-frost', !fx.frost); c.toggle('lens-on', fx.lens); c.toggle('no-lyric-blur', !fx.lyricBlur); c.toggle('no-liquid', !fx.liquid); c.toggle('no-motion', !fx.motion);
   emit('perf');
 }
 
@@ -40,7 +44,7 @@ export async function startPerf() {
   battery.addEventListener('levelchange', look); battery.addEventListener('chargingchange', look);
   look();
 }
-on('settings', k => { if (k === 'glass' || k === 'perfLevel' || k === 'perfCustom' || k === 'perfTest') applyPerf(); });
+on('settings', k => { if (['glass', 'perfLevel', 'perfCustom', 'perfTest'].includes(k)) applyPerf(); });
 
 /** Times every frame with all effects on. Null when the page was left or the window put away. */
 async function runTest(node, onFrame) {
@@ -70,7 +74,8 @@ const svg = (tag, attrs, ...kids) => { const n = document.createElementNS('http:
 /** The ring: one part per effect, or a gauge while the test runs. */
 function ring() {
   const arc = (cls, extra) => svg('circle', { class: cls, cx: 60, cy: 60, r: 52, ...extra });
-  const parts = EFFECTS.map((k, i) => arc('pf-part', { pathLength: 80, 'stroke-dasharray': '6.4 73.6', transform: `rotate(${i * 45 - 90 + 3.6} 60 60)`, style: `transition-delay:${i * 28}ms` }));
+  const n = EFFECTS.length, long = 1 - n * .045; // the rest of each part is the gap, as wide with any number of them
+  const parts = EFFECTS.map((k, i) => arc('pf-part', { pathLength: n, 'stroke-dasharray': `${long} ${n - long}`, transform: `rotate(${(i + (1 - long) / 2) * 360 / n - 90} 60 60)`, style: `transition-delay:${i * 28}ms` }));
   const gauge = arc('pf-gauge', { pathLength: 100, 'stroke-dasharray': '0 100', transform: 'rotate(-90 60 60)' });
   const big = el('b'), unit = el('small');
   const node = el('div.pf-ring', { attrs: { 'aria-hidden': 'true' } }, svg('svg', { viewBox: '0 0 120 120' }, arc('pf-track', {}), ...parts, gauge), el('span', {}, big, unit));
@@ -116,7 +121,7 @@ export function performanceRows() {
   const testBtn = el('button.pill', { on: { click: () => test() } }), testHint = el('small.pf-hint');
 
   // Custom begins with what is on now, so nothing jumps.
-  const asNow = () => ({ ...fx, frost: fx.frost || !s.glass, highRefresh: fx.highRefresh || specs.hz <= 61 });
+  const asNow = () => ({ ...wanted });
   const pick = v => {
     if (v === 'custom' && !s.perfCustom) s.perfCustom = asNow();
     result = null;
@@ -140,7 +145,7 @@ export function performanceRows() {
     return { node, sync() {
       const now = s.perfLevel === l;
       node.classList.toggle('on', now); node.setAttribute('aria-checked', String(now));
-      const got = decide({ level: l, custom: s.perfCustom ?? asNow(), specs, glass: s.glass, lowBattery, tested: s.perfTest?.pick });
+      const got = modeOf(l, s.perfCustom ?? asNow());
       note.textContent = levelName(got.level);
       const n = EFFECTS.filter(k => got.effects[k]).length;
       if (pips) { [...pips.children].forEach((p, i) => p.classList.toggle('on', i < n)); node.title = say`${n} dari ${EFFECTS.length} efek aktif`; }
@@ -148,23 +153,28 @@ export function performanceRows() {
   });
 
   // ---- Effects: built once, so that the switch under the finger keeps its focus and its motion.
-  const HINTS = { frost: say('Yang ada di belakang panel terlihat buram'), lens: say('Tepi bar pemutar membiaskan halaman di belakangnya'), lyricBlur: say('Tanpa ini, baris lain cukup dibuat pudar'),
-    moving: say('Cahaya dan piringan di bar pemutar, dan latar mode ambient'), motion: say('Perpindahan halaman, tombol, dan lirik'), highRefresh: say('Lirik digambar mengikuti layar, bukan sekitar 60 kali per detik'),
+  const HINTS = { frost: say('Yang ada di belakang panel terlihat buram'), lens: say('Tepi panel dan menu membengkokkan yang lewat di baliknya'),
+    liquid: say('Tab, tombol, slider, dan menu bergerak seperti cairan saat disentuh'),
+    moving: say('Cahaya dan piringan di bar pemutar, api streak, dan latar mode ambient'), motion: say('Perpindahan halaman, daftar, dan lirik'),
+    lyricBlur: say('Tanpa ini, baris lain cukup dibuat pudar'), highRefresh: say('Lirik digambar mengikuti layar, bukan sekitar 60 kali per detik'),
     pictures: say('Hemat memakai sampul yang lebih kecil, jadi RAM lebih ringan'), video: say('Untuk kartu lirik dan poster') };
+  const WHY = { glass: say('Perlu gaya Kaca di Tampilan'), frost: say('Perlu kaca buram'), motion: say('Perlu animasi halus'), hz: say('Layar ini hanya 60 Hz') };
+  const LOADS = { 1: say('Ringan'), 2: say('Sedang'), 3: say('Berat'), ram: say('Pakai RAM') };
   const PAIRS = { pictures: [say('Normal'), say('Hemat')], video: ['1080p', '720p'] };
-  const effects = EFFECTS.map(k => {
+  const effects = Object.fromEntries(EFFECTS.map(k => {
     const two = PAIRS[k];
     let shown = null;
     const seg = () => segmented([[true, two[0]], [false, two[1]]], shown = fx[k], v => { shown = v; change(k, v); });
     const node = two ? rowEl(ICONS[k], NAMES[k], HINTS[k], seg()) : item(ICONS[k], toggle(NAMES[k], fx[k], v => change(k, v), HINTS[k]));
     const hint = node.querySelector('small'), input = node.querySelector('input');
-    return { node, sync() {
-      const why = k === 'frost' && !s.glass ? say('Perlu gaya Kaca di Tampilan') : k === 'lens' && !fx.frost ? say('Perlu kaca buram') : k === 'highRefresh' && specs.hz <= 61 ? say('Layar ini hanya 60 Hz') : '';
+    if (LOAD[k]) hint.previousSibling.append(el('i.pf-load' + (LOAD[k] === 3 ? '.much' : ''), { textContent: LOADS[LOAD[k]] }));
+    return [k, { node, sync() {
+      const why = WHY[barred(k, wanted, here())];
       hint.textContent = why || HINTS[k];
       node.classList.toggle('lit', fx[k]); node.classList.toggle('barred', !!why);
       if (input) { input.checked = fx[k]; input.disabled = !!why; } else if (shown !== fx[k]) node.querySelector('.seg').replaceWith(seg());
-    } };
-  });
+    } }];
+  }));
 
   const drawHero = () => {
     const auto = s.perfLevel === 'auto', last = s.perfTest;
@@ -186,7 +196,7 @@ export function performanceRows() {
   const draw = () => {
     if (testing) return;
     drawHero();
-    for (const part of [...cards, ...effects]) part.sync();
+    for (const part of [...cards, ...Object.values(effects)]) part.sync();
   };
   async function test() {
     if (testing) return;
@@ -213,5 +223,5 @@ export function performanceRows() {
   // The screen may have changed since the app was opened.
   api.app.specs().then(now => { if (now.hz !== specs.hz) { specs = now; applyPerf(); } }, () => {});
   return [hero, ...group(say('Mode')).slice(0, 1), el('div.pf-modes', { attrs: { role: 'radiogroup', 'aria-label': say('Mode performa') } }, ...cards.map(c => c.node)),
-    ...group(say('Efek')).slice(0, 1), el('section.settings-group.pf-effects', {}, ...effects.map(e => e.node)), el('p.set-caption', { textContent: say('Mengubah satu efek memindahkan mode ke Kustom.') })];
+    ...GROUPS.flatMap(([caption, keys]) => [...group(caption).slice(0, 1), el('section.settings-group.pf-effects', {}, ...keys.map(k => effects[k].node))]), el('p.set-caption', { textContent: say('Label di samping nama adalah bebannya selama efek itu menyala. Mengubah satu efek memindahkan mode ke Kustom.') })];
 }

@@ -123,6 +123,7 @@ flowchart LR
 | `poster.js`, `posterparts.js`, `postergl.js` | song poster editor, its ingredients, and its WebGL drawing |
 | `capture.js`, `videofile.js` | the window's own sound for recordings, and turning a recording into a standard MP4 |
 | `motion.js`, `glasstabs.js`, `liquid.js` | press and page motion, the sliding glass tab, glass that bends what is behind it |
+| `spring.js`, `unfold.js`, `pagebar.js` | the spring behind that motion, menus that grow out of their button, the scroll bar of the page |
 | `perf.mjs`, `perf-page.js` | performance modes: which effects are on (`fx`), the test, and the page |
 | `i18n.js`, `i18n-core.mjs`, `en.mjs` | texts |
 

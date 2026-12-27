@@ -4,6 +4,7 @@
 import { state, on } from './state.js';
 import { el } from './ui.js';
 import { moves } from './motion.js';
+import { fx } from './perf.mjs';
 import { onBeat, wake } from './beat.js';
 
 /** Per level: glow, and the layers from the edge to the core. The colours of "Tingkat api". */
@@ -162,7 +163,7 @@ export function flameOn(g, lv, x, y, width) {
 // ---- On the page ------------------------------------------------------------------------------
 const CATCH = 720, GUST = 1100;
 const shown = new Set(); // on screen and meant to move
-const lively = () => state.settings.streakMotion && moves();
+const lively = () => state.settings.streakMotion && moves() && fx.moving;
 const covered = f => { const top = [...document.querySelectorAll('.overlay')].at(-1); return document.body.classList.contains('away') || (top && !top.contains(f.canvas)); };
 const settle = u => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; // overshoots a little
 

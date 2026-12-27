@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+New glass.
+
+- The side panel, the song panel and the player bar are clear glass now: a lit body that stands out from the page, light along the top and bottom, and edges that bend what lies behind them. The menus and the Sound panel are as clear.
+- The edge of the glass has a thickness: light gathers in the corner nearest to it and answers in the opposite one, with a trace of blue and warm where it splits.
+- Rows of cards run on behind both panels, so the glass has something to show. The page keeps its place, and its scroll bar stands where the page ends.
+- The marker of a tab lifts off as a drop of glass when you hold it, with the label inside in colour and a little larger, and lands with a spring.
+- Buttons swell under the finger, lean after it and spring back. The handles of sliders and switches turn to clear glass while held, and a switch can be slid.
+- Menus and the small panels grow out of their button and run back into it.
+- The Performance page fits the new glass: nine effects in four groups, each with a label for its load and a reason when it can't work. The glass drops have a switch of their own, the lens now stands for the rims of all panels and menus, and one switch stops everything that moves without end, the streak flame and the bars beside the song included. Balanced leaves out that movement too, which was more than half of its load while music plays.
+- Dynamic lyrics keep to their panel without smooth motion, so in the Light mode too. They were measured at an old size there and grew far too large.
+- Running lyrics cost about a quarter of what they did in the Light mode. The whole window was drawn again with every word; now only the lyrics are.
+
 ## 1.5.0 (2026-12-27)
 
 Lighter, without stutters, and better at finding the song you mean.

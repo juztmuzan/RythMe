@@ -1,5 +1,6 @@
 // The settings page.
 import { state, on, save, saveNow, stopSaving, setSetting, DEFAULT_SETTINGS } from './state.js';
+import { refit } from './liquid.js';
 import { el, icon, segmented, toggle, slider, toast, sheet, fill } from './ui.js';
 import { registerPage, head, go, rerender } from './views.js';
 import { pushEngine } from './controls.js';
@@ -27,6 +28,7 @@ export function applyTheme() {
   document.body.classList.toggle('theme-dark', dark);
   document.body.classList.toggle('theme-light', !dark);
   document.body.classList.toggle('glass-on', s.glass);
+  refit();
   api.app.theme(dark ? 'dark' : 'light');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => state.settings.theme === 'auto' && applyTheme());

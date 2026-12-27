@@ -1,13 +1,16 @@
 // Touch-like feedback and motion shared by the whole app:
-// a pressed control grows, lights up under the finger and springs back; big cards sink instead;
+// a pressed control swells, lights up under the finger and springs back; big cards sink instead;
 // liking a song pops the heart inside a ring of dots; pages crossfade between tabs and slide when
 // you go deeper or back.
 import { on } from './state.js';
 import { say, locale } from './i18n.js';
 import { fx } from './perf.mjs';
+import { Spring, wake } from './spring.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const moves = () => fx.motion && !calm.matches;
+/** Whether glass moves like a drop: tabs that lift off, buttons that swell, menus that grow out of their button. */
+export const flows = () => moves() && fx.liquid;
 export const SPRING = 'linear(0, .12 3%, .44 8%, .9 15%, 1.06 20%, 1.1 24%, 1.04 32%, .99 42%, 1)';
 export const GLIDE = 'cubic-bezier(.22, 1, .36, 1)';
 
@@ -17,10 +20,32 @@ const PRESSABLE = 'button, .trow, .srow, .streak-card';
 const LENS = '.seg, #nav, .np-tabs, .text-tabs, .chips:has(.tab-lens), .recap-nav';
 const HOLD = 110; // ms a quick tap stays pressed, so it is still seen
 let press = null;
+const swells = new WeakMap(); // control → its springs while they move
 
 function lightAt(p, e) {
   p.light.style.setProperty('--px', `${e.clientX - p.box.left}px`);
   p.light.style.setProperty('--py', `${e.clientY - p.box.top}px`);
+}
+
+/** A small control swells, leans after the pointer like a drop being pulled, and springs back. One that is still moving goes on from there. */
+function swell(node) {
+  let s = swells.get(node);
+  if (s) return s;
+  const w = node.offsetWidth, h = node.offsetHeight, min = Math.min(w, h), max = Math.max(w, h);
+  const grow = .85 * (16 - 12 * (max < 120 ? 0 : Math.min(1, Math.max(0, (min - 44) / 116) + (max - 120) / 140))) / max; // the larger it is, the less it needs
+  const lean = d => (Math.tanh(d * .05 / min) * min * .6).toFixed(2), pull = d => Math.min(.12, Math.abs(d) / max * 4 / h);
+  s = { p: new Spring(0, .5, 300), x: new Spring(0, .5, 300), y: new Spring(0, .5, 300) };
+  s.frame = dt => {
+    for (const k of ['p', 'x', 'y']) s[k].step(dt);
+    const k = 1 + grow * s.p.x;
+    node.style.scale = `${(k + pull(s.x.x)).toFixed(4)} ${(k + pull(s.y.x)).toFixed(4)}`;
+    node.style.translate = `${lean(s.x.x)}px ${lean(s.y.x)}px`;
+    if (!s.p.still || !s.x.still || !s.y.still) return true;
+    if (!s.p.to) { node.style.scale = node.style.translate = ''; swells.delete(node); }
+    return false;
+  };
+  swells.set(node, s);
+  return s;
 }
 
 function pressStart(e) {
@@ -34,20 +59,20 @@ function pressStart(e) {
   const light = document.createElement('i');
   light.className = 'press-light';
   node.append(light);
-  press = { node, box, light, small, x: e.clientX, y: e.clientY, at: performance.now() };
+  press = { node, box, light, x: e.clientX, y: e.clientY, at: performance.now() };
   lightAt(press, e);
   if (!moves()) return;
-  const to = small ? 1 + Math.min(.12, 7 / box.width) : 1 - Math.min(.04, 9 / box.width);
-  press.anim = node.animate([{ scale: String(to) }], { duration: 150, easing: GLIDE, fill: 'forwards' });
+  if (small && flows()) { press.swell = swell(node); press.swell.p.go(1); wake(press.swell.frame); } // cards and rows sink instead
+  else press.anim = node.animate([{ scale: String(1 - Math.min(small ? .06 : .04, 9 / box.width)) }], { duration: 150, easing: GLIDE, fill: 'forwards' });
 }
 
 function pressMove(e) {
   if (!press) return;
   lightAt(press, e);
-  if (!press.small || !moves()) return;
-  // The control leans a few pixels after the pointer, like a drop of glass being pulled.
-  const lean = d => (Math.tanh(d / 60) * 5).toFixed(2);
-  press.node.style.translate = `${lean(e.clientX - press.x)}px ${lean(e.clientY - press.y)}px`;
+  const s = press.swell;
+  if (!s) return;
+  s.x.set(e.clientX - press.x); s.y.set(e.clientY - press.y);
+  wake(s.frame);
 }
 
 function pressEnd() {
@@ -57,11 +82,11 @@ function pressEnd() {
   setTimeout(() => {
     p.light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }).finished.then(() => p.light.remove(), () => p.light.remove());
     p.light.style.opacity = '0';
+    if (p.swell && press?.node !== p.node) { p.swell.p.go(0); p.swell.x.go(0); p.swell.y.go(0); wake(p.swell.frame); }
     if (!p.anim) return;
-    const { scale, translate } = getComputedStyle(p.node);
+    const { scale } = getComputedStyle(p.node);
     p.anim.cancel();
-    p.node.style.translate = '';
-    p.node.animate([{ scale: scale === 'none' ? '1' : scale, translate: translate === 'none' ? '0px' : translate }, { scale: '1', translate: '0px' }], { duration: 560, easing: SPRING });
+    p.node.animate([{ scale: scale === 'none' ? '1' : scale }, { scale: '1' }], { duration: 560, easing: SPRING });
   }, Math.max(0, HOLD - (performance.now() - p.at)));
 }
 

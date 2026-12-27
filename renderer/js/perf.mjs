@@ -1,11 +1,15 @@
 // Performance: which effects are on. A mode picks them, or the listener does (Custom). Pure logic; perf-page.js applies it.
 
 /** The effects, in the order the page lists them. */
-export const EFFECTS = ['frost', 'lens', 'lyricBlur', 'moving', 'motion', 'highRefresh', 'pictures', 'video'];
+export const EFFECTS = ['frost', 'lens', 'liquid', 'moving', 'motion', 'lyricBlur', 'highRefresh', 'pictures', 'video'];
 export const LEVELS = ['auto', 'saver', 'balanced', 'max', 'custom'];
 
 const all = on => Object.fromEntries(EFFECTS.map(k => [k, on]));
-const PRESETS = { saver: all(false), balanced: { ...all(true), lens: false, highRefresh: false }, max: all(true) };
+// Balanced leaves out what costs something all the time (measured: LOAD) and keeps the glass itself, which only works while it is touched.
+const PRESETS = { saver: all(false), balanced: { ...all(true), lens: false, moving: false, highRefresh: false }, max: all(true) };
+/** What an effect costs while it is on: 1 little, 2 some, 3 much of the graphics card or processor, 'ram' memory only. The video quality counts
+ *  only while a video is made. */
+export const LOAD = { frost: 2, lens: 2, liquid: 1, moving: 3, motion: 1, lyricBlur: 1, highRefresh: 3, pictures: 'ram' };
 
 /** What is on right now. Everything that draws asks this. */
 export const fx = all(true);
@@ -18,16 +22,20 @@ export function autoLevel({ ram, cores, software }, lowBattery = false, tested =
   return ram >= 11000 && cores >= 8 ? 'max' : 'balanced';
 }
 
-/** Takes out what can't work here: the lens needs frosted glass, that needs the glass style, and a 60 Hz screen has no more to give. */
-function possible(e, { hz, glass }) {
-  const frost = e.frost && glass;
-  return { ...e, frost, lens: e.lens && frost, highRefresh: e.highRefresh && hz > 61 };
+/** Why an effect can't work here: 'glass' the flat style is chosen, 'frost' or 'motion' that effect is off, 'hz' the screen has no
+ *  more to give. */
+export function barred(k, e, { hz, glass = true }) {
+  if (!glass && ['frost', 'lens', 'liquid'].includes(k)) return 'glass';
+  if (k === 'lens' && !e.frost) return 'frost';
+  if ((k === 'liquid' || k === 'moving') && !e.motion) return 'motion';
+  return k === 'highRefresh' && hz <= 61 ? 'hz' : null;
 }
 
-/** { level: the mode in use (auto already decided), effects } */
+/** { level: the mode in use (auto already decided), wanted: what the mode asks for, effects: what of it works here } */
 export function decide({ level, custom, specs, glass = true, lowBattery = false, tested = null }) {
   const used = level === 'auto' || !LEVELS.includes(level) ? autoLevel(specs, lowBattery, tested) : level;
-  return { level: used, effects: possible(used === 'custom' ? { ...all(true), ...custom } : PRESETS[used], { hz: specs.hz, glass }) };
+  const wanted = used === 'custom' ? { ...all(true), ...custom } : PRESETS[used];
+  return { level: used, wanted, effects: Object.fromEntries(EFFECTS.map(k => [k, wanted[k] && !barred(k, wanted, { hz: specs.hz, glass })])) };
 }
 
 /** The result of the smoothness test, from the time each frame took (ms) with every effect on. */

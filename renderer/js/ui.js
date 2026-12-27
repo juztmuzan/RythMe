@@ -1,6 +1,8 @@
 // Small UI toolkit: element builder, icons, sheets, menus, toasts, helpers.
 import { slideLens } from './glasstabs.js';
-import { moves, SPRING, GLIDE } from './motion.js';
+import { glassPanel } from './liquid.js';
+import { moves, GLIDE } from './motion.js';
+import { unfold } from './unfold.js';
 import { say } from './i18n.js';
 import { fx } from './perf.mjs';
 
@@ -65,6 +67,7 @@ const P = {
   'sty-nightcore': 'M3 12l1-5 2 10 2-10 2 10 2-10 2 10 2-10 2 10 2-10 1 5',
   wave: 'M3 12h2l2-6 3 12 3-9 2 5 2-2h4',
   gauge: 'M12 13l4-4M4 17a8 8 0 1 1 16 0',
+  drop: 'M12 3s6.5 6.4 6.5 11a6.5 6.5 0 0 1-13 0C5.5 9.4 12 3 12 3zM9 14.5a3 3 0 0 0 2.5 2.7',
   sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
   radio: 'M4 10h16v10H4zM7 10l10-6M8 15h.01M14 13h3M14 17h3',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
@@ -199,6 +202,7 @@ export function toast(msg, { ms = 3200, action } = {}) {
   const t = el('div.toast.glass', {}, el('span', { textContent: msg }),
     action ? el('button.link', { textContent: action.label, on: { click: () => { action.run(); t.remove(); } } }) : null);
   host.append(t);
+  glassPanel(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
 }
 
@@ -223,6 +227,7 @@ export function sheet(title, body, { wide = false, onClose, cls = '', mayClose, 
     el('div.sheet-body', {}, body));
   const overlay = el('div.overlay', { on: { mousedown: e => { if (e.target === overlay) close(); } } }, panel);
   document.body.append(overlay);
+  if (!bare) glassPanel(panel);
   sheetStack.push(close);
   // Rises from below, overshoots a little and settles, while the page behind it dims.
   if (moves()) panel.animate([{ transform: 'translateY(90px) scale(.97)', opacity: 0 }, { transform: 'translateY(-7px)', opacity: 1, offset: .62 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: GLIDE });
@@ -246,27 +251,27 @@ export function menu(anchor, items, head) {
     anchor.setAttribute('aria-expanded', 'false');
     document.removeEventListener('mousedown', off, true);
     document.removeEventListener('keydown', esc, true);
-    if (!moves()) { m.remove(); return; }
     m.inert = true;
-    m.animate([{ opacity: 1, scale: '1' }, { opacity: 0, scale: '.9' }], { duration: 130, easing: 'ease-in', fill: 'forwards' }).finished.then(() => m.remove());
+    glass.close(() => m.remove());
   };
   const off = e => { if (m.contains(e.target)) return; close(); if (anchor.contains(e.target)) pressed = anchor; };
   const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   // The label leads and its icon closes the row; a nested list is a row of small tiles.
   const entry = it => el('button.menu-item', { attrs: { role: 'menuitem' }, on: { click: () => { close(); it.run(); } } }, el('span', { textContent: it.label }), it.icon ? icon(it.icon, { size: 18 }) : null);
-  const m = el('div.menu.glass', { attrs: { role: 'menu' } }, head, items.filter(Boolean).filter((it, i, all) => it !== '-' || (i && all[i + 1] && all[i + 1] !== '-')).map(it => it === '-' ? el('hr') : it instanceof Node ? it : Array.isArray(it) ? el('div.menu-quick', {}, it.map(entry)) : entry(it)));
+  const inner = el('div.menu-in', {}, head, items.filter(Boolean).filter((it, i, all) => it !== '-' || (i && all[i + 1] && all[i + 1] !== '-')).map(it => it === '-' ? el('hr') : it instanceof Node ? it : Array.isArray(it) ? el('div.menu-quick', {}, it.map(entry)) : entry(it)));
+  const m = el('div.menu.glass', { attrs: { role: 'menu' } }, inner);
   m.anchor = anchor;
   m.shut = close;
   anchor.setAttribute('aria-expanded', 'true');
   document.body.append(m);
-  growFrom(m, anchor);
+  const glass = growFrom(m, inner, anchor);
   setTimeout(() => document.addEventListener('mousedown', off, true));
   document.addEventListener('keydown', esc, true);
   m.querySelector('.menu-item')?.focus();
 }
 
-/** Places a floating panel beside its button (clear of `edge`; left of `beside` when it fits there) and lets it grow out of it. */
-function growFrom(m, anchor, edge = anchor, beside) {
+/** Places a floating panel beside its button (clear of `edge`; left of `beside` when it fits there) and lets it grow out of it (unfold.js). */
+function growFrom(m, inner, anchor, edge = anchor, beside) {
   const r = anchor.getBoundingClientRect(), e = edge.getBoundingClientRect();
   const mw = m.offsetWidth, mh = m.offsetHeight;
   let left = clamp(r.right - mw, 8, innerWidth - mw - 8);
@@ -284,16 +289,12 @@ function growFrom(m, anchor, edge = anchor, beside) {
     m.style.top = clamp(r.top - 18, 8, Math.max(8, innerHeight - mh - 8)) + 'px';
   }
   m.style.left = left + 'px';
-  m.style.transformOrigin = `${clamp(r.left + r.width / 2 - left, 0, mw)}px ${clamp(r.top + r.height / 2 - m.offsetTop, 0, mh)}px`;
-  if (moves()) {
-    m.animate([{ opacity: 0, scale: '.72' }, { opacity: 1, offset: .3 }, { opacity: 1, scale: '1' }], { duration: 420, easing: SPRING });
-    [...m.children].forEach((it, i) => it.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: 30 + i * 18, easing: GLIDE, fill: 'backwards' }));
-  }
+  return unfold(m, inner, anchor);
 }
 
 /** A glass panel that opens from a button and closes with a click outside, Escape, or the button again. */
 export function popover(anchor, label, body, { edge, beside } = {}) {
-  const open = document.querySelector('body > .popover');
+  const open = document.querySelector('body > .popover:not([inert])');
   if (open) { open.shut(); if (open.anchor === anchor) return; }
   const p = el('div.popover.glass', { tabIndex: -1, attrs: { role: 'dialog', 'aria-label': label } });
   const close = p.shut = () => {
@@ -303,15 +304,15 @@ export function popover(anchor, label, body, { edge, beside } = {}) {
     removeEventListener('resize', close);
     anchor.setAttribute('aria-expanded', 'false');
     p.inert = true;
-    if (moves()) p.animate([{ opacity: 1, scale: '1' }, { opacity: 0, scale: '.92' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.then(() => p.remove());
-    else p.remove();
+    glass.close(() => p.remove());
   };
   const off = e => { if (!p.contains(e.target) && !anchor.contains(e.target) && !e.target.closest('body > .menu')) close(); };
   const esc = e => { if (e.key === 'Escape') { close(); anchor.focus(); } };
   p.anchor = anchor;
-  p.append(el('div.pop-body', {}, ...body(close))); // scrolls inside, so the glass behind it stays put
+  const inner = el('div.pop-body', {}, ...body(close)); // scrolls inside, so the glass behind it stays put
+  p.append(inner);
   document.body.append(p);
-  growFrom(p, anchor, edge, beside);
+  const glass = growFrom(p, inner, anchor, edge, beside);
   anchor.setAttribute('aria-expanded', 'true');
   document.addEventListener('mousedown', off, true);
   document.addEventListener('keydown', esc);
@@ -354,22 +355,43 @@ export function segmented(options, value, onChange, { cls = '' } = {}) {
 }
 
 export function toggle(label, value, onChange, hint) {
-  const knob = el('b.knob');
-  const input = el('input', { type: 'checkbox', checked: !!value, on: { change: e => {
-    onChange(e.target.checked);
-    // Liquid knob: stretch along the travel, then settle.
-    const to = e.target.checked ? 18 : 0, from = 18 - to;
-    knob.animate([
-      { transform: `translateX(${from}px) scaleX(1)` },
-      { transform: `translateX(${(from + to) / 2}px) scale(1.28, 1.12)`, offset: .45 },
-      { transform: `translateX(${to}px) scaleX(1)` }
-    ], { duration: 360, easing: 'cubic-bezier(.34, 1.4, .5, 1)' });
-  } } });
-  return el('label.row-toggle', {}, el('span.txt', {}, el('span', { textContent: label }), hint ? el('small', { textContent: hint }) : null), el('span.switch', {}, input, el('i', {}, knob)));
+  const knob = el('b.knob'), WAY = 18; // px from off to on
+  const input = el('input', { type: 'checkbox', checked: !!value, on: { change: e => onChange(e.target.checked) } });
+  const box = el('span.switch', {}, input, el('i', {}, knob));
+  // It can be slid as well as clicked.
+  box.addEventListener('pointerdown', e => {
+    if (e.button || input.disabled) return;
+    const was = input.checked, from = e.clientX;
+    let slid = false;
+    box.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const by = ev.clientX - from;
+      if (!slid && Math.abs(by) < 4) return;
+      slid = true;
+      const at = clamp((was ? WAY : 0) + by, 0, WAY);
+      box.classList.add('dragged'); box.style.setProperty('--at', at + 'px');
+      input.checked = at > WAY / 2;
+    };
+    const end = ev => {
+      box.removeEventListener('pointermove', move);
+      for (const k of ['pointerup', 'pointercancel']) box.removeEventListener(k, end);
+      box.classList.remove('dragged');
+      if (!slid) return;
+      if (ev.type === 'pointercancel') { input.checked = was; return; }
+      // The click that ends the slide would flip it once more.
+      const now = input.checked, stay = c => { c.preventDefault(); c.stopPropagation(); };
+      box.parentNode.addEventListener('click', stay, { capture: true });
+      setTimeout(() => { box.parentNode.removeEventListener('click', stay, { capture: true }); input.checked = now; if (now !== was) onChange(now); });
+    };
+    box.addEventListener('pointermove', move);
+    for (const k of ['pointerup', 'pointercancel']) box.addEventListener(k, end);
+  });
+  return el('label.row-toggle', {}, el('span.txt', {}, el('span', { textContent: label }), hint ? el('small', { textContent: hint }) : null), box);
 }
 
 export function slider(label, { min, max, step = 1, value, format = v => v, onInput }) {
-  const pct = v => `${((v - min) / (max - min || 1)) * 100}%`;
+  // Up to the middle of the 30px handle, which shows through while it is held.
+  const pct = v => { const k = (v - min) / (max - min || 1); return `calc(${k * 100}% + ${15 - 30 * k}px)`; };
   const out = el('output', { textContent: format(value) });
   const input = el('input', { type: 'range', min, max, step, value, attrs: { 'aria-label': label }, on: { input: e => { const v = Number(e.target.value); e.target.style.setProperty('--v', pct(v)); out.textContent = format(v); onInput(v); } } });
   input.style.setProperty('--v', pct(value)); // fill the track up to the handle so the position is visible
