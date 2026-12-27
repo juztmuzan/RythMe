@@ -1,6 +1,6 @@
 # Building
 
-How to run RythMe from source, build the installer and make a release. Needs 64-bit Windows and [Node.js](https://nodejs.org) 22.12 or newer.
+How to run RythMe from source and build the installer. To publish a version, see the [release process](RELEASE_PROCESS.md). Needs 64-bit Windows and [Node.js](https://nodejs.org) 22.12 or newer.
 
 ## Run from source
 
@@ -65,14 +65,6 @@ The result is `dist/RythMe Setup <version>.exe`, roughly 181 MB with the "essent
 - A silent install, `"RythMe Setup <version>.exe" /S`, uses English.
 - The installer is not code-signed, so SmartScreen warns about it, and Smart App Control blocks it. The `author` in `package.json` is only text and does not help, and neither does a self-signed certificate: signing needs a certificate from an authority Windows trusts, for every `.exe` and `.dll`.
 - `appId` stays `app.senandung.desktop`, the app's first name. Windows knows an installed copy by it: with another id, RythMe would be installed next to Lumewave instead of replacing it. `build/installer.nsh` moves the folder from `Lumewave` to `RythMe`, and `lib/home.mjs` moves the library at first start.
-
-## Releasing
-
-1. Raise `version` in `package.json` and `package-lock.json`, and add it to `CHANGELOG.md`.
-2. Refresh `build/ytdlp/yt-dlp.exe` (see [yt-dlp](#yt-dlp)) and `youtubei.js` (see [youtubei.js](#youtubeijs)). `npm test`, then `npm run dist`.
-3. Install the result, play one file, one online song and one format that needs ffmpeg, and download one song.
-4. When the interface has changed, retake the pictures in `docs/images` (1440 × 900, English, dark theme) with an invented library, so no real covers or names end up in them.
-5. Copy the `.exe` to `RythMe-Setup.exe` and attach that to a GitHub release tagged `v<version>`, with its SHA-256 code in the notes. The download links in the READMEs point to that exact name in the latest release. Do not commit the file.
 
 ## Icons
 

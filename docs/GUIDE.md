@@ -206,4 +206,4 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 
 If the library file is damaged, RythMe uses its automatic copy from the last good start, tells you so, and keeps the damaged file next to it.
 
-Still stuck? [Report it](../CONTRIBUTING.md#report-a-bug), with your RythMe and Windows versions.
+Still stuck? See [Getting help](SUPPORT.md).

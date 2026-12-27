@@ -12,7 +12,7 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 | [Music on this PC](#music-on-this-pc) | [Video mode](#video-mode) | [Look](#look) |
 | [YouTube Music](#youtube-music) | [Ambient mode](#ambient-mode) | [Performance](#performance) |
 | [Downloads and offline](#downloads-and-offline) | [Playing by itself](#playing-by-itself) | [Phone, Windows and data](#phone-windows-and-data) |
-| [The menu of a song](#the-menu-of-a-song) | [Keys](#keys) | [Services it talks to](#services-it-talks-to) |
+| [The menu of a song](#the-menu-of-a-song) | [Keys](#keys) | [Services it talks to](PRIVACY.md#services-it-talks-to) |
 
 ## Home
 
@@ -198,21 +198,3 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 | Ctrl + click, Shift + click | Select a song in a list; select every song in between |
 | F11 | Fill the screen with RythMe, or go back; the button with the arrows in the player bar does the same |
 | Esc | Leave full-screen video, video mode or ambient mode; close a menu or window |
-
-## Services it talks to
-
-YouTube is contacted whenever RythMe runs, because its player loads at start and Home shows YouTube Music's recommendations. Once a day Home also asks it for songs that go with five songs you play, and for playlists of two genres; the mixes themselves are made on this PC. Once a day GitHub is asked for a newer yt-dlp, the program that downloads songs, and npm for a newer youtubei.js, the module that reads YouTube Music. A new youtubei.js is tried out with a few fixed searches on YouTube. The others are only contacted when you use the feature.
-
-| Service | For | What it gets |
-|---|---|---|
-| YouTube and YouTube Music | player, recommendations, search, downloads, song details, covers | searches, the songs you play or download |
-| Spotify | playlist links, covers | the link |
-| Google (search suggestions) | suggestions, only when YouTube Music gives none | what you type in the search field |
-| Apple Music, iTunes search | playlist links, finding a song for lyrics | the link, or title and artist |
-| The lyric sources above | lyrics | title, artist, album and length |
-| Deezer | data and cover of a song you download, and what *Song details* can't find in the file | title and artist |
-| MyMemory | translation | the lyric lines |
-| GitHub (AutoEq) | headphone corrections | the model you choose |
-| GitHub (yt-dlp), npm (youtubei.js) | newer versions, once a day | nothing about you or your music |
-
-Like any website, each of these also sees your internet address.

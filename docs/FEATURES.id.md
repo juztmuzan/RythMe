@@ -12,7 +12,7 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 | [Musik di PC](#musik-di-pc) | [Mode video](#mode-video) | [Tampilan](#tampilan) |
 | [YouTube Music](#youtube-music) | [Mode ambient](#mode-ambient) | [Performa](#performa) |
 | [Unduhan dan tanpa internet](#unduhan-dan-tanpa-internet) | [Jalan sendiri](#jalan-sendiri) | [HP, Windows, dan data](#hp-windows-dan-data) |
-| [Menu lagu](#menu-lagu) | [Tombol](#tombol) | [Layanan yang dihubungi](#layanan-yang-dihubungi) |
+| [Menu lagu](#menu-lagu) | [Tombol](#tombol) | [Layanan yang dihubungi](PRIVACY.id.md#layanan-yang-dihubungi) |
 
 ## Beranda
 
@@ -198,21 +198,3 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 | Ctrl + klik, Shift + klik | Pilih lagu di daftar; pilih semua lagu di antaranya |
 | F11 | RythMe memenuhi layar, atau kembali; tombol bergambar panah di bilah pemutar melakukan hal yang sama |
 | Esc | Keluar dari video layar penuh, mode video, atau mode ambient; menutup menu atau jendela |
-
-## Layanan yang dihubungi
-
-YouTube dihubungi setiap kali RythMe berjalan, karena pemutarnya dimuat di awal dan Beranda menampilkan rekomendasi YouTube Music. Sekali sehari Beranda juga menanyakan lagu yang cocok dengan lima lagu yang kamu putar, dan playlist dari dua genre; mix-nya sendiri dibuat di PC ini. Sekali sehari GitHub ditanya apakah ada yt-dlp yang lebih baru, yaitu program pengunduh lagunya, dan npm apakah ada youtubei.js yang lebih baru, yaitu modul yang membaca YouTube Music. youtubei.js yang baru dicoba dengan beberapa pencarian tetap di YouTube. Yang lain hanya dihubungi saat fiturnya kamu pakai.
-
-| Layanan | Untuk | Yang diterimanya |
-|---|---|---|
-| YouTube dan YouTube Music | pemutar, rekomendasi, pencarian, unduhan, info lagu, sampul | pencarian, lagu yang kamu putar atau unduh |
-| Spotify | tautan playlist, sampul | tautannya |
-| Google (saran pencarian) | saran, hanya saat YouTube Music tidak memberinya | yang kamu ketik di kolom pencarian |
-| Apple Music, pencarian iTunes | tautan playlist, mengenali lagu untuk lirik | tautannya, atau judul dan artis |
-| Sumber lirik di atas | lirik | judul, artis, album, dan durasi |
-| Deezer | data dan sampul lagu yang kamu unduh, serta isi *Lihat info* yang tidak ada di filenya | judul dan artis |
-| MyMemory | terjemahan | baris liriknya |
-| GitHub (AutoEq) | koreksi headphone | model yang kamu pilih |
-| GitHub (yt-dlp), npm (youtubei.js) | versi yang lebih baru, sekali sehari | tidak ada tentang kamu atau musikmu |
-
-Seperti situs web mana pun, masing-masing juga melihat alamat internetmu.

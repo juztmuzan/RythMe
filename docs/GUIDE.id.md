@@ -206,4 +206,4 @@ Semuanya ada di `%APPDATA%\RythMe`. Tempel itu di bilah alamat File Explorer unt
 
 Kalau berkas pustaka rusak, RythMe memakai salinan otomatis dari terakhir kali aplikasi dibuka dengan baik, memberi tahu kamu, dan menyimpan berkas yang rusak di sebelahnya.
 
-Masih macet? [Laporkan](../CONTRIBUTING.md#report-a-bug), sertakan versi RythMe dan Windows-mu.
+Masih macet? Lihat [Mendapatkan bantuan](SUPPORT.id.md).

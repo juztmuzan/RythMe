@@ -1,0 +1,35 @@
+# Privacy
+
+**English** · [Bahasa Indonesia](PRIVACY.id.md)
+
+RythMe has no server, account, advertising or tracking of its own. The people who make it receive nothing about you: no usage numbers and no crash reports.
+
+## What is kept on your PC
+
+| What | Where |
+|---|---|
+| liked songs, playlists, listening history, statistics, settings, your profile and your own lyrics | `%APPDATA%\RythMe\library.json`, with a copy in `library.bak.json` |
+| covers, decoded copies of songs, measurements | the same folder; made again when missing |
+| songs you download | `Music\RythMe`, or the folder you choose |
+
+These files are not encrypted. A backup you save holds your listening history too, so be careful who you give it to. The [user guide](GUIDE.md#your-data) says how to back up, restore and clear it, and [Architecture](ARCHITECTURE.md#saved-data) lists every file.
+
+**Remove everything:** uninstall RythMe, then delete `%APPDATA%\RythMe` and, if you don't want them any more, the downloaded songs.
+
+## Services it talks to
+
+YouTube is contacted whenever RythMe runs, because its player loads at start and Home shows YouTube Music's recommendations. Once a day Home also asks it for songs that go with five songs you play, and for playlists of two genres; the mixes themselves are made on this PC. Once a day GitHub is asked for a newer yt-dlp, the program that downloads songs, and npm for a newer youtubei.js, the module that reads YouTube Music. A new youtubei.js is tried out with a few fixed searches on YouTube. The others are only contacted when you use the feature.
+
+| Service | For | What it gets |
+|---|---|---|
+| YouTube and YouTube Music | player, recommendations, search, downloads, song details, covers | searches, the songs you play or download |
+| Spotify | playlist links, covers | the link |
+| Google (search suggestions) | suggestions, only when YouTube Music gives none | what you type in the search field |
+| Apple Music, iTunes search | playlist links, finding a song for lyrics | the link, or title and artist |
+| The [lyric sources](FEATURES.md#lyrics) | lyrics | title, artist, album and length |
+| Deezer | data and cover of a song you download, and what *Song details* can't find in the file | title and artist |
+| MyMemory | translation | the lyric lines |
+| GitHub (AutoEq) | headphone corrections | the model you choose |
+| GitHub (yt-dlp), npm (youtubei.js) | newer versions, once a day | nothing about you or your music |
+
+Like any website, each of these also sees your internet address.

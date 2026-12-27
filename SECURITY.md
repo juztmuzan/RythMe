@@ -1,0 +1,41 @@
+# Security policy
+
+## Supported versions
+
+Only the [latest release](https://github.com/juztmuzan/RythMe/releases/latest) gets security fixes. RythMe does not update itself, so please install the newest version before you report something.
+
+## Report a vulnerability
+
+Please don't describe a vulnerability in a public issue.
+
+1. Open the [Security tab](https://github.com/juztmuzan/RythMe/security) of the repository. If it has a **Report a vulnerability** button, use it: only you and the maintainer see the report.
+2. If the button isn't there, open an [issue](https://github.com/juztmuzan/RythMe/issues) titled *Security contact*, without any details, and wait for a private way to send them.
+
+English and Indonesian are both fine. Useful to include: your RythMe and Windows versions, the steps, and what someone could do with it. Leave out `library.json`; it holds your listening history.
+
+RythMe is made by one person in spare time, so there is no guaranteed answer time and no reward. A fix is published as a new release and named in the [changelog](CHANGELOG.md); tell us if you want to be credited.
+
+## What counts
+
+| In scope | Not a vulnerability here |
+|---|---|
+| a web page, song file, playlist, lyric or cover that makes RythMe run code or read other files | Windows' warning about the unsigned installer, see [Installing](docs/INSTALL.md#why-windows-warns-you) |
+| another device controlling RythMe without the QR code | someone who already controls your Windows account |
+| data sent somewhere that [Privacy](docs/PRIVACY.md) doesn't list | YouTube or a lyric service being down |
+
+Problems in Electron, ffmpeg, yt-dlp or a package belong with those projects. Do tell us when RythMe ships an affected version.
+
+## How RythMe protects you
+
+- **Windows of the app** run with `contextIsolation` and `sandbox`, under a content security policy. They can't open other sites, and only reach files through a fixed list of requests that the main process checks.
+- **The local server** that serves the interface listens on this PC only. A song is asked for by its id, never by path.
+- **The phone remote** is off until you turn it on. Every request needs a random 128-bit key from the QR code, and a new key is made each time.
+- **youtubei.js**, which RythMe renews by itself, must be at least a week old, carry npm's provenance record of the project's own repository, match its SHA-512 checksum and pass a trial before it is used.
+- **yt-dlp** renews itself with its own updater, which checks the SHA-256 of the release.
+- **Each release** lists the SHA-256 code of the installer, so you can [check the file](docs/INSTALL.md#check-the-file).
+
+## Known limits
+
+- The installer and the app are not code-signed.
+- The phone remote uses plain HTTP. Someone who can read the traffic of your network could read its key, so use it only on a network you trust.
+- `library.json` is not encrypted. Anyone with access to your Windows account can read it.

@@ -10,13 +10,15 @@ First look in [When something doesn't work](docs/GUIDE.md#when-something-doesnt-
 - your RythMe version and your Windows version
 - for lyrics or playback: the song's title and artist, and whether it is a file or from YouTube Music
 
+A security problem goes to the [security policy](SECURITY.md) instead, not into an issue.
+
 Don't attach `library.json`: it holds your listening history. Older versions also kept sign-ins in `secrets.bin`; never share that one.
 
 ## Send a change
 
 1. Set up the project: [Building](docs/BUILDING.md).
 2. Find the right place: [Where to change what](docs/ARCHITECTURE.md#where-to-change-what).
-3. Run `npm test`.
+3. Run `npm test`. A repair comes with a test: [Testing strategy](docs/TESTING_STRATEGY.md).
 4. Start the app with `npm start` and try what you changed, in the dark and the light theme.
 5. Keep the pull request to one subject, and say how you tried it.
 
@@ -35,7 +37,9 @@ Don't attach `library.json`: it holds your listening history. Older versions als
 |---|---|
 | what a user sees or can do | `CHANGELOG.md` and `docs/FEATURES.md` |
 | where something is found, or a message in the app | `docs/GUIDE.md` |
-| a service RythMe contacts, or what it sends | the table in `docs/FEATURES.md` |
+| a service RythMe contacts, what it sends, or what is kept | `docs/PRIVACY.md` |
 | files, processes or saved data | `docs/ARCHITECTURE.md` |
+| which systems it runs on | `docs/COMPATIBILITY.md` |
+| how a version is tested or published | `docs/TESTING_STRATEGY.md` or `docs/RELEASE_PROCESS.md` |
 
-`README`, `INSTALL`, `FEATURES` and `GUIDE` exist in English and Indonesian (`.id.md`). Change both, and call things what the interface calls them in that language.
+Write each thing in one place and link to it from the others. `README`, `INSTALL`, `FEATURES`, `GUIDE`, `PRIVACY`, `COMPATIBILITY` and `SUPPORT` exist in English and Indonesian (`.id.md`). Change both, and call things what the interface calls them in that language.

@@ -94,7 +94,7 @@ Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
 ## Pasang
 
-Untuk Windows 10 dan 11 64-bit; sudah diuji di Windows 11.
+Untuk Windows 10 dan 11 64-bit; sudah diuji di Windows 11 ([kompatibilitas](docs/COMPATIBILITY.id.md)).
 
 1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 181 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
 2. Jalankan dan pilih bahasa. Bisa diganti nanti di **Pengaturan → Tampilan**.
@@ -105,13 +105,13 @@ Untuk Windows 10 dan 11 64-bit; sudah diuji di Windows 11.
 
 **Dulu memakai Lumewave?** Itu nama lama aplikasi ini. Memasang RythMe menggantikannya dan membawa pustakamu. Supaya aman, simpan cadangan dulu di **Pengaturan → Data**.
 
-Selebihnya ada di [panduan](docs/GUIDE.id.md), termasuk bagian [kalau ada yang tidak berfungsi](docs/GUIDE.id.md#kalau-ada-yang-tidak-berfungsi).
+Selebihnya ada di [panduan](docs/GUIDE.id.md), termasuk bagian [kalau ada yang tidak berfungsi](docs/GUIDE.id.md#kalau-ada-yang-tidak-berfungsi). Masih macet? Lihat [Mendapatkan bantuan](docs/SUPPORT.id.md).
 
 ## Datamu
 
 RythMe tidak punya server, akun, atau pelacak sendiri. Pustaka, riwayat, dan pengaturan tersimpan di `%APPDATA%\RythMe` di PC-mu.
 
-Beberapa fitur memerlukan layanan lain. Untuk mencari lirik, misalnya, judul, artis, album, dan durasi lagu dikirim ke sumber lirik; baris yang ingin diterjemahkan dikirim ke MyMemory. Daftar lengkapnya ada di [Layanan yang dihubungi](docs/FEATURES.id.md#layanan-yang-dihubungi), dan [Datamu](docs/GUIDE.id.md#datamu) menjelaskan apa saja yang disimpan dan cara mencadangkannya.
+Beberapa fitur memerlukan layanan lain. Untuk mencari lirik, misalnya, judul, artis, album, dan durasi lagu dikirim ke sumber lirik; baris yang ingin diterjemahkan dikirim ke MyMemory. Daftar lengkapnya ada di [Layanan yang dihubungi](docs/PRIVACY.id.md#layanan-yang-dihubungi), dan [Datamu](docs/GUIDE.id.md#datamu) menjelaskan apa saja yang disimpan dan cara mencadangkannya.
 
 ## Perlu diketahui
 
@@ -131,9 +131,13 @@ Dokumentasi teknisnya berbahasa Inggris:
 
 | Untuk | Baca |
 |---|---|
-| membuat installer atau rilis | [Building](docs/BUILDING.md) |
+| membuat installer | [Building](docs/BUILDING.md) |
 | memahami susunan kode | [Architecture](docs/ARCHITECTURE.md) |
 | melaporkan masalah atau mengirim perubahan | [Contributing](CONTRIBUTING.md) |
+| melaporkan celah keamanan | [Security policy](SECURITY.md) |
+| menguji perubahan | [Testing strategy](docs/TESTING_STRATEGY.md) |
+| tahu syarat sebuah versi | standar [kualitas](docs/QUALITY_STANDARDS.md) dan [performa](docs/PERFORMANCE_STANDARDS.md) |
+| menerbitkan versi | [Release process](docs/RELEASE_PROCESS.md) dan [checklist](docs/RELEASE_CHECKLIST.md) |
 
 ## Dibuat oleh
 

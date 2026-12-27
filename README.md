@@ -94,7 +94,7 @@ There is more: see [all features](docs/FEATURES.md).
 
 ## Install
 
-For 64-bit Windows 10 and 11; tested on Windows 11.
+For 64-bit Windows 10 and 11; tested on Windows 11 ([compatibility](docs/COMPATIBILITY.md)).
 
 1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 181 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
 2. Run it and choose a language. You can change it later in **Settings → Appearance**.
@@ -105,13 +105,13 @@ For 64-bit Windows 10 and 11; tested on Windows 11.
 
 **Coming from Lumewave?** That was this app's earlier name. Installing RythMe replaces it and takes your library along. To be safe, save a backup first in **Settings → Data**.
 
-The [user guide](docs/GUIDE.md) covers the rest, with a section for [when something doesn't work](docs/GUIDE.md#when-something-doesnt-work).
+The [user guide](docs/GUIDE.md) covers the rest, with a section for [when something doesn't work](docs/GUIDE.md#when-something-doesnt-work). Still stuck? See [Getting help](docs/SUPPORT.md).
 
 ## Your data
 
 RythMe has no server, account or tracking of its own. Your library, history and settings stay in `%APPDATA%\RythMe` on your PC.
 
-Some features need other services. To find lyrics, for example, the title, artist, album and length of a song go to the lyric sources; lines you want translated go to MyMemory. [Services it talks to](docs/FEATURES.md#services-it-talks-to) lists them all, and [Your data](docs/GUIDE.md#your-data) says what is kept and how to back it up.
+Some features need other services. To find lyrics, for example, the title, artist, album and length of a song go to the lyric sources; lines you want translated go to MyMemory. [Services it talks to](docs/PRIVACY.md#services-it-talks-to) lists them all, and [Your data](docs/GUIDE.md#your-data) says what is kept and how to back it up.
 
 ## Good to know
 
@@ -129,9 +129,13 @@ npm test
 
 | To | Read |
 |---|---|
-| build the installer or make a release | [Building](docs/BUILDING.md) |
+| build the installer | [Building](docs/BUILDING.md) |
 | find your way in the code | [Architecture](docs/ARCHITECTURE.md) |
 | report a bug or send a change | [Contributing](CONTRIBUTING.md) |
+| report a vulnerability | [Security policy](SECURITY.md) |
+| test a change | [Testing strategy](docs/TESTING_STRATEGY.md) |
+| know what a version must live up to | [Quality](docs/QUALITY_STANDARDS.md) and [performance](docs/PERFORMANCE_STANDARDS.md) standards |
+| publish a version | [Release process](docs/RELEASE_PROCESS.md) and [checklist](docs/RELEASE_CHECKLIST.md) |
 
 ## Made by
 
