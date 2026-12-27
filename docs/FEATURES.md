@@ -31,13 +31,14 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 ![Search, with the last searches and eight moods](images/search.jpg)
 
 - Finds songs, videos, albums, artists, playlists and podcasts on YouTube Music, with suggestions while you type.
+- The song itself comes first. Karaoke, sped-up copies, remixes and covers stand below it under *Covers, remixes and songs of the same name*, unless you ask for such a version by name.
 - *Your searches* keeps the last ones for one click; each can be removed.
 - Eight moods: *Energise*, *Feel good*, *Relax*, *Sad*, *Focus*, *Romance*, *Commute* and *Sleep*, each with YouTube Music's own playlists for it and a daily list of songs.
 - Without internet it searches the songs on this PC.
 
 ## Library and playlists
 
-- *Your favourites* and *Your songs* as large cards with a play button, then *Music on this PC*, *History* (the last 200 songs), *Podcasts*, and playlists. One field searches all of it.
+- *Your favourites* and *Your songs* as large cards with a play button, then *Music on this PC*, *History* (the last 200 songs; clearing it can be undone for eight seconds), *Podcasts*, and playlists. One field searches all of it.
 - Any collection can be browsed by songs, artists, albums, genres, years or folders, sorted by title, artist or length, and filtered.
 - **Playlists:** make, rename and delete them (*Undo* brings a deleted one back for eight seconds), add them to the queue as a whole, or save an album, a mix or someone else's playlist as your own.
 - ***Import playlists*** from Spotify and Apple Music links, CSV and M3U files.
@@ -191,11 +192,11 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 - *Automatic*, *Light*, *Balanced*, *Maximum* or *Custom*, for slow and fast PCs. Automatic goes to Light when the battery is low.
 - Eight effects with a switch each: *Frosted glass*, *Glass lens*, *Blur lyric lines*, *Moving light and background*, *Smooth motion*, *High refresh rate*, *Picture quality* and *Shared video quality*.
 - A 3-second test finds the mode for this PC.
-- When nothing plays, RythMe rests: the sound engine sleeps and nothing is redrawn without need.
+- When nothing plays, RythMe rests: the sound engine sleeps and nothing is redrawn without need. While you use another app, it hands idle memory back to Windows, also with music on.
 
 ## Phone, Windows and data
 
-- ***Control from your phone*:** scan a QR code on the same Wi-Fi, then play, search, like, see the queue, change the volume and read along. Off until you turn it on.
+- ***Control from your phone*:** scan a QR code on the same network, then play, search, like, see the queue, change the volume and read along. Off until you turn it on.
 - **Windows:** media keys, the media controls and lock screen, and a tray icon with the most used buttons.
 - **Your data:** back up and restore the library as one file, clear the listening history, or reset the preferences. A damaged library is replaced by its last good copy.
 - *Find a setting* searches all settings by name.

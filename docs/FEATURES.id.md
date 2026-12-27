@@ -31,13 +31,14 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 ![Halaman Cari, dengan pencarian terakhir dan delapan suasana](images/search.jpg)
 
 - Menemukan lagu, video, album, artis, playlist, dan podcast di YouTube Music, dengan saran selama kamu mengetik.
+- Lagu yang dicari muncul lebih dulu. Karaoke, versi dipercepat, remix, dan cover ada di bawahnya, di *Cover, remix, dan judul yang sama*, kecuali kalau kamu memang mencari versi itu.
 - *Pencarian kamu* menyimpan yang terakhir supaya cukup sekali klik; masing-masing bisa dihapus.
 - Delapan suasana: *Mengisi energi*, *Senang*, *Bersantai*, *Sedih*, *Fokus*, *Romantis*, *Perjalanan*, dan *Tidur*, masing-masing dengan playlist dari YouTube Music sendiri dan daftar lagu harian.
 - Tanpa internet, yang dicari adalah lagu di PC.
 
 ## Pustaka dan playlist
 
-- *Favorit kamu* dan *Lagu kamu* sebagai kartu besar dengan tombol putar, lalu *Musik di PC*, *Riwayat* (200 lagu terakhir), *Podcast*, dan playlist. Satu kotak mencari di semuanya.
+- *Favorit kamu* dan *Lagu kamu* sebagai kartu besar dengan tombol putar, lalu *Musik di PC*, *Riwayat* (200 lagu terakhir; kalau dihapus, bisa diurungkan selama delapan detik), *Podcast*, dan playlist. Satu kotak mencari di semuanya.
 - Setiap kumpulan lagu bisa dilihat menurut lagu, artis, album, genre, tahun, atau folder, diurutkan menurut judul, artis, atau durasi, dan disaring.
 - **Playlist:** buat, ganti nama, dan hapus (yang terhapus bisa kembali lewat *Urungkan* selama delapan detik), masukkan seluruhnya ke antrean, atau simpan album, mix, atau playlist orang lain sebagai playlistmu.
 - ***Impor playlist*** dari tautan Spotify dan Apple Music, serta berkas CSV dan M3U.
@@ -191,11 +192,11 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 - *Otomatis*, *Hemat*, *Seimbang*, *Maksimal*, atau *Kustom*, untuk PC yang lambat maupun kencang. Otomatis pindah ke Hemat saat baterai tinggal sedikit.
 - Delapan efek dengan saklar masing-masing: *Kaca buram*, *Lensa kaca*, *Blur baris lirik*, *Cahaya dan latar bergerak*, *Animasi halus*, *Refresh rate tinggi*, *Kualitas gambar*, dan *Kualitas video yang dibagikan*.
 - Tes 3 detik mencari mode yang cocok untuk PC ini.
-- Saat tidak ada yang diputar, RythMe beristirahat: mesin suaranya tidur dan tidak ada yang digambar ulang tanpa perlu.
+- Saat tidak ada yang diputar, RythMe beristirahat: mesin suaranya tidur dan tidak ada yang digambar ulang tanpa perlu. Selama kamu memakai aplikasi lain, memori yang menganggur dikembalikan ke Windows, juga saat musik diputar.
 
 ## HP, Windows, dan data
 
-- ***Kontrol dari HP*:** pindai kode QR di Wi-Fi yang sama, lalu putar, cari, sukai, lihat antrean, ubah volume, dan baca liriknya. Mati sampai kamu menyalakannya.
+- ***Kontrol dari HP*:** pindai kode QR di jaringan yang sama, lalu putar, cari, sukai, lihat antrean, ubah volume, dan baca liriknya. Mati sampai kamu menyalakannya.
 - **Windows:** tombol media, kontrol media dan layar kunci, serta ikon tray dengan tombol yang paling sering dipakai.
 - **Datamu:** cadangkan dan pulihkan pustaka sebagai satu berkas, hapus riwayat dengar, atau atur ulang preferensi. Pustaka yang rusak diganti dengan salinan baik terakhirnya.
 - *Cari di pengaturan* menemukan setelan dari namanya.

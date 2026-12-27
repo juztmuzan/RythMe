@@ -60,5 +60,5 @@ Kode yang sama berarti unduhannya lengkap dan tidak berubah. Itu tidak membuktik
 
 ## Memperbarui dan menghapus
 
-- **Memperbarui:** unduh installer terbaru dan jalankan. Pustaka dan pengaturanmu tetap ada.
+- **Memperbarui:** unduh installer terbaru dan jalankan. Prosesnya sekitar satu menit. Pustaka dan pengaturanmu tetap ada.
 - **Menghapus:** **Settings Windows → Apps → Installed apps → RythMe → Uninstall**. Pustakamu tetap ada di `%APPDATA%\RythMe`; hapus juga folder itu kalau ingin semuanya hilang.

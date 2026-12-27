@@ -127,7 +127,12 @@ Some features need other services. To find lyrics, for example, the title, artis
 
 ## Good to know
 
-RythMe is an independent project. It is not made or approved by YouTube, Google, Spotify or Apple. It reaches YouTube Music and Spotify in unofficial ways: these can stop working at any time and may go against those services' terms. Use it at your own risk, and download only what you have the right to keep.
+RythMe is an independent project. It is not made or approved by YouTube, Google, Spotify or Apple.
+
+- **YouTube Music:** songs play in YouTube's own embedded player, without an account. Search, recommendations and downloads use unofficial ways.
+- **Spotify and Apple Music:** RythMe only reads public links, to bring in a playlist or album. It never signs in there or plays from them; the songs come from YouTube Music.
+
+These ways can stop working at any time and may go against those services' terms. Use RythMe at your own risk, and download only what you have the right to keep.
 
 ## Run from source
 

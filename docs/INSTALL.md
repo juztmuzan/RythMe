@@ -60,5 +60,5 @@ The same code means the download is complete and unchanged. It does not prove th
 
 ## Updating and removing
 
-- **Update:** download the newest installer and run it. Your library and settings stay.
+- **Update:** download the newest installer and run it. It takes about a minute. Your library and settings stay.
 - **Remove:** **Windows Settings → Apps → Installed apps → RythMe → Uninstall**. Your library stays in `%APPDATA%\RythMe`; delete that folder too if you want everything gone.

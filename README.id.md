@@ -36,7 +36,7 @@
 
 ## Baru di 1.5.0
 
-- **Lagu tidak lagi putus-putus** di PC yang pengatur waktu biasanya dibiarkan terlambat oleh Windows.
+- **Lagu tidak lagi putus-putus** di PC yang Windows-nya sering terlambat menjalankan timer aplikasi.
 - **Lebih ringan.** Memori yang menganggur dikembalikan selagi kamu mengerjakan hal lain: sekitar 200 MB di uji kami, dari sebelumnya 480. Setelah dipasang, ruang disk yang dipakai kurang dari separuhnya.
 - **Lagu yang kamu maksud muncul lebih dulu.** Karaoke, versi dipercepat, dan cover ada di daftar tersendiri di bawahnya.
 - **Suasana dan saran lebih pas,** dari playlist YouTube Music sendiri dan lagu yang benar-benar kamu putar.
@@ -127,7 +127,12 @@ Beberapa fitur memerlukan layanan lain. Untuk mencari lirik, misalnya, judul, ar
 
 ## Perlu diketahui
 
-RythMe adalah proyek independen, tidak dibuat atau disetujui oleh YouTube, Google, Spotify, maupun Apple. Aksesnya ke YouTube Music dan Spotify tidak resmi: bisa berhenti berfungsi kapan saja dan mungkin bertentangan dengan ketentuan layanan tersebut. Pakai dengan risikomu sendiri, dan unduh hanya yang memang boleh kamu simpan.
+RythMe adalah proyek independen, tidak dibuat atau disetujui oleh YouTube, Google, Spotify, maupun Apple.
+
+- **YouTube Music:** lagunya diputar di pemutar sematan milik YouTube sendiri, tanpa akun. Pencarian, rekomendasi, dan unduhan memakai cara yang tidak resmi.
+- **Spotify dan Apple Music:** RythMe hanya membaca tautan publik, untuk mengimpor playlist atau album. RythMe tidak pernah masuk ke akun atau memutar lagu dari sana; lagunya diputar lewat YouTube Music.
+
+Cara-cara ini bisa berhenti berfungsi kapan saja dan mungkin bertentangan dengan ketentuan layanan tersebut. Pakai RythMe dengan risikomu sendiri, dan unduh hanya yang memang boleh kamu simpan.
 
 ## Jalankan dari kode
 

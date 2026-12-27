@@ -71,7 +71,7 @@ flowchart LR
 |---|---|
 | `home.mjs` | finds the library folder, moves it along when the app's name has changed, and removes the sign-ins that versions up to 1.3.1 kept there |
 | `store.mjs` | the library: one JSON file, written atomically, with a backup and a check of each key's shape |
-| `youtube.mjs` | YouTube Music catalogue |
+| `youtube.mjs`, `originals.mjs` | YouTube Music catalogue; putting the songs first in a search, and covers, karaoke and other versions after them |
 | `lyrics.mjs`, `lyric-sources.mjs`, `lyric-match.mjs` | choosing lyrics, the sources, and whether a lyric belongs to a song |
 | `latin.mjs`, `scripts.mjs` | lyrics in Latin letters: cuts a line by script and reads Korean, Chinese, Thai, Indian scripts, Arabic, Cyrillic and Greek |
 | `japanese.mjs` | Japanese in Latin letters: which endings belong to a word, and readings that differ in songs |
