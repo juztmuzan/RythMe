@@ -19,6 +19,10 @@
   <p><a href="README.md">English</a> · <b>Bahasa Indonesia</b></p>
 </div>
 
+https://github.com/user-attachments/assets/ca2edd04-5bbe-4a9b-bd36-87be7b2eb08c
+
+<p align="center"><sub>Musikmu dalam satu menit. Ada juga: <a href="#lirik-kata-demi-kata">lirik dan suara</a> · <a href="#lihat-kebiasaan-dengarmu">harimu dan kebiasaanmu</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">film utuhnya</a> (3 menit, 97 MB)</sub></p>
+
 ## Sekilas
 
 | | |
@@ -46,6 +50,10 @@ Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 ## Lirik, kata demi kata
 
 RythMe mencari ke sepuluh sumber lirik, memilih versi yang cocok dengan lagunya, lalu menyalakan tiap kata saat dinyanyikan. Terjemahan atau huruf Latin bisa tampil di bawah tiap baris. Tidak ada yang cocok? Tulis sendiri dan atur waktunya dengan mengetuk mengikuti lagu.
+
+https://github.com/user-attachments/assets/26c6b196-0006-4e8f-a4a9-47f873f5d8a1
+
+<p align="center"><sub>Lirik, suara, mode video, dan mode ambient dalam satu menit</sub></p>
 
 | Dinamis | Chat |
 |---|---|
@@ -85,6 +93,10 @@ Pindai kode QR di **Pengaturan → Kontrol dari HP**, lalu atur musiknya dari so
 
 Statistik per hari, pekan, bulan, dan tahun, kilas balik yang bisa diputar seperti cerita, karakter yang dibaca dari kebiasaanmu, dan streak yang apinya tumbuh setiap hari kamu mendengarkan musik. Semuanya tetap di PC-mu.
 
+https://github.com/user-attachments/assets/ecc4aba3-5c2d-4b89-ade8-eec9ccee055c
+
+<p align="center"><sub>Jam tidur, streak, statistik, berbagi, dan remote dari HP dalam satu menit</sub></p>
+
 | Profilmu | Kilas balik |
 |---|---|
 | ![Halaman profil dengan waktu mendengarkan, karakter, streak, dan pekan ini](docs/images/profile.jpg) | ![Kilas balik dengan menit, lagu, dan karakter pendengar](docs/images/look-back.jpg) |
@@ -101,7 +113,7 @@ Jadikan beberapa baris sebagai kartu lirik, atau lagu-lagu favoritmu sebagai pos
 
 Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
-<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Gambarnya memakai menu bahasa Inggris.</sub>
+<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musik di dalamnya hanya ilustrasi. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
 ## Pasang
 

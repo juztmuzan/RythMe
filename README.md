@@ -19,6 +19,10 @@
   <p><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></p>
 </div>
 
+https://github.com/user-attachments/assets/ca2edd04-5bbe-4a9b-bd36-87be7b2eb08c
+
+<p align="center"><sub>Your music in one minute. Also: <a href="#lyrics-word-by-word">lyrics and sound</a> · <a href="#see-how-you-listen">your day and your habits</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">the whole film</a> (3 minutes, 97 MB)</sub></p>
+
 ## At a glance
 
 | | |
@@ -46,6 +50,10 @@ Everything that changed is in the [changelog](CHANGELOG.md).
 ## Lyrics, word by word
 
 RythMe asks ten lyric sources, picks the version that fits the song, and lights up each word as it is sung. It can add a translation or Latin letters under each line. Nothing fits? Write your own and time it by tapping along.
+
+https://github.com/user-attachments/assets/26c6b196-0006-4e8f-a4a9-47f873f5d8a1
+
+<p align="center"><sub>Lyrics, sound, video mode and ambient mode in one minute</sub></p>
 
 | Dynamic | Chat |
 |---|---|
@@ -85,6 +93,10 @@ Scan the QR code in **Settings → Control from your phone** and control the mus
 
 Statistics by day, week, month and year, a look back you can play like a story, a character read from your habits, and a streak whose flame grows with every day of music. All of it stays on your PC.
 
+https://github.com/user-attachments/assets/ecc4aba3-5c2d-4b89-ade8-eec9ccee055c
+
+<p align="center"><sub>Bedtime, streak, statistics, sharing and the phone remote in one minute</sub></p>
+
 | Your profile | Look back |
 |---|---|
 | ![The profile page with listening time, character, streak and this week](docs/images/profile.jpg) | ![The look back with minutes, songs and the listener's character](docs/images/look-back.jpg) |
@@ -101,7 +113,7 @@ Turn a few lines into a lyric card, or your favourite songs into a glass poster.
 
 There is more: see [all features](docs/FEATURES.md).
 
-<sub>The songs, artists, covers, lyrics and the video in these pictures are made up.</sub>
+<sub>The songs, artists, covers, lyrics and the video in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video in them is a drawing. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
 ## Install
 
