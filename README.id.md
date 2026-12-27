@@ -1,25 +1,23 @@
 <div align="center">
-  <img src="docs/images/icon.png" width="120" alt="Logo RythMe">
-  <h1>RythMe</h1>
-  <h3>Musikmu, kata demi kata.</h3>
-  <p>Koleksimu sendiri dan YouTube Music, berdampingan<br>dalam satu pemutar yang elegan untuk Windows.</p>
+  <p><img src="docs/images/banner.id.webp" alt="RythMe. Musikmu, kata demi kata. File sendiri dan YouTube Music, berdampingan di Windows."></p>
+  <p>Pemutar musik gratis untuk Windows yang menyalakan tiap kata saat dinyanyikan,<br>memutar file sendiri berdampingan dengan YouTube Music, dan menyimpan pustakamu di PC-mu.</p>
+  <h3><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe">⬇️ Unduh untuk Windows</a></h3>
+  <p><sub>181 MB · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
   <p>
     <a href="https://github.com/juztmuzan/RythMe/releases/latest"><img src="https://img.shields.io/github/v/release/juztmuzan/RythMe?label=versi&color=f0845c" alt="versi"></a>
     <img src="https://img.shields.io/badge/Windows-10%20dan%2011-5b7cfa" alt="Windows 10 dan 11">
-    <img src="https://img.shields.io/badge/bahasa-Indonesia%20%7C%20English-8a5bff" alt="Indonesia %7C English">
+    <img src="https://img.shields.io/badge/bahasa-English%20%7C%20Indonesia-8a5bff" alt="bahasa: English, Indonesia">
     <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-3aa981" alt="lisensi: MIT"></a>
   </p>
-  <h3><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe">⬇️ Unduh untuk Windows</a></h3>
   <p>
-    <a href="docs/FEATURES.id.md">Semua fitur</a> ·
+    <a href="docs/FEATURES.id.md">Fitur</a> ·
     <a href="docs/GUIDE.id.md">Panduan</a> ·
-    <a href="docs/INSTALL.id.md">Kena peringatan Windows?</a> ·
-    <a href="CHANGELOG.md">Yang baru (Inggris)</a>
+    <a href="docs/INSTALL.id.md">Memasang</a> ·
+    <a href="docs/README.id.md">Semua dokumen</a> ·
+    <a href="CHANGELOG.md">Perubahan (Inggris)</a>
   </p>
   <p><a href="README.md">English</a> · <b>Bahasa Indonesia</b></p>
 </div>
-
-![Halaman Beranda RythMe, dengan mix, lagu yang sedang diputar, dan liriknya di kanan](docs/images/home.jpg)
 
 ## Sekilas
 
@@ -36,7 +34,15 @@
 | 🖼️ **[Berbagi](docs/FEATURES.id.md#berbagi)** | kartu lirik dan poster kaca, sebagai gambar atau video dengan suara |
 | 📱 **[Remote dari HP](docs/FEATURES.id.md#hp-windows-dan-data)** | pindai kode QR, lalu putar, cari, dan baca lirik dari sofa |
 
-Tanpa akun, tanpa iklan sendiri, tanpa pelacak.
+## Baru di 1.5.0
+
+- **Lagu tidak lagi putus-putus** di PC yang pengatur waktu biasanya dibiarkan terlambat oleh Windows.
+- **Lebih ringan.** Memori yang menganggur dikembalikan selagi kamu mengerjakan hal lain: sekitar 200 MB di uji kami, dari sebelumnya 480. Setelah dipasang, ruang disk yang dipakai kurang dari separuhnya.
+- **Lagu yang kamu maksud muncul lebih dulu.** Karaoke, versi dipercepat, dan cover ada di daftar tersendiri di bawahnya.
+- **Suasana dan saran lebih pas,** dari playlist YouTube Music sendiri dan lagu yang benar-benar kamu putar.
+- **Urungkan** untuk playlist yang terhapus dan riwayat yang dibersihkan.
+
+Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 
 ## Lirik, kata demi kata
 
@@ -69,6 +75,12 @@ Tonton video musiknya secara utuh di samping liriknya, atau di layar penuh denga
 Sepuluh gaya suara dari Bass tebal sampai Nightcore, kurva nada sepuluh pita, koreksi untuk headphone-mu dari AutoEq, ruang, kecepatan, dan nada. Lagu yang keras dan pelan bisa disamakan, dan lagu bisa saling berbaur.
 
 ![Halaman Bentuk suara dengan sepuluh gayanya](docs/images/sound.jpg)
+
+## HP jadi remote
+
+Pindai kode QR di **Pengaturan → Kontrol dari HP**, lalu atur musiknya dari sofa: putar, lewati, cari, sukai, ubah volume, dan baca baris yang sedang dinyanyikan. Tidak ada yang perlu dipasang di HP; cukup tersambung ke jaringan yang sama.
+
+![Remote di HP dengan sampul, lirik, dan tombolnya, serta antreannya](docs/images/phone-remote.jpg)
 
 ## Lihat kebiasaan dengarmu
 
@@ -127,17 +139,7 @@ npm start
 npm test
 ```
 
-Dokumentasi teknisnya berbahasa Inggris:
-
-| Untuk | Baca |
-|---|---|
-| membuat installer | [Building](docs/BUILDING.md) |
-| memahami susunan kode | [Architecture](docs/ARCHITECTURE.md) |
-| melaporkan masalah atau mengirim perubahan | [Contributing](CONTRIBUTING.md) |
-| melaporkan celah keamanan | [Security policy](SECURITY.md) |
-| menguji perubahan | [Testing strategy](docs/TESTING_STRATEGY.md) |
-| tahu syarat sebuah versi | standar [kualitas](docs/QUALITY_STANDARDS.md) dan [performa](docs/PERFORMANCE_STANDARDS.md) |
-| menerbitkan versi | [Release process](docs/RELEASE_PROCESS.md) dan [checklist](docs/RELEASE_CHECKLIST.md) |
+Susunan kode, cara membuat installer, dan cara mengirim perubahan: lihat [semua dokumen](docs/README.id.md#untuk-pengembang).
 
 ## Dibuat oleh
 

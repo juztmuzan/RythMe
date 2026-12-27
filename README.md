@@ -1,25 +1,23 @@
 <div align="center">
-  <img src="docs/images/icon.png" width="120" alt="RythMe logo">
-  <h1>RythMe</h1>
-  <h3>Your music, word by word.</h3>
-  <p>Your own files and YouTube Music, side by side<br>in one elegant player for Windows.</p>
+  <p><img src="docs/images/banner.webp" alt="RythMe. Your music, word by word. Your own files and YouTube Music, side by side on Windows."></p>
+  <p>A free music player for Windows that lights up every word as it is sung,<br>plays your own files next to YouTube Music, and keeps your library on your PC.</p>
+  <h3><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe">⬇️ Download for Windows</a></h3>
+  <p><sub>181 MB · no account · no ads of its own · no tracking</sub></p>
   <p>
     <a href="https://github.com/juztmuzan/RythMe/releases/latest"><img src="https://img.shields.io/github/v/release/juztmuzan/RythMe?label=version&color=f0845c" alt="version"></a>
     <img src="https://img.shields.io/badge/Windows-10%20and%2011-5b7cfa" alt="Windows 10 and 11">
-    <img src="https://img.shields.io/badge/languages-English%20%7C%20Indonesia-8a5bff" alt="English %7C Indonesia">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-3aa981" alt="licence: MIT"></a>
+    <img src="https://img.shields.io/badge/languages-English%20%7C%20Indonesia-8a5bff" alt="languages: English, Indonesia">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3aa981" alt="license: MIT"></a>
   </p>
-  <h3><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe">⬇️ Download for Windows</a></h3>
   <p>
-    <a href="docs/FEATURES.md">All features</a> ·
+    <a href="docs/FEATURES.md">Features</a> ·
     <a href="docs/GUIDE.md">User guide</a> ·
-    <a href="docs/INSTALL.md">Warning from Windows?</a> ·
-    <a href="CHANGELOG.md">What's new</a>
+    <a href="docs/INSTALL.md">Installing</a> ·
+    <a href="docs/README.md">All documents</a> ·
+    <a href="CHANGELOG.md">Changelog</a>
   </p>
   <p><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></p>
 </div>
-
-![The Home page of RythMe, with mixes, a playing song and its lyrics on the right](docs/images/home.jpg)
 
 ## At a glance
 
@@ -36,7 +34,15 @@
 | 🖼️ **[Sharing](docs/FEATURES.md#sharing)** | lyric cards and glass posters, as pictures or as videos with sound |
 | 📱 **[Phone remote](docs/FEATURES.md#phone-windows-and-data)** | scan a QR code and play, search and read along from the sofa |
 
-No account, no ads of its own, no tracking.
+## New in 1.5.0
+
+- **Songs no longer stutter** on PCs where Windows lets ordinary timers run late.
+- **Lighter.** It hands idle memory back while you do something else: about 200 MB in our test, instead of 480. Installed, it takes less than half the room on the disk.
+- **The song you meant comes first.** Karaoke, sped-up copies and covers stand in a list of their own below it.
+- **Better moods and suggestions,** from YouTube Music's own playlists and the songs you really play.
+- **Undo** for a deleted playlist and a cleared history.
+
+Everything that changed is in the [changelog](CHANGELOG.md).
 
 ## Lyrics, word by word
 
@@ -69,6 +75,12 @@ Watch the whole music video beside its lyrics, or over the full screen with the 
 Ten sound styles from Bass boost to Nightcore, a ten-band tone curve, corrections for your headphones from AutoEq, room, speed and pitch. Loud and quiet songs can be evened out, and songs can blend into each other.
 
 ![The Sound shape page with its ten styles](docs/images/sound.jpg)
+
+## Your phone as the remote
+
+Scan the QR code in **Settings → Control from your phone** and control the music from the sofa: play, skip, search, like, change the volume, and read the line being sung. There is nothing to install on the phone; it only has to be on the same network.
+
+![The phone remote with cover, lyrics and controls, and its queue](docs/images/phone-remote.jpg)
 
 ## See how you listen
 
@@ -127,15 +139,7 @@ npm start
 npm test
 ```
 
-| To | Read |
-|---|---|
-| build the installer | [Building](docs/BUILDING.md) |
-| find your way in the code | [Architecture](docs/ARCHITECTURE.md) |
-| report a bug or send a change | [Contributing](CONTRIBUTING.md) |
-| report a vulnerability | [Security policy](SECURITY.md) |
-| test a change | [Testing strategy](docs/TESTING_STRATEGY.md) |
-| know what a version must live up to | [Quality](docs/QUALITY_STANDARDS.md) and [performance](docs/PERFORMANCE_STANDARDS.md) standards |
-| publish a version | [Release process](docs/RELEASE_PROCESS.md) and [checklist](docs/RELEASE_CHECKLIST.md) |
+How the code is put together, how to build the installer and how to send a change: see [all documents](docs/README.md#for-developers).
 
 ## Made by
 

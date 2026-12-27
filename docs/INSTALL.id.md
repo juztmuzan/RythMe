@@ -1,6 +1,6 @@
 # Memasang RythMe
 
-[English](INSTALL.md) · **Bahasa Indonesia**
+[English](INSTALL.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 Untuk Windows 10 dan 11 64-bit.
 

@@ -1,20 +1,18 @@
 # User guide
 
-**English** · [Bahasa Indonesia](GUIDE.id.md)
+**English** · [Bahasa Indonesia](GUIDE.id.md) · [All documents](README.md)
 
 How to do things in RythMe. For a complete list of what it can do, see [Features](FEATURES.md).
 
-- [Finding your way](#finding-your-way)
-- [Bring your music](#bring-your-music)
-- [Lyrics](#lyrics)
-- [Sound](#sound)
-- [Video and ambient mode](#video-and-ambient-mode)
-- [On a slow laptop](#on-a-slow-laptop)
-- [Music by itself](#music-by-itself)
-- [Sharing](#sharing)
-- [Your phone as a remote](#your-phone-as-a-remote)
-- [Your data](#your-data)
-- [When something doesn't work](#when-something-doesnt-work)
+| Start here | While you listen | Good to know |
+|---|---|---|
+| [Finding your way](#finding-your-way) | [Lyrics](#lyrics) | [On a slow laptop](#on-a-slow-laptop) |
+| [Bring your music](#bring-your-music) | [Sound](#sound) | [Your data](#your-data) |
+| [Your phone as a remote](#your-phone-as-a-remote) | [Video and ambient mode](#video-and-ambient-mode) | [When something doesn't work](#when-something-doesnt-work) |
+| [Sharing](#sharing) | [Music by itself](#music-by-itself) | [Keyboard shortcuts](FEATURES.md#keys) |
+
+> [!TIP]
+> New here? Add a folder under **Library → Music on this PC**, or search for a song. Then press the **Lyrics** tab on the right.
 
 ## Finding your way
 
@@ -50,11 +48,14 @@ Removing a folder from the list, or **Reset folders**, never deletes files. The 
 
 The files land in `Music\RythMe`. To use another folder, choose **Settings → Data → Download folder → Change…**; downloaded songs move along, and the folder takes the place of the old one in your Library. The old one stays in the list only while other songs are in it. **Remove download** in the song's menu deletes only the file: the song stays in your likes and playlists.
 
-Download only what you have the right to keep. YouTube's terms do not allow every download.
+> [!NOTE]
+> Download only what you have the right to keep. YouTube's terms do not allow every download.
 
 ### Your own playlists
 
 Choose **Library → New playlist**, or **Add to playlist…** in a song's menu. Any album, mix or online playlist can become one too, with the **+** on its page. The ⋯ button of a playlist renames or deletes it, or adds all of it to the queue.
+
+Deleted one by mistake? Choose **Undo** in the message that appears, within eight seconds. The same goes for **Clear history** on the History page.
 
 ### Playlists from elsewhere
 
@@ -90,6 +91,8 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 
 ## Sound
 
+![The Control panel above the player bar, with sleep timer, sound style, speed, pitch and room](images/control-panel.jpg)
+
 - **For now:** the **Control panel** changes the style, speed, pitch and room while a song plays. **Reset** puts it back.
 - **To your taste:** **Sound shape**, at the bottom of the Control panel, has the styles, a *Feel* pad where you drag a point or pick a ready-made tone, bass and treble, and a ten-band *Tone curve*. Hold **Hold: hear original** to compare. **Save** keeps the sound under a name.
 - **For your headphones:** in Sound shape, open the row under **Listening on**, then search for your model. RythMe remembers the correction for that output device.
@@ -98,6 +101,8 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 - **Where it plays:** **Output** in the menu of the song that plays chooses the device. With **Prefer a USB DAC** on, RythMe moves to one as soon as you plug it in.
 
 ## Video and ambient mode
+
+![Video mode, with the lyrics next to the video](images/video.jpg)
 
 **Video mode** is in the Control panel while a song from YouTube Music plays. Click the video to pause it and double-click it for full screen. *Esc* goes back one step. The button with the quality, **1080p** for example, is at the top right of the video: choose a lower one if your internet is slow. In full screen one line of the lyrics stands above the player bar; the lyrics button in the bar sets it **By word**, **By line** or **Off**.
 
@@ -125,6 +130,8 @@ More in **Settings → Playback**: what happens **When the queue ends**, **When 
 
 ## Sharing
 
+![The lyric card editor: the card on the left, the lines to choose on the right](images/share-lyrics.jpg)
+
 - **Lyrics:** in the Lyrics tab, choose the share button. Pick up to eight lines, or let RythMe take the chorus, change the look, then **Save picture** or **Save video**. A video needs synced lyrics. **Copy as text** takes only the words.
 - **Poster:** open the ⋯ menu of the song that is playing and choose **Make a poster**. It holds up to eight songs; drag the small covers to change their order. The background can be your own photo or video, and **Cut the person out** puts you in front of the cards.
 - **Streak:** open it from Home and choose **Send a streak picture**.
@@ -133,12 +140,17 @@ Videos are recorded while the song plays, so leave it playing until the video is
 
 ## Your phone as a remote
 
+![The remote on a phone: cover, lyrics and controls, and the queue](images/phone-remote.jpg)
+
 1. Connect your phone and PC to the same network.
 2. Open **Settings → Control from your phone → Show QR code**.
 3. If Windows asks about the firewall, choose **Allow**. Windows treats most Wi-Fi networks as public, so allowing only private ones is often not enough.
 4. Scan the code with the phone's camera.
 
-The page in **Settings** says when a phone is connected. You can play, skip, change the volume and read along. The heart likes the song, the list button shows the queue (tap a song to play it), and the magnifying glass opens the search. The code is new each time you turn the remote on, and stops working when you choose **Turn off** or quit RythMe. Anyone who has the link and is on your network can use it, so don't share it.
+The page in **Settings** says when a phone is connected. You can play, skip, change the volume and read along. The heart likes the song, the list button shows the queue (tap a song to play it), and the magnifying glass opens the search. The code is new each time you turn the remote on, and stops working when you choose **Turn off** or quit RythMe.
+
+> [!CAUTION]
+> Anyone who has the link and is on your network can use it, so don't share it.
 
 ## Your data
 

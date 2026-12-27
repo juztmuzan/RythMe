@@ -1,5 +1,7 @@
 # Performance standards
 
+[All documents](README.md)
+
 The limits a release has to stay within, and how to measure them. They come from measurements on one Windows 11 PC, two runs of 1.4.0 and three of 1.5.0, with a library of 1,000 invented songs, so another PC gives other numbers: compare a new version with the previous one on the same PC, not with this table alone.
 
 ## Limits

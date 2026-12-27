@@ -1,6 +1,6 @@
 # Fitur
 
-[English](FEATURES.md) · **Bahasa Indonesia**
+[English](FEATURES.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu bahasa Indonesia. Untuk petunjuk langkah demi langkah, lihat [panduan](GUIDE.id.md).
 
@@ -16,6 +16,8 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 
 ## Beranda
 
+![Beranda, dengan mix hari ini dan lirik di kanan](images/home.jpg)
+
 - ***Pilihan teratas untukmu*:** sampai dua belas mix berisi 20 sampai 40 lagu, dibuat di PC ini dari pustakamu dan lagu yang kamu putar, dan baru setiap hari: favorit, genre, artis, dekade, tahun, lagu baru, lagu yang terlupakan, dan yang belum pernah diputar. Di antaranya ada album dan playlist. Pustakamu perlu berisi paling sedikit 30 lagu, dan mix yang kamu suka bisa disimpan sebagai playlist.
 - ***Lagu jam segini*:** yang biasa kamu putar di sekitar jam ini.
 - ***Selera kamu*:** lagu yang sudah kamu kenal (*Akrab*), yang belum pernah kamu putar (*Baru*), atau keduanya bergantian (*Campur*).
@@ -26,6 +28,8 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 
 ## Cari
 
+![Halaman Cari, dengan pencarian terakhir dan delapan suasana](images/search.jpg)
+
 - Menemukan lagu, video, album, artis, playlist, dan podcast di YouTube Music, dengan saran selama kamu mengetik.
 - *Pencarian kamu* menyimpan yang terakhir supaya cukup sekali klik; masing-masing bisa dihapus.
 - Delapan suasana: *Mengisi energi*, *Senang*, *Bersantai*, *Sedih*, *Fokus*, *Romantis*, *Perjalanan*, dan *Tidur*, masing-masing dengan playlist dari YouTube Music sendiri dan daftar lagu harian.
@@ -35,7 +39,7 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 
 - *Favorit kamu* dan *Lagu kamu* sebagai kartu besar dengan tombol putar, lalu *Musik di PC*, *Riwayat* (200 lagu terakhir), *Podcast*, dan playlist. Satu kotak mencari di semuanya.
 - Setiap kumpulan lagu bisa dilihat menurut lagu, artis, album, genre, tahun, atau folder, diurutkan menurut judul, artis, atau durasi, dan disaring.
-- **Playlist:** buat, ganti nama, dan hapus, masukkan seluruhnya ke antrean, atau simpan album, mix, atau playlist orang lain sebagai playlistmu.
+- **Playlist:** buat, ganti nama, dan hapus (yang terhapus bisa kembali lewat *Urungkan* selama delapan detik), masukkan seluruhnya ke antrean, atau simpan album, mix, atau playlist orang lain sebagai playlistmu.
 - ***Impor playlist*** dari tautan Spotify dan Apple Music, serta berkas CSV dan M3U.
 - **Halaman artis:** lagu teratas, album, singel dan EP, video, penampilan langsung, artis serupa, dan *Radio artis*.
 - **Podcast:** simpan acaranya, lihat episode terbaru, dan lanjutkan dari tempat terakhir.
@@ -84,6 +88,8 @@ Dibuka dengan tombol ⋯ atau klik kanan.
 
 ## Lirik
 
+![Gaya Dinamis: baris kata besar yang muncul saat dinyanyikan](images/lyrics-dynamic.jpg)
+
 - **Sepuluh sumber:** LRCLIB, BetterLyrics, Zarz-LRC, LyricsPlus, BiniLyrics, lrc.red, KuGou, Unison, Paxsenix, dan YouTube Music. RythMe memilih versi yang cocok dengan lagunya; kamu bisa memilih versi lain, mencari sendiri, atau mematikan satu sumber. Lirik yang tersimpan di dalam file juga dipakai.
 - **Empat gaya:**
 
@@ -101,6 +107,8 @@ Dibuka dengan tombol ⋯ atau klik kanan.
 - ***Lirik di layar kunci*** menampilkan baris yang dinyanyikan di kontrol media Windows. *Jeda audio* menyesuaikan Bluetooth yang lambat.
 
 ## Suara
+
+![Bentuk suara, dengan sepuluh gayanya](images/sound.jpg)
 
 - **Sepuluh gaya:** *Asli*, *Bass tebal*, *Jernih*, *Lirih*, *Konser*, *Keliling* (8D), *Lo-fi*, *Slowed + reverb*, *Speed up*, dan *Nightcore*.
 - **Panel kontrol**, di bilah pemutar: gaya, *Kecepatan* dari 0,5× sampai 2×, *Nada* sampai enam semiton naik atau turun, dan *Ruang* untuk lagu yang sedang diputar, bersama timer tidur, mode video, dan musik pagi.
@@ -121,6 +129,8 @@ Untuk lagu dari YouTube Music; dibuka dari *Panel kontrol*.
 - *Video musik* di *Pemutaran* bisa membuka videonya otomatis untuk lagu dari hasil pencarian video, atau meniadakan video.
 
 ## Mode ambient
+
+![Mode ambient, dengan sampul, jam, dan lirik](images/ambient.jpg)
 
 Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari sampul, atau gelap polos. *Tampilan ambient* mengaturnya:
 
@@ -147,11 +157,15 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 
 ## Statistik dan kilas balik
 
+![Kilas balik, dengan menit, lagu, dan karaktermu](images/look-back.jpg)
+
 - ***Statistik*** per hari, pekan, bulan, dan tahun: menit untuk tiap jam atau hari, dibandingkan dengan masa sebelumnya, lagu dan artis yang paling sering kamu putar, dan lagu baru yang kamu temukan.
 - ***Kilas balik*** untuk satu bulan, kuartal, tahun, atau semuanya, sebagai halaman atau cerita: menit, lagu dan artis teratas, jam favoritmu.
 - ***Karakter kamu*:** RythMe mengukur sebelas kebiasaan dari yang kamu putar (jam, ragam artis, pengulangan, lagu baru, lama, kerutinan, akhir pekan, lagu yang disimpan atau dilewati) lalu menampilkan yang paling kuat beserta angkanya. Dibaca hanya di PC ini.
 
 ## Berbagi
+
+![Editor poster, dengan lima kartu lagu dari kaca](images/poster.jpg)
 
 - ***Bagikan lirik*:** sampai delapan baris sebagai gambar, teks, atau video hingga 30 detik yang kata-katanya menyala bersama lagu.
   - enam tampilan: *Sorot*, *Kutipan*, *Selotip*, *Pemutar*, *Piringan*, dan *Kata besar*

@@ -1,20 +1,18 @@
 # Panduan
 
-[English](GUIDE.md) · **Bahasa Indonesia**
+[English](GUIDE.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 Cara melakukan sesuatu di RythMe. Daftar lengkap kemampuannya ada di [Fitur](FEATURES.id.md).
 
-- [Mengenal tampilannya](#mengenal-tampilannya)
-- [Bawa musikmu](#bawa-musikmu)
-- [Lirik](#lirik)
-- [Suara](#suara)
-- [Mode video dan mode ambient](#mode-video-dan-mode-ambient)
-- [Di laptop yang lambat](#di-laptop-yang-lambat)
-- [Musik yang jalan sendiri](#musik-yang-jalan-sendiri)
-- [Berbagi](#berbagi)
-- [HP sebagai remote](#hp-sebagai-remote)
-- [Datamu](#datamu)
-- [Kalau ada yang tidak berfungsi](#kalau-ada-yang-tidak-berfungsi)
+| Mulai dari sini | Sambil mendengarkan | Perlu diketahui |
+|---|---|---|
+| [Mengenal tampilannya](#mengenal-tampilannya) | [Lirik](#lirik) | [Di laptop yang lambat](#di-laptop-yang-lambat) |
+| [Bawa musikmu](#bawa-musikmu) | [Suara](#suara) | [Datamu](#datamu) |
+| [HP sebagai remote](#hp-sebagai-remote) | [Mode video dan mode ambient](#mode-video-dan-mode-ambient) | [Kalau ada yang tidak berfungsi](#kalau-ada-yang-tidak-berfungsi) |
+| [Berbagi](#berbagi) | [Musik yang jalan sendiri](#musik-yang-jalan-sendiri) | [Pintasan keyboard](FEATURES.id.md#tombol) |
+
+> [!TIP]
+> Baru pertama kali? Tambahkan folder di **Pustaka → Musik di PC**, atau cari sebuah lagu. Lalu buka tab **Lirik** di kanan.
 
 ## Mengenal tampilannya
 
@@ -50,11 +48,14 @@ Menghapus folder dari daftar, atau **Reset folder**, tidak pernah menghapus file
 
 Filenya ada di `Musik\RythMe`. Untuk memakai folder lain, pilih **Pengaturan → Data → Folder unduhan → Ganti…**; lagu unduhan yang sudah ada ikut dipindah, dan folder itu menggantikan yang lama di Pustaka. Folder lama hanya tinggal di daftar kalau masih ada lagu lain di dalamnya. **Hapus unduhan** di menu lagu hanya menghapus filenya: lagunya tetap ada di Disukai dan playlist.
 
-Unduh hanya yang memang boleh kamu simpan. Ketentuan YouTube tidak mengizinkan semua unduhan.
+> [!NOTE]
+> Unduh hanya yang memang boleh kamu simpan. Ketentuan YouTube tidak mengizinkan semua unduhan.
 
 ### Playlist buatanmu
 
 Pilih **Pustaka → Playlist baru**, atau **Tambah ke playlist…** di menu lagu. Album, mix, atau playlist online juga bisa dijadikan playlistmu, dengan tombol **+** di halamannya. Tombol ⋯ di sebuah playlist mengganti nama atau menghapusnya, atau memasukkan semuanya ke antrean.
+
+Tidak sengaja terhapus? Pilih **Urungkan** di pesan yang muncul, sebelum delapan detik. Ini juga berlaku untuk **Hapus riwayat** di halaman Riwayat.
 
 ### Playlist dari tempat lain
 
@@ -90,6 +91,8 @@ Geseran waktu, versi yang dipilih, dan lirik tulisanmu disimpan untuk lagu itu. 
 
 ## Suara
 
+![Panel kontrol di atas bilah pemutar, dengan timer tidur, gaya suara, kecepatan, nada, dan ruang](images/control-panel.jpg)
+
 - **Untuk sekarang:** **Panel kontrol** mengubah gaya, kecepatan, nada, dan ruang selama lagu diputar. **Atur ulang** mengembalikannya.
 - **Sesuai seleramu:** **Bentuk suara**, di bagian bawah Panel kontrol, berisi gaya suara, bidang *Rasa* tempat kamu menggeser titik atau memilih nada awal, bass dan treble, serta *Kurva nada* sepuluh pita. Tahan **Tahan: dengar asli** untuk membandingkan. **Simpan** menyimpan suara itu dengan nama.
 - **Untuk headphone-mu:** di Bentuk suara, buka baris di bawah **Dengar pakai**, lalu cari modelmu. RythMe mengingat koreksinya untuk perangkat keluaran itu.
@@ -98,6 +101,8 @@ Geseran waktu, versi yang dipilih, dan lirik tulisanmu disimpan untuk lagu itu. 
 - **Tempat suaranya keluar:** **Keluaran** di menu lagu yang sedang diputar memilih perangkatnya. Kalau **Utamakan DAC USB** menyala, RythMe berpindah begitu DAC dicolokkan.
 
 ## Mode video dan mode ambient
+
+![Mode video, dengan lirik di samping videonya](images/video.jpg)
 
 **Mode video** ada di Panel kontrol selama lagu dari YouTube Music diputar. Klik videonya untuk menjeda, klik dua kali untuk layar penuh. *Esc* kembali satu langkah. Tombol bertulisan kualitas, misalnya **1080p**, ada di kanan atas video: pilih yang lebih rendah kalau internetmu lambat. Di layar penuh, satu baris lirik muncul di atas bar pemutar; tombol lirik di bar mengaturnya **Per kata**, **Per baris**, atau **Mati**.
 
@@ -125,6 +130,8 @@ Selebihnya di **Pengaturan → Pemutaran**: apa yang terjadi **Saat antrean habi
 
 ## Berbagi
 
+![Editor kartu lirik: kartunya di kiri, pilihan barisnya di kanan](images/share-lyrics.jpg)
+
 - **Lirik:** di tab Lirik, pilih tombol bagikan. Pilih paling banyak delapan baris, atau biarkan RythMe mengambil reff-nya, atur tampilannya, lalu **Simpan gambar** atau **Simpan video**. Video memerlukan lirik yang tersinkron. **Salin sebagai teks** hanya mengambil kata-katanya.
 - **Poster:** buka menu ⋯ lagu yang sedang diputar dan pilih **Buat poster**. Muat sampai delapan lagu; seret sampul kecilnya untuk mengubah urutan. Latarnya bisa foto atau videomu sendiri, dan **Potong orang dari latar** menempatkanmu di depan kartunya.
 - **Streak:** buka dari Beranda dan pilih **Kirim gambar streak**.
@@ -133,12 +140,17 @@ Video direkam selama lagunya diputar, jadi biarkan lagunya berjalan sampai video
 
 ## HP sebagai remote
 
+![Remote di HP: sampul, lirik, dan tombolnya, serta antreannya](images/phone-remote.jpg)
+
 1. Sambungkan HP dan PC ke jaringan yang sama.
 2. Buka **Pengaturan → Kontrol dari HP → Tampilkan kode QR**.
 3. Kalau Windows bertanya soal firewall, pilih **Izinkan**. Windows menganggap kebanyakan Wi-Fi sebagai jaringan publik, jadi mengizinkan jaringan privat saja sering tidak cukup.
 4. Pindai kodenya dengan kamera HP.
 
-Halaman di **Pengaturan** memberi tahu kalau HP sudah tersambung. Dari HP kamu bisa memutar, melompati lagu, mengubah volume, dan membaca lirik. Tombol hati menyukai lagunya, tombol daftar menampilkan antrean (ketuk lagu untuk memutarnya), dan kaca pembesar membuka pencarian. Kodenya baru setiap kali remote dinyalakan, dan berhenti berlaku saat kamu memilih **Matikan** atau keluar dari RythMe. Siapa pun yang punya tautannya dan berada di jaringanmu bisa memakainya, jadi jangan dibagikan.
+Halaman di **Pengaturan** memberi tahu kalau HP sudah tersambung. Dari HP kamu bisa memutar, melompati lagu, mengubah volume, dan membaca lirik. Tombol hati menyukai lagunya, tombol daftar menampilkan antrean (ketuk lagu untuk memutarnya), dan kaca pembesar membuka pencarian. Kodenya baru setiap kali remote dinyalakan, dan berhenti berlaku saat kamu memilih **Matikan** atau keluar dari RythMe.
+
+> [!CAUTION]
+> Siapa pun yang punya tautannya dan berada di jaringanmu bisa memakainya, jadi jangan dibagikan.
 
 ## Datamu
 

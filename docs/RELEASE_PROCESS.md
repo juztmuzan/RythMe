@@ -1,5 +1,7 @@
 # Release process
 
+[All documents](README.md)
+
 How a new version is made and published. Tick the [release checklist](RELEASE_CHECKLIST.md) along the way. How to set up the tools is in [Building](BUILDING.md).
 
 ## Version numbers

@@ -1,6 +1,6 @@
 # Installing RythMe
 
-**English** · [Bahasa Indonesia](INSTALL.id.md)
+**English** · [Bahasa Indonesia](INSTALL.id.md) · [All documents](README.md)
 
 For 64-bit Windows 10 and 11.
 

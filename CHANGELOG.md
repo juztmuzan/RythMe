@@ -2,6 +2,8 @@
 
 ## 1.5.0 (2026-12-27)
 
+Lighter, without stutters, and better at finding the song you mean.
+
 - The moods open what they promise: playlists YouTube Music itself keeps for each mood, those of the genres you play first and with Indonesian ones when RythMe speaks Indonesian, and a fresh list of songs out of them every day. Before, RythMe only searched for the words, which found songs with those words in the title.
 - Behind the song you search for come other well-known songs that fit, and more by the same singer. Titles hardly anyone plays go to the end, and a typing mistake still finds the song.
 - *Recommended for you* starts from five songs you really play, puts first what several of them lead to, holds two songs per artist at most and brings something new every day.

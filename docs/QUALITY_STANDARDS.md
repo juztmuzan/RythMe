@@ -1,5 +1,7 @@
 # Quality standards
 
+[All documents](README.md)
+
 The bar every version of RythMe is held to. Where it falls short, that is a fault, with a level from the table below. How it is checked is in the [testing strategy](TESTING_STRATEGY.md); the numbers are in the [performance standards](PERFORMANCE_STANDARDS.md).
 
 ## How serious is a fault

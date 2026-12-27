@@ -1,6 +1,6 @@
 # Privasi
 
-[English](PRIVACY.md) · **Bahasa Indonesia**
+[English](PRIVACY.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 RythMe tidak punya server, akun, iklan, atau pelacak sendiri. Pembuatnya tidak menerima apa pun tentang kamu: tidak ada angka pemakaian dan tidak ada laporan kerusakan.
 

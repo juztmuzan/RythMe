@@ -1,6 +1,6 @@
 # Compatibility
 
-**English** · [Bahasa Indonesia](COMPATIBILITY.id.md)
+**English** · [Bahasa Indonesia](COMPATIBILITY.id.md) · [All documents](README.md)
 
 *Tested* means a release was tried on it. *Expected* means it should work, but nobody has tried it for this project.
 

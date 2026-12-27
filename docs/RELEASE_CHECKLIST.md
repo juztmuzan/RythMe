@@ -1,5 +1,7 @@
 # Release checklist
 
+[All documents](README.md)
+
 Copy this list into the pull request or an issue for each version. The how and why are in the [release process](RELEASE_PROCESS.md).
 
 **Prepare**

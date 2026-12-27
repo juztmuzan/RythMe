@@ -1,5 +1,7 @@
 # Architecture
 
+[All documents](README.md)
+
 RythMe is an Electron app in plain JavaScript modules. There is no bundler and no framework: what is in the repository is what runs.
 
 - [Processes](#processes)

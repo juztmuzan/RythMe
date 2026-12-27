@@ -1,6 +1,6 @@
 # Privacy
 
-**English** · [Bahasa Indonesia](PRIVACY.id.md)
+**English** · [Bahasa Indonesia](PRIVACY.id.md) · [All documents](README.md)
 
 RythMe has no server, account, advertising or tracking of its own. The people who make it receive nothing about you: no usage numbers and no crash reports.
 

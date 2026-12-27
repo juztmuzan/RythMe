@@ -1,5 +1,7 @@
 # Testing strategy
 
+[All documents](README.md)
+
 Three layers, from quick to slow. Each finds what the one before it can't.
 
 | Layer | When | Needs |

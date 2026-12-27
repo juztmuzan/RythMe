@@ -1,6 +1,6 @@
 # Kompatibilitas
 
-[English](COMPATIBILITY.md) · **Bahasa Indonesia**
+[English](COMPATIBILITY.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 *Diuji* berarti sebuah rilis sudah dicoba di sana. *Seharusnya bisa* berarti mestinya berfungsi, tapi belum ada yang mencobanya untuk proyek ini.
 

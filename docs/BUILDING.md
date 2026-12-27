@@ -1,5 +1,7 @@
 # Building
 
+[All documents](README.md)
+
 How to run RythMe from source and build the installer. To publish a version, see the [release process](RELEASE_PROCESS.md). Needs 64-bit Windows and [Node.js](https://nodejs.org) 22.12 or newer.
 
 ## Run from source

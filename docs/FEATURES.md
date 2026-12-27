@@ -1,6 +1,6 @@
 # Features
 
-**English** · [Bahasa Indonesia](FEATURES.id.md)
+**English** · [Bahasa Indonesia](FEATURES.id.md) · [All documents](README.md)
 
 Everything RythMe can do. Names in *italics* are what the English interface calls them. For step-by-step help, see the [user guide](GUIDE.md).
 
@@ -16,6 +16,8 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 
 ## Home
 
+![Home, with the mixes of the day and the lyrics on the right](images/home.jpg)
+
 - ***Top picks for you*:** up to twelve mixes of 20 to 40 songs, made on this PC from your library and what you play, new every day: favourites, genres, artists, decades, a year, new, forgotten and never played songs. Albums and playlists stand between them. It takes a library of at least 30 songs, and a mix you like can be kept as a playlist.
 - ***Songs for this hour*:** what you usually play around this time of day.
 - ***Your taste*:** songs you know (*Familiar*), songs you haven't played yet (*New*), or both in turns (*Mixed*).
@@ -26,6 +28,8 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 
 ## Search
 
+![Search, with the last searches and eight moods](images/search.jpg)
+
 - Finds songs, videos, albums, artists, playlists and podcasts on YouTube Music, with suggestions while you type.
 - *Your searches* keeps the last ones for one click; each can be removed.
 - Eight moods: *Energise*, *Feel good*, *Relax*, *Sad*, *Focus*, *Romance*, *Commute* and *Sleep*, each with YouTube Music's own playlists for it and a daily list of songs.
@@ -35,7 +39,7 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 
 - *Your favourites* and *Your songs* as large cards with a play button, then *Music on this PC*, *History* (the last 200 songs), *Podcasts*, and playlists. One field searches all of it.
 - Any collection can be browsed by songs, artists, albums, genres, years or folders, sorted by title, artist or length, and filtered.
-- **Playlists:** make, rename and delete them, add them to the queue as a whole, or save an album, a mix or someone else's playlist as your own.
+- **Playlists:** make, rename and delete them (*Undo* brings a deleted one back for eight seconds), add them to the queue as a whole, or save an album, a mix or someone else's playlist as your own.
 - ***Import playlists*** from Spotify and Apple Music links, CSV and M3U files.
 - **Artist pages:** top songs, albums, singles and EPs, videos, live performances, similar artists, and *Artist radio*.
 - **Podcasts:** save a show, see its latest episodes, and go on where you stopped.
@@ -84,6 +88,8 @@ The ⋯ button or a right-click opens it.
 
 ## Lyrics
 
+![The Dynamic style: rows of large words that appear as they are sung](images/lyrics-dynamic.jpg)
+
 - **Ten sources:** LRCLIB, BetterLyrics, Zarz-LRC, LyricsPlus, BiniLyrics, lrc.red, KuGou, Unison, Paxsenix and YouTube Music. RythMe picks the version that fits the song; you can choose another, search by hand, or mute a source. Lyrics stored inside the file work too.
 - **Four styles:**
 
@@ -101,6 +107,8 @@ The ⋯ button or a right-click opens it.
 - ***Lyrics on the lock screen*** shows the sung line in Windows' own media controls. *Audio delay* makes up for slow Bluetooth.
 
 ## Sound
+
+![Sound shape, with its ten styles](images/sound.jpg)
 
 - **Ten styles:** *Original*, *Bass boost*, *Clear*, *Hushed*, *Concert*, *Orbit* (8D), *Lo-fi*, *Slowed + reverb*, *Speed up* and *Nightcore*.
 - **Control panel**, in the player bar: style, *Speed* from 0.5× to 2×, *Pitch* up to six semitones either way, and *Room* for the song that plays, with the sleep timer, video mode and morning music.
@@ -121,6 +129,8 @@ For songs from YouTube Music; it opens from the *Control panel*.
 - *Music videos* under *Playback* can open the video by itself for songs from the video search, or leave videos out.
 
 ## Ambient mode
+
+![Ambient mode, with cover, clock and lyrics](images/ambient.jpg)
 
 Cover, clock and lyrics on the whole screen, over a swirling background made of the cover, or a plain dark one. *Ambient look* changes it:
 
@@ -147,11 +157,15 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 
 ## Statistics and look back
 
+![Look back, with minutes, songs and your character](images/look-back.jpg)
+
 - ***Statistics*** by day, week, month and year: minutes for every hour or day, compared with the time before, the songs and artists you played most, and new songs found.
 - ***Look back*** at a month, a quarter, a year or everything, as a page or as a story: minutes, top songs and artists, your favourite hour.
 - ***Your character*:** RythMe measures eleven habits in what you played (time of day, variety, repeats, new songs, length, regularity, weekends, songs you keep or skip) and shows the strongest with its numbers. Read on this PC only.
 
 ## Sharing
+
+![The poster editor, with five song cards of glass](images/poster.jpg)
 
 - ***Share lyrics*:** up to eight lines as a picture, as text, or as a video of up to 30 seconds whose words light up with the song.
   - six looks: *Spotlight*, *Quote*, *Tape*, *Player*, *Record* and *Big words*

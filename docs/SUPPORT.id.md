@@ -1,6 +1,6 @@
 # Mendapatkan bantuan
 
-[English](SUPPORT.md) · **Bahasa Indonesia**
+[English](SUPPORT.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 1. **Cari dulu jawabannya.** [Kalau ada yang tidak berfungsi](GUIDE.id.md#kalau-ada-yang-tidak-berfungsi) membahas masalah yang umum. Untuk peringatan dari Windows, lihat [cara memasang](INSTALL.id.md#kenapa-windows-memberi-peringatan).
 2. **Perbarui.** Pasang [versi terbaru](https://github.com/juztmuzan/RythMe/releases/latest); pustakamu tetap ada. Yang sudah diperbaiki tercatat di [changelog](../CHANGELOG.md) (bahasa Inggris).
