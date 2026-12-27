@@ -27,7 +27,7 @@ Problems in Electron, ffmpeg, yt-dlp or a package belong with those projects. Do
 
 ## How RythMe protects you
 
-- **Windows of the app** run with `contextIsolation` and `sandbox`, under a content security policy. They can't open other sites, and only reach files through a fixed list of requests that the main process checks.
+- **Windows of the app** run with `contextIsolation` and `sandbox`, under a content security policy. Links to other sites open in your browser instead, and the windows only reach files through a fixed list of requests that the main process checks.
 - **The local server** that serves the interface listens on this PC only. A song is asked for by its id, never by path.
 - **The phone remote** is off until you turn it on. Every request needs a random 128-bit key from the QR code, and a new key is made each time.
 - **youtubei.js**, which RythMe renews by itself, must be at least a week old, carry npm's provenance record of the project's own repository, match its SHA-512 checksum and pass a trial before it is used.

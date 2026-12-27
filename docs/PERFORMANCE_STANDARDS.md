@@ -1,6 +1,6 @@
 # Performance standards
 
-The limits a release has to stay within, and how to measure them. They come from measurements of 1.5.0 on one Windows 11 PC with a library of invented songs, so another PC gives other numbers: compare a new version with the previous one on the same PC, not with this table alone.
+The limits a release has to stay within, and how to measure them. They come from measurements on one Windows 11 PC, two runs of 1.4.0 and three of 1.5.0, with a library of 1,000 invented songs, so another PC gives other numbers: compare a new version with the previous one on the same PC, not with this table alone.
 
 ## Limits
 
@@ -9,8 +9,8 @@ The limits a release has to stay within, and how to measure them. They come from
 | Memory, just opened | 600 MB | 479–566 MB | 613–736 MB |
 | Memory while browsing | 650 MB | 567–616 MB | 682–890 MB |
 | Memory, left alone with music on | 250 MB | 117–138 MB, once 508 | 577–617 MB |
-| Gaps in the sound, after the first 2 seconds | none in 20 s | 0 | 8 |
-| From opening to the first picture | 3 s | about 2 s | about 2 s |
+| Gaps in the sound, after the first 2 seconds | none in 20 s | 0 | 8, just before the repair |
+| From opening to the first picture | 3 s | 1.9–2.6 s | not measured |
 | Installer | 200 MB | 181 MB | 196 MB |
 | Installed, on an NTFS drive | 250 MB | 225 MB | 512 MB |
 
@@ -21,7 +21,7 @@ A release that is more than 10 % worse than the previous one in any row needs a 
 ## How to measure
 
 - **Memory:** the total of all RythMe processes in Task Manager, column *Memory (active private working set)*. That number falls when Windows sets idle memory aside, and rises again with use.
-- **The three states:** 12 seconds after opening; after visiting Home, Search, Library and a long list and scrolling through each; and two minutes after switching to another app with a song playing.
+- **The three states:** 5 seconds after the window is ready; after opening Liked songs, Home, All songs, Library and two playlists with a song playing and scrolling through each; and 20 seconds after leaving RythMe for another app, with the song still playing.
 - **Measure in turns:** old, new, old, new, with nothing else running. The part that draws can differ by 200 MB between two identical runs, so never judge from one.
 - **Same start:** the same library in its own `--user-data-dir`, the same window size and the same performance mode.
 - **Size:** *Size on disk* in the properties of the installed folder.

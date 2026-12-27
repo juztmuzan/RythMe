@@ -1,6 +1,6 @@
 # Quality standards
 
-What has to be true of RythMe before a version goes out. How it is checked is in the [testing strategy](TESTING_STRATEGY.md); the numbers are in the [performance standards](PERFORMANCE_STANDARDS.md).
+The bar every version of RythMe is held to. Where it falls short, that is a fault, with a level from the table below. How it is checked is in the [testing strategy](TESTING_STRATEGY.md); the numbers are in the [performance standards](PERFORMANCE_STANDARDS.md).
 
 ## How serious is a fault
 
@@ -17,7 +17,7 @@ When in doubt, choose the more serious level.
 
 **Your data**
 - No action, crash or full disk may leave the library worse than before. It is written to a new file first, and there is always a last good copy.
-- Deleting something for good asks first, and says what goes.
+- Deleting something for good asks first or can be undone. *Not everywhere yet:* deleting a playlist, and **Clear history** on the History page, happen at once.
 - A new version reads the library of every earlier one.
 
 **Behaviour**

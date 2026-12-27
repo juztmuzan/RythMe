@@ -22,7 +22,7 @@ YouTube is contacted whenever RythMe runs, because its player loads at start and
 
 | Service | For | What it gets |
 |---|---|---|
-| YouTube and YouTube Music | player, recommendations, search, downloads, song details, covers | searches, the songs you play or download |
+| YouTube and YouTube Music | player, recommendations, search, downloads, song details, covers | searches, the songs you play or download, and titles from a list you import |
 | Spotify | playlist links, covers | the link |
 | Google (search suggestions) | suggestions, only when YouTube Music gives none | what you type in the search field |
 | Apple Music, iTunes search | playlist links, finding a song for lyrics | the link, or title and artist |
@@ -32,4 +32,4 @@ YouTube is contacted whenever RythMe runs, because its player loads at start and
 | GitHub (AutoEq) | headphone corrections | the model you choose |
 | GitHub (yt-dlp), npm (youtubei.js) | newer versions, once a day | nothing about you or your music |
 
-Like any website, each of these also sees your internet address.
+Like any website, each of these also sees your internet address. A few buttons, such as the one that looks for lyrics on the web, open a page in your browser; what that site gets is then between you and it.

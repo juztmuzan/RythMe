@@ -22,7 +22,7 @@ YouTube dihubungi setiap kali RythMe berjalan, karena pemutarnya dimuat di awal 
 
 | Layanan | Untuk | Yang diterimanya |
 |---|---|---|
-| YouTube dan YouTube Music | pemutar, rekomendasi, pencarian, unduhan, info lagu, sampul | pencarian, lagu yang kamu putar atau unduh |
+| YouTube dan YouTube Music | pemutar, rekomendasi, pencarian, unduhan, info lagu, sampul | pencarian, lagu yang kamu putar atau unduh, dan judul dari daftar yang kamu impor |
 | Spotify | tautan playlist, sampul | tautannya |
 | Google (saran pencarian) | saran, hanya saat YouTube Music tidak memberinya | yang kamu ketik di kolom pencarian |
 | Apple Music, pencarian iTunes | tautan playlist, mengenali lagu untuk lirik | tautannya, atau judul dan artis |
@@ -32,4 +32,4 @@ YouTube dihubungi setiap kali RythMe berjalan, karena pemutarnya dimuat di awal 
 | GitHub (AutoEq) | koreksi headphone | model yang kamu pilih |
 | GitHub (yt-dlp), npm (youtubei.js) | versi yang lebih baru, sekali sehari | tidak ada tentang kamu atau musikmu |
 
-Seperti situs web mana pun, masing-masing juga melihat alamat internetmu.
+Seperti situs web mana pun, masing-masing juga melihat alamat internetmu. Beberapa tombol, misalnya yang mencari teks lagu di web, membuka halaman di browsermu; data yang diterima situs itu di luar kendali RythMe.
