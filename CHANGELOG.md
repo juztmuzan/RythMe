@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 (2026-12-28)
 
 New glass.
 
@@ -13,6 +13,8 @@ New glass.
 - The Performance page fits the new glass: nine effects in four groups, each with a label for its load and a reason when it can't work. The glass drops have a switch of their own, the lens now stands for the rims of all panels and menus, and one switch stops everything that moves without end, the streak flame and the bars beside the song included. Balanced leaves out that movement too, which was more than half of its load while music plays.
 - Dynamic lyrics keep to their panel without smooth motion, so in the Light mode too. They were measured at an old size there and grew far too large.
 - Running lyrics cost about a quarter of what they did in the Light mode. The whole window was drawn again with every word; now only the lyrics are.
+- YouTube's player no longer shows for a moment in place of the cover when a song changes.
+- The cover in ambient mode moves to *Split* in one piece. Before, a hard line cut it in two on the way.
 
 ## 1.5.0 (2026-12-27)
 

@@ -34,13 +34,12 @@
 | 🖼️ **[Sharing](docs/FEATURES.md#sharing)** | lyric cards and glass posters, as pictures or as videos with sound |
 | 📱 **[Phone remote](docs/FEATURES.md#phone-windows-and-data)** | scan a QR code and play, search and read along from the sofa |
 
-## New in 1.5.0
+## New in 1.6.0
 
-- **Songs no longer stutter** on PCs where Windows lets ordinary timers run late.
-- **Lighter.** It hands idle memory back while you do something else: about 200 MB in our test, instead of 480. Installed, it takes less than half the room on the disk.
-- **The song you meant comes first.** Karaoke, sped-up copies and covers stand in a list of their own below it.
-- **Better moods and suggestions,** from YouTube Music's own playlists and the songs you really play.
-- **Undo** for a deleted playlist and a cleared history.
+- **New glass.** The panels, the player bar and the menus are clear now: light gathers along their edges, which bend what lies behind them.
+- **It moves like a drop.** Hold a tab and its marker lifts off, buttons swell under the finger, and menus grow out of their button.
+- **A Performance page that fits it.** Nine effects with a switch each, a label for how much each one costs, and three modes that set them for you.
+- **Lighter lyrics.** In the Light mode, running lyrics cost about a quarter of what they did, and the Dynamic style keeps to its panel there too.
 
 Everything that changed is in the [changelog](CHANGELOG.md).
 

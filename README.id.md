@@ -34,13 +34,12 @@
 | 🖼️ **[Berbagi](docs/FEATURES.id.md#berbagi)** | kartu lirik dan poster kaca, sebagai gambar atau video dengan suara |
 | 📱 **[Remote dari HP](docs/FEATURES.id.md#hp-windows-dan-data)** | pindai kode QR, lalu putar, cari, dan baca lirik dari sofa |
 
-## Baru di 1.5.0
+## Baru di 1.6.0
 
-- **Lagu tidak lagi putus-putus** di PC yang Windows-nya sering terlambat menjalankan timer aplikasi.
-- **Lebih ringan.** Memori yang menganggur dikembalikan selagi kamu mengerjakan hal lain: sekitar 200 MB di uji kami, dari sebelumnya 480. Setelah dipasang, ruang disk yang dipakai kurang dari separuhnya.
-- **Lagu yang kamu maksud muncul lebih dulu.** Karaoke, versi dipercepat, dan cover ada di daftar tersendiri di bawahnya.
-- **Suasana dan saran lebih pas,** dari playlist YouTube Music sendiri dan lagu yang benar-benar kamu putar.
-- **Urungkan** untuk playlist yang terhapus dan riwayat yang dibersihkan.
+- **Kaca baru.** Panel, bar pemutar, dan menu sekarang bening: cahaya berkumpul di tepinya, dan tepi itu membiaskan apa yang ada di belakangnya.
+- **Bergerak seperti tetesan.** Tahan sebuah tab dan penandanya terangkat, tombol mengembang saat ditekan, dan menu tumbuh dari tombolnya.
+- **Halaman Performa yang sesuai.** Sembilan efek dengan saklar masing-masing, label seberapa berat tiap efek, dan tiga mode yang mengaturnya untukmu.
+- **Lirik lebih ringan.** Di mode Hemat, beban lirik yang berjalan tinggal sekitar seperempatnya, dan gaya Dinamis juga tetap di dalam panelnya.
 
 Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 

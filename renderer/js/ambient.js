@@ -171,6 +171,8 @@ export function ambient(onOff) {
       if (!b.width || Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.width - b.width) < 1) return;
       const x = pictures ? a.x + a.width / 2 - b.x - b.width / 2 : a.x - b.x, y = pictures ? a.y + a.height / 2 - b.y - b.height / 2 : a.y - b.y;
       n.animate([{ transform: `translate(${x}px, ${y}px)${pictures ? ` scale(${a.width / b.width}, ${a.height / b.height})` : ''}` }, { transform: 'none' }], { id: 'glide', duration: 620, easing: GLIDE });
+      // Chromium draws the blur along a split cover's edge without its soft mask while the cover moves, which cuts the picture in two: it comes in afterwards.
+      if (pictures) for (const pseudoElement of ['::before', '::after']) pic.animate({ opacity: [0, 1] }, { pseudoElement, delay: 620, duration: 380, fill: 'backwards', easing: 'ease-out' });
     });
   };
   const fillLike = () => { const liked = isLiked(cur.id); likeSlot.replaceChildren(iconBtn('heart', liked ? say('Hapus dari Disukai') : say('Suka'), () => toggleLike(cur), { cls: 'amb-heart' + (liked ? ' liked' : ''), fill: liked })); };

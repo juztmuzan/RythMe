@@ -649,6 +649,7 @@ body:not(.np-song) #mediaEmpty { font-size: 0; }
 /* Cover art in front of the video. The video plays underneath and only shows in video mode. */
 .art { position: absolute; inset: 0; z-index: 2; display: none; place-items: center; overflow: hidden; }
 .media:not(.empty) .art { display: grid; }
+.media:not(.local) .art { background: var(--art-base); } /* a new cover fades in, or is still on its way: YouTube's own buttons must not show meanwhile */
 .art-main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .media.empty iframe, .media.local iframe { visibility: hidden; }
 #mediaEmpty { position: absolute; inset: 0; display: none; place-items: center; color: var(--muted); }

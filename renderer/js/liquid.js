@@ -186,15 +186,17 @@ export const inkGlass = (w, h, r) => filterFor(['ink', w, h, r], w, h, () => {
 });
 const knobGlass = (w, h) => drop('knob', w, h, h / 2, [.2, .24, .16], 1.4);
 
-const waiting = new WeakMap(); // panel → the timer of its next fit
+const panels = new WeakMap(); // panel → the size its glass is made for, and the timer of its next fit
 const sized = new ResizeObserver(all => { for (const { target } of all) {
-  if (!waiting.has(target)) { waiting.set(target, 0); continue; } // the size it was just fitted to
-  clearTimeout(waiting.get(target));
+  const fit = panels.get(target);
+  if (fit.w === target.offsetWidth && fit.h === target.offsetHeight) continue; // a sheet filled right after it opened comes here for the first time with another size
+  clearTimeout(fit.timer);
   target.style.removeProperty('--lens'); // plain frost while the size changes: a filter covers one size only
-  waiting.set(target, setTimeout(fitPanel, 120, target));
+  fit.timer = setTimeout(fitPanel, 120, target);
 } });
 function fitPanel(el) {
   const w = el.offsetWidth, h = el.offsetHeight;
+  panels.set(el, { w, h, timer: 0 });
   if (fx.lens && w > 1 && h > 1) el.style.setProperty('--lens', panelGlass(w, h, Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2)));
   else el.style.removeProperty('--lens');
 }
@@ -205,5 +207,5 @@ const knobs = () => { for (const [name, w, h] of [['--knob', 30, 22], ['--thumb'
   const lens = fx.liquid ? knobGlass(w, h) : 'none';
   fitted.set(name, lens); document.body.style.setProperty(name, lens);
 } };
-export const refit = () => { for (const el of document.querySelectorAll('.glass')) if (waiting.has(el)) fitPanel(el); }; // the theme decides the tone
+export const refit = () => { for (const el of document.querySelectorAll('.glass')) if (panels.has(el)) fitPanel(el); }; // the theme decides the tone
 on('perf', () => { knobs(); refit(); });
