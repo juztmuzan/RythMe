@@ -200,6 +200,7 @@ Semuanya ada di `%APPDATA%\RythMe`. Tempel itu di bilah alamat File Explorer unt
 | Yang terjadi | Yang bisa dilakukan |
 |---|---|
 | Halamannya tidak terbuka | Pastikan keduanya di jaringan yang sama, bukan jaringan tamu, dan firewall mengizinkan RythMe. |
+| Halamannya lama memuat, lalu muncul pesan kehabisan waktu | Matikan VPN di HP, atau izinkan akses jaringan lokal di setelannya: VPN bisa mengirim semuanya keluar, melewati jaringan rumahmu. |
 | Kemarin masih bisa | Tautannya berubah setiap kali. Tampilkan kode QR dan pindai lagi. |
 
 ### Pustaka

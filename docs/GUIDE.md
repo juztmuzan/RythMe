@@ -200,6 +200,7 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 | What happens | What to do |
 |---|---|
 | The page doesn't open | Check that both are on the same network, not a guest network, and that the firewall allows RythMe. |
+| The page keeps loading, then says it took too long | Turn off the VPN on your phone, or allow local network access in its settings: a VPN can send everything past your own network. |
 | It worked yesterday | The link changes each time. Show the QR code and scan it again. |
 
 ### The library
