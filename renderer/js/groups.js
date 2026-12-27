@@ -1,10 +1,10 @@
 // Song lists of the library (PC music, liked, history, all songs) with grouping by artist, album,
 // genre, year or folder.
-import { state, save, emit, onceATurn } from './state.js';
+import { state, save, emit, onceATurn, clearHistory } from './state.js';
 import { player, playable } from './player.js';
 import { offline } from './net.js';
 import { el, icon, blank, cover, fmt, fill, debounce, toast } from './ui.js';
-import { registerPage, head, hero, go, rerender, playButtons, trackList } from './views.js';
+import { registerPage, head, hero, go, rerender, undoToast, playButtons, trackList } from './views.js';
 import { slideLens } from './glasstabs.js';
 import { group, rowEl } from './rows.js';
 import { songsIn, countIn } from './folders.js';
@@ -233,7 +233,7 @@ registerPage('songs', () => {
 registerPage('liked', () => [head(say('Lagu yang disukai'), songsOf('liked').length ? playButtons(songsOf('liked'), say('Lagu yang disukai')) : null),
   ...(state.liked.length ? groupedSongs('liked') : [blank('heart', say('Ketuk ♡ di lagu mana pun untuk menyimpannya di sini.'))])]);
 
-registerPage('history', () => [head(say('Riwayat'), state.history.length ? el('button.pill', { textContent: say('Hapus riwayat'), on: { click: () => { state.history = []; save('history'); rerender(); } } }) : null),
+registerPage('history', () => [head(say('Riwayat'), state.history.length ? el('button.pill', { textContent: say('Hapus riwayat'), on: { click: () => { const undo = clearHistory(); rerender(); undoToast(say('Riwayat dihapus.'), undo, ['history']); } } }) : null),
   ...(state.history.length ? groupedSongs('history') : [blank('clock', say('Lagu yang kamu putar akan muncul di sini.'))])]);
 
 registerPage('local', () => {

@@ -1,5 +1,5 @@
 // Page navigation, the pieces pages share, and the collection (album / playlist / podcast) and artist pages.
-import { state, save, emit, on, whileShown, isLiked, toggleLike, newPlaylist, addToPlaylist, slim } from './state.js';
+import { state, save, emit, on, whileShown, isLiked, toggleLike, newPlaylist, addToPlaylist, deletePlaylist, slim } from './state.js';
 import { player, playList, playNext, addToQueue, startRadio, toggle, shuffled, unmatched, onDisk, playable } from './player.js';
 import { offline, checkNet } from './net.js';
 import { listed, newRow, pick, setUp } from './select.js';
@@ -31,6 +31,8 @@ export function go(name, params = {}, { replace = false } = {}) {
 export function back() { if (stack.length) { currentRoute = stack.pop(); render('pop'); } }
 export const route = () => currentRoute;
 export function rerender() { if (currentRoute) render(null); }
+/** Says what was deleted and offers to bring it back; `shows`: the pages where that can be seen, drawn again after it. */
+export const undoToast = (msg, undo, shows) => toast(msg, { ms: 8000, action: { label: say('Urungkan'), run: () => { undo(); if (shows.includes(currentRoute?.name)) rerender(); } } });
 
 // Pages leave out optional parts as null/false; append() would print those as text ("nullnull").
 const present = nodes => [nodes].flat().filter(k => k != null && k !== false);
@@ -331,7 +333,7 @@ export function playlistMenu(anchor, p, afterDelete) {
   menu(anchor, [
     { icon: 'edit', label: say('Ganti nama'), run: async () => { const n = await prompt2(say('Nama playlist'), p.title); if (n) { p.title = n; save('playlists'); emit('playlists'); rerender(); } } },
     { icon: 'queue', label: say('Tambah semua ke antrean'), run: () => addToQueue(p.tracks) },
-    { icon: 'trash', label: say('Hapus playlist'), run: () => { state.playlists = state.playlists.filter(x => x.id !== p.id); save('playlists'); emit('playlists'); afterDelete(); toast(say`Playlist "${p.title}" dihapus.`); } },
+    { icon: 'trash', label: say('Hapus playlist'), run: () => { const undo = deletePlaylist(p); afterDelete(); undoToast(say`Playlist "${p.title}" dihapus.`, undo, ['library', 'collection']); } },
   ]);
 }
 function localPlaylistPage(id) {

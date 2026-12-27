@@ -43,6 +43,45 @@ test('a library from before 1.3 opens: old equalizer, single alarm, no new keys'
   assert.deepEqual([S.state.wakes.length, S.state.wakes[0].hour, S.state.wakes[0].minute, S.state.wakes[0].days], [1, 6, 30, [1, 7]]);
 });
 
+const written = () => new Promise(ok => setTimeout(ok, 700)); // saving waits a moment
+
+test('a deleted playlist can be brought back, whole and in its old place', async () => {
+  const [a, b, c] = ['a', 'b', 'c'].map(id => ({ id, title: id, tracks: [{ id: id + '1' }, { id: id + '2' }] }));
+  S.state.playlists = [a, b, c];
+  const undo = S.deletePlaylist(b);
+  await written();
+  assert.deepEqual(saved.playlists.map(p => p.id), ['a', 'c']);
+  undo();
+  await written();
+  assert.deepEqual(saved.playlists, [a, b, c]);
+  undo(); // a second time changes nothing
+  assert.equal(S.state.playlists.length, 3);
+});
+
+test('two playlists deleted one after the other both come back, next to one made meanwhile', () => {
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map(id => ({ id, title: id, tracks: [] }));
+  S.state.playlists = [a, b, c];
+  const first = S.deletePlaylist(c), second = S.deletePlaylist(a);
+  S.state.playlists.unshift(d);
+  first(); second();
+  assert.deepEqual(S.state.playlists.map(p => p.id).sort(), ['a', 'b', 'c', 'd']);
+});
+
+test('a cleared history can be brought back, behind what was played since', async () => {
+  const songs = Array.from({ length: 200 }, (_, i) => ({ id: 's' + i }));
+  S.state.history = songs;
+  const undo = S.clearHistory();
+  await written();
+  assert.deepEqual(saved.history, []);
+  S.state.history = [{ id: 'new' }, { id: 's3' }];
+  undo();
+  assert.equal(S.state.history.length, 200);
+  assert.deepEqual(S.state.history.slice(0, 4).map(s => s.id), ['new', 's3', 's0', 's1']);
+  assert.equal(S.state.history.filter(s => s.id === 's3').length, 1);
+  await written();
+  assert.equal(saved.history.length, 200);
+});
+
 test('after a backup was put back, the page writes nothing more over it', async () => {
   S.save('liked', 0);
   S.stopSaving();

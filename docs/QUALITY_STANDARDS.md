@@ -17,7 +17,7 @@ When in doubt, choose the more serious level.
 
 **Your data**
 - No action, crash or full disk may leave the library worse than before. It is written to a new file first, and there is always a last good copy.
-- Deleting something for good asks first or can be undone. *Not everywhere yet:* deleting a playlist, and **Clear history** on the History page, happen at once.
+- Deleting something for good asks first or can be undone.
 - A new version reads the library of every earlier one.
 
 **Behaviour**

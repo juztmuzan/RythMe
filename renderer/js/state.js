@@ -271,6 +271,24 @@ export function addToPlaylist(pid, tracks) {
   emit('playlists');
   return add.length;
 }
+/** Gives back a function that puts the playlist in its old place again. */
+export function deletePlaylist(p) {
+  const at = state.playlists.findIndex(x => x.id === p.id);
+  const put = list => { state.playlists = list; save('playlists'); emit('playlists'); };
+  put(state.playlists.filter(x => x.id !== p.id));
+  return () => { if (!state.playlists.some(x => x.id === p.id)) put(state.playlists.toSpliced(at, 0, p)); };
+}
+/** Gives back a function that restores the history, behind the songs played since. */
+export function clearHistory() {
+  const before = state.history;
+  state.history = [];
+  save('history');
+  return () => {
+    const since = new Set(state.history.map(t => t.id));
+    state.history = [...state.history, ...before.filter(t => !since.has(t.id))].slice(0, 200);
+    save('history');
+  };
+}
 
 /** Days (local date strings) with listening activity, newest first. */
 export const STREAK_GOAL_MIN = 15; // a day joins the streak once you pass the daily minutes goal

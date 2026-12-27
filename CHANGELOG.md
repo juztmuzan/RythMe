@@ -9,6 +9,7 @@
 - The Dynamic lyrics have a freer layout: up to five rows of a few words, each a different size, with a right edge that steps in and out. Rows are no longer stretched to the same width, which made every line look like a box. The Big words card in Share lyrics follows.
 - When the day's free translations are used up, RythMe says so. Before, the service's warning showed up as the translation under every line.
 - Your library is safer. A missing or partly damaged library comes back from its backup, and restoring an empty or broken backup no longer wipes what you have.
+- A deleted playlist and a cleared History page can be brought back: the message has an *Undo* button for eight seconds.
 - Alarms ring without internet too, with songs on this PC when the chosen ones need a connection.
 - The player stops with a message when nothing in the queue can be played, for instance because a drive was unplugged. Before, it kept skipping, with Repeat all for ever.
 - A cancelled download stops right away. Before, yt-dlp went on in the background.
