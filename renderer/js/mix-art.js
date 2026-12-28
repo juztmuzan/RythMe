@@ -1,6 +1,6 @@
 // The picture of a mix, made of the covers of its own songs. Every kind has a scene: favourites fill the three capsules of
 // the logo, a genre is an equaliser, a radio a record that sends out waves, a year its number. Painted once; nothing moves.
-import { loadImage } from './ui.js';
+import { loadBitmap } from './ui.js';
 import { chance } from './mixes.mjs';
 
 const TAU = Math.PI * 2, light = a => `rgba(255, 255, 255, ${a})`;
@@ -19,9 +19,9 @@ function hueOf(img) {
   return [(Math.atan2(y, x) * 360 / TAU + 360) % 360, Math.min(1, all / 256 * 3)];
 }
 
-/** m: { kind, key, thumbs, digits }. Fills the canvas: a card (upright) or the top of the mix's page (wide). */
+/** m: { kind, key, thumbs, digits }. Fills the canvas: a card (upright) or the top of the mix's page (wide). Resolves to true when every cover was there. */
 export async function paintMix(canvas, m) {
-  const imgs = (await Promise.all(m.thumbs.map(u => loadImage(small(u)).catch(() => null)))).filter(Boolean);
+  const imgs = (await Promise.all(m.thumbs.map(u => loadBitmap(small(u)).catch(() => null)))).filter(Boolean);
   const g = canvas.getContext('2d'), { width: W, height: H } = canvas, wide = W > H, roll = chance('art' + m.kind + m.key);
   const R = wide ? H * .92 : W, cx = wide ? W * .7 : W / 2, cy = wide ? H * .44 : W * .5; // the scene: a square of side R around cx, cy
   const calm = h => { h = (h + 360) % 360; return h > 48 && h < 135 ? (h < 88 ? 40 : 145) : h; }; // yellow-green behind white words is no pleasure
@@ -45,7 +45,7 @@ export async function paintMix(canvas, m) {
     if (lift) { g.shadowColor = 'rgba(0, 0, 0, .38)'; g.shadowBlur = R * .06; g.shadowOffsetY = R * .025; }
     g.fillStyle = tone(hue, 50, 30); g.fill(path);
     g.shadowColor = 'transparent'; g.clip(path);
-    if (img) { const s = Math.max(w * R / img.naturalWidth, h * R / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s; g.drawImage(img, cx + x * R - iw / 2, cy + y * R - ih / 2, iw, ih); }
+    if (img) { const s = Math.max(w * R / img.width, h * R / img.height), iw = img.width * s, ih = img.height * s; g.drawImage(img, cx + x * R - iw / 2, cy + y * R - ih / 2, iw, ih); }
     if (shade) { g.fillStyle = `rgba(8, 8, 12, ${shade})`; g.fill(path); }
     g.restore();
     if (edge) { const e = g.createLinearGradient(0, cy - R * .4, 0, cy + R * .4); e.addColorStop(0, light(edge + .3)); e.addColorStop(1, light(edge * .3)); g.strokeStyle = e; g.lineWidth = R * .007; g.stroke(path); }
@@ -130,4 +130,6 @@ export async function paintMix(canvas, m) {
   const foot = g.createLinearGradient(0, H * .5, 0, H);
   foot.addColorStop(0, 'rgba(6, 6, 10, 0)'); foot.addColorStop(.55, 'rgba(6, 6, 10, .5)'); foot.addColorStop(1, 'rgba(6, 6, 10, .74)');
   g.fillStyle = foot; if (!wide) g.fillRect(0, 0, W, H);
+  for (const img of imgs) img.close();
+  return imgs.length === m.thumbs.length; // whether it is complete
 }

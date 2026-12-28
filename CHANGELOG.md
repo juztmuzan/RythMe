@@ -3,6 +3,9 @@
 ## Unreleased
 
 - With a photo behind the poster, a sparkle no longer lands on the face of the person in it, or on a card that covers the bright spot it belongs to.
+- The poster no longer stands still while the person is cut out of a photo, which took one second, and four or more the first time. Cutting stickers too.
+- Dragging and enlarging the photo, dragging stickers and changing tools in the poster run more smoothly, and so does the preview with a video behind it. Videos saved with a person in the backdrop hold more frames.
+- Lighter movement everywhere: a changed text or list no longer makes the window work out the styles of the whole page again, the cards on Home are unpacked beside the page and kept for a moment, and the queue opens without a hitch. Nothing looks or works differently.
 
 ## 1.7.0 (2026-12-28)
 

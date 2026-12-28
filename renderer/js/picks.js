@@ -4,12 +4,13 @@
 import { state, save, newPlaylist, onceATurn } from './state.js';
 import { playList, playable } from './player.js';
 import { offline, checkNet } from './net.js';
-import { el, icon, iconBtn, cover, fmt, fill, toast, loadImage, large } from './ui.js';
+import { el, icon, iconBtn, cover, fmt, fill, toast, loadBitmap, large } from './ui.js';
 import { registerPage, head, hero, section, seeAll, go, openItem, playItem, playButtons, trackList, trackMenu } from './views.js';
 import { songsOf, albumsOf } from './groups.js';
 import { downloadAll, canDownload } from './download-ui.js';
 import { buildMixes, quickPlay, albumsOfDay, chance, dayOf, once, seedsOf, blend, ENOUGH } from './mixes.mjs';
 import { paintMix } from './mix-art.js';
+import { fx } from './perf.mjs';
 import { say } from './i18n.js';
 
 const api = window.api;
@@ -88,9 +89,9 @@ function artOf(m, songs) {
 const later = fn => (window.requestIdleCallback ?? setTimeout)(fn, { timeout: 400 });
 /** An album or playlist: its cover, melting into its own colours below. */
 async function paintCover(canvas, thumb) {
-  const g = canvas.getContext('2d'), { width: w, height: h } = canvas, img = await loadImage(large(thumb)).catch(() => null);
+  const g = canvas.getContext('2d'), { width: w, height: h } = canvas, img = await loadBitmap(large(thumb)).catch(() => null);
   if (!img) return;
-  const s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2, top = new OffscreenCanvas(w, w), t = top.getContext('2d');
+  const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2, top = new OffscreenCanvas(w, w), t = top.getContext('2d');
   g.filter = 'blur(30px) saturate(1.15)';
   g.drawImage(img, sx, sy + s * .55, s, s * .45, -40, w * .5, w + 80, h - w * .5 + 60);
   g.filter = 'none';
@@ -101,13 +102,26 @@ async function paintCover(canvas, thumb) {
   g.drawImage(top, 0, 0);
   const foot = g.createLinearGradient(0, h * .5, 0, h); foot.addColorStop(0, '#0000'); foot.addColorStop(1, 'rgba(0, 0, 0, .62)');
   g.fillStyle = foot; g.fillRect(0, 0, w, h);
+  img.close();
+  return true;
 }
+// Coming back to Beranda shows the same cards: their finished pictures are kept while one is away for a moment, not for ever.
+const KEEP = 3 * 60e3;
+let painted = new Map(), forget = 0;
+function picture(c) {
+  const key = JSON.stringify([c.art ?? c.thumb, fx.pictures]), had = painted.get(key);
+  if (had && !had.isConnected) return had;
+  const canvas = el('canvas', { width: 372, height: 496 });
+  later(async () => { if (await (c.art ? paintMix(canvas, c.art) : paintCover(canvas, c.thumb))) painted.set(key, canvas); });
+  clearTimeout(forget); forget = setTimeout(tidy, KEEP);
+  return canvas;
+}
+/** Lets go of the pictures that are not on the page. */
+function tidy() { for (const [key, canvas] of painted) if (!canvas.isConnected) painted.delete(key); if (painted.size) forget = setTimeout(tidy, KEEP); }
 
 /** One large card. c: { art or thumb, kind, title, sub, open, play } */
 function pick(c) {
-  const canvas = el('canvas', { width: 372, height: 496 });
-  later(() => (c.art ? paintMix(canvas, c.art) : paintCover(canvas, c.thumb)));
-  return el('button.pick' + (c.art ? '.mix' : ''), { attrs: { 'aria-label': [c.title, c.kind, c.sub].filter(Boolean).join(', ') }, on: { click: c.open } }, canvas,
+  return el('button.pick' + (c.art ? '.mix' : ''), { attrs: { 'aria-label': [c.title, c.kind, c.sub].filter(Boolean).join(', ') }, on: { click: c.open } }, picture(c),
     el('span.pick-foot', {}, el('small', { textContent: c.kind }), el('b', { textContent: c.title }), c.sub ? el('span', { textContent: c.sub }) : null),
     el('span.card-play', { title: say`Putar ${c.title}`, on: { click: e => { e.stopPropagation(); c.play(); } } }, icon('play', { size: 18 })));
 }

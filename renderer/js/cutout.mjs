@@ -9,6 +9,9 @@ const KEPT = 128;    // from here on a pixel counts as there
 
 const apart = (d, i, c) => Math.hypot(d[i] - c[0], d[i + 1] - c[1], d[i + 2] - c[2]);
 
+/** How much of a point is shown, from how sure the segmenter is of it. */
+export const sure = v => { const t = Math.min(1, Math.max(0, (v - .3) / .45)); return t * t * (3 - 2 * t); };
+
 export function alphaOf({ w, h, data }) {
   const out = new Uint8Array(w * h);
   for (let i = 0; i < out.length; i++) out[i] = data[i * 4 + 3];

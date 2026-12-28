@@ -497,6 +497,14 @@ export function loadImage(url) {
   });
 }
 
+/** The same as an ImageBitmap for painting with: unpacked beside the page, while an <img> is unpacked on the page itself the moment it is
+ *  painted, 4 to 8 ms each. Close it afterwards. */
+export async function loadBitmap(url) {
+  const r = await fetch(proxied(url));
+  if (!r.ok) throw new Error(`picture ${r.status}`);
+  return createImageBitmap(await r.blob());
+}
+
 /** `full`: shown large, so a song on this PC gives its whole cover and not the small copy for lists. */
 export function cover(url, cls = '', { full = false } = {}) {
   if (!url) return el('div.cover' + (cls ? '.' + cls : ''), {}, icon('disc', { size: 22 }));

@@ -148,17 +148,19 @@ export class PosterGL {
     gl.bindVertexArray(gl.createVertexArray());
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     this.programs = {}; this.targets = new Map(); this.textures = new Map();
-    for (const [name, frag] of Object.entries(FRAG)) this.programs[name] = this.#program(/\bin vec2 q\b/.test(frag) ? PLATE : FULL, HEAD + frag);
+    // First all are handed over and only then asked about: asking waits for the answer, and meanwhile the driver works on the others.
+    const begun = Object.entries(FRAG).map(([name, frag]) => [name, this.#begin(/\bin vec2 q\b/.test(frag) ? PLATE : FULL, HEAD + frag)]);
+    for (const [name, made] of begun) this.programs[name] = this.#finish(made);
   }
   get lost() { return this.gl.isContextLost(); }
-  #program(vs, fs) {
-    const gl = this.gl, p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
-      gl.attachShader(p, s);
-    }
+  #begin(...sources) {
+    const gl = this.gl, p = gl.createProgram(), shaders = sources.map((src, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.linkProgram(p);
+    return { p, shaders };
+  }
+  #finish({ p, shaders }) {
+    const gl = this.gl;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(shaders.map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p));
     const u = {};
     for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i), name = a.name.replace('[0]', ''); u[name] = [gl.getUniformLocation(p, a.name), a.type]; }
     return { p, u };
@@ -224,6 +226,13 @@ export class PosterGL {
     return cur;
   }
 
+  /** The blurred shape of the person, for their shadow; made again only when the person changed. */
+  #shape(l, w, h, scale) {
+    const key = `${l.version}|${w}|${h}|${scale}`, tex = this.#image(l.name, l.canvas, l.version);
+    if (this.shape?.key !== key || this.shape.from !== l.canvas) this.shape = { key, from: l.canvas, soft: this.#soft({ tex, w, h }, 20 * scale, 'p') };
+    return this.shape.soft;
+  }
+
   /** scene: { W, H (scene units), scale, ground (a canvas with a version), cards, layers, light, glass, film, glints, seed }.
    *  layers, from back to front: { card } or { name, canvas, version }, a picture as large as the poster. */
   render(sc) {
@@ -255,7 +264,7 @@ export class PosterGL {
     gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.colorMask(true, true, true, true); // from here on alpha tells what lies on the ground
     for (const l of sc.layers) if (l.card) card(l.card); else {
       if (l.name === 'person' && L.depth > 0) {
-        const shape = this.#soft({ tex: this.#image(l.name, l.canvas, l.version), w: cw, h: ch }, 20 * scale, 'p'), under = this.#target('under', cw, ch);
+        const shape = this.#shape(l, cw, ch, scale), under = this.#target('under', cw, ch);
         this.#blend(null);
         this.#draw('copy', under, { tex: scene.tex, alpha: 1 });
         this.#draw('cast', scene, { tex: under.tex, shape: shape.tex, off: [-L.x * 34 / W, (-L.y * 26 + 8) / H], color: f3(l.shadow), amount: Math.min(.8, L.depth * .95) });

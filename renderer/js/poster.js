@@ -81,8 +81,8 @@ export async function openPoster() {
   try { gl = new PosterGL(canvas); } catch (e) { toast(say('Poster butuh kartu grafis yang mendukung WebGL.')); console.warn(e); return; }
   const buffers = { ground: newCanvas(1, 1), person: newCanvas(1, 1), overs: [], faces: new Map() };
   const version = { ground: 0, person: 0, over: 0 }, done = {};
-  let frame = 0, moving = false, recording = false, clockT = 0; // clockT: seconds into the motion, 0 for a still
-  const touch = (...what) => { for (const w of what) version[w]++; if (!frame && !recording) frame = requestAnimationFrame(() => { frame = 0; paint(); }); };
+  let frame = 0, moving = false, recording = false, stale = true, clockT = 0; // clockT: seconds into the motion, 0 for a still
+  const touch = (...what) => { stale = true; for (const w of what) version[w]++; if (!frame && !recording) frame = requestAnimationFrame(() => { frame = 0; paint(); }); };
 
   /** Everything the graphics card needs for one moment. */
   function sceneAt(time, scale, cache = buffers, mark = done) {
@@ -91,7 +91,7 @@ export async function openPoster() {
     const fresh = (name, extra = '') => { const v = `${version[name]}|${scale}|${extra}`; if (mark[name] === v) return false; mark[name] = v; return true; };
     if (fresh('ground', live ? time : '')) paintGround(cache.ground, { W, H, scale, kind: o.ground, base: o.base, pal, art: arts.get(o.cards[0]?.id), photo, spots: o.cards });
     const person = photo && o.cutout && media.mask;
-    if (person && fresh('person', live ? time : '')) { paintPerson(cache.person, { W, H, scale, photo, mask: media.mask }); if (!live || !cache.map) cache.map = shapeMap(cache.person, W, H); }
+    if (person && fresh('person', live ? time : '')) { paintPerson(cache.person, { W, H, scale, photo, mask: media.mask }); if (!live || !cache.map) cache.map = shapeMap(cache.person, photo, W, H); }
     const ease = Math.min(1, time / 1.2); // the float begins gently from the still
     const cards = o.cards.map((c, i) => {
       const song = songOf(c.id), k = clamp(c.w / 480 * scale * 1.5, .3, 2.2), at = Math.min((c.at + time) % (song.duration || 1e9), song.duration || 1e9), key = c.id;
@@ -132,17 +132,18 @@ export async function openPoster() {
   }
   /** Where the person is, small: for clicks, the frame, and what they hide. */
   const MAP = 1 / 8;
-  function shapeMap(from, W, H) {
-    const w = Math.round(W * MAP), h = Math.round(H * MAP), g = newCanvas(w, h).getContext('2d', { willReadFrequently: true });
-    g.drawImage(from, 0, 0, w, h);
+  function shapeMap(from, photo, W, H) {
+    const w = Math.round(W * MAP), h = Math.round(H * MAP), canvas = newCanvas(w, h), g = canvas.getContext('2d', { willReadFrequently: true });
+    // A photo's cut-out is painted again from its small copy: reading the large picture back from the graphics card holds up every frame.
+    if (media.mask.small) paintPerson(canvas, { W, H, scale: MAP, photo, mask: { cut: media.mask.small } }); else g.drawImage(from, 0, 0, w, h);
     const { data } = g.getImageData(0, 0, w, h), a = new Uint8Array(w * h);
     for (let i = 0; i < a.length; i++) a[i] = data[i * 4 + 3];
-    return { w, h, a, canvas: g.canvas, box: bounds(a, w, h) ?? [0, 0, w, h] };
+    return { w, h, a, box: bounds(a, w, h) ?? [0, 0, w, h] };
   }
   const personMap = () => { if (!buffers.map && hasPerson()) paint(); return buffers.map; };
   const onShape = (map, x, y) => !!map && x >= 0 && y >= 0 && map.a[Math.floor(y * MAP) * map.w + Math.floor(x * MAP)] > 100;
   const previewScale = () => Math.min(1, 1500 / Math.max(...size()));
-  function paint(scale = previewScale()) { if (gl.lost) return; gl.render(sceneAt(clockT, scale)); frameUi(); }
+  function paint(scale = previewScale()) { if (gl.lost) return; gl.render(sceneAt(clockT, scale)); if (stale || !(moving || recording)) { stale = false; frameUi(); } } // while it only moves, nothing over the picture changes
 
   // ---- Moving preview
   let lastMask = 0;
@@ -155,7 +156,7 @@ export async function openPoster() {
   const modeBar = segmented([['gambar', say('Gambar')], ['video', 'Video']], 'gambar', v => (v === 'video' ? run() : halt()));
   function run() {
     if (moving || recording) return;
-    moving = true; modeBar.show('video');
+    moving = stale = true; modeBar.show('video');
     const t0 = performance.now() - clockT * 1000;
     const loop = async () => {
       if (!moving || !canvas.isConnected) return;
@@ -191,7 +192,7 @@ export async function openPoster() {
   const withPic = it => ({ ...it, img: pictures.get(it.pic) });
   const shape = () => (sel ? shapeOf(keyOf(sel)) : null);
   function frameUi() {
-    const [W, H] = size(), q = moving || recording ? null : shape(), box = { x: canvas.offsetLeft, y: canvas.offsetTop, w: canvas.offsetWidth, h: canvas.offsetHeight };
+    const [W, H] = size(), q = moving || recording ? null : shape(), box = { x: canvas.offsetLeft, y: canvas.offsetTop, w: canvas.offsetWidth, h: canvas.offsetHeight }, wide = stage.clientWidth, tall = stage.clientHeight; // read before anything is written: afterwards it would be laid out twice
     Object.assign(wire.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' }); wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
     outline.setAttribute('points', q ? q.map(p => p.join()).join(' ') : ''); outline.setAttribute('stroke-width', 2.2 * W / (box.w || 1));
     guides.forEach((g, k) => { const on = snap[k] && !!q, a = on ? (k ? [0, H / 2, W, H / 2] : [W / 2, 0, W / 2, H]) : [0, 0, 0, 0]; ['x1', 'y1', 'x2', 'y2'].forEach((n, i) => g.setAttribute(n, a[i])); g.setAttribute('stroke-width', on ? 1.6 * W / (box.w || 1) : 0); });
@@ -199,8 +200,8 @@ export async function openPoster() {
     knob.hidden = !it; itemBar.hidden = !it && !(q && sel.person);
     if (!itemBar.hidden) {
       const k = box.w / W, low = Math.max(...q.map(p => p[1])) * k, own = it?.kind === 'gambar' && mine.some(st => st.id === it.pic), [edit, copy, flip, front, behind, bin] = itemBar.children;
-      knob.style.left = clamp(box.x + q[2][0] * k, 14, stage.clientWidth - 14) + 'px'; knob.style.top = clamp(box.y + q[2][1] * k, 14, stage.clientHeight - 14) + 'px';
-      itemBar.classList.toggle('held', held); itemBar.classList.toggle('top', box.y + low > stage.clientHeight - 74);
+      knob.style.left = clamp(box.x + q[2][0] * k, 14, wide - 14) + 'px'; knob.style.top = clamp(box.y + q[2][1] * k, 14, tall - 14) + 'px';
+      itemBar.classList.toggle('held', held); itemBar.classList.toggle('top', box.y + low > tall - 74);
       edit.hidden = !own; flip.hidden = !it || it.kind === 'teks'; copy.hidden = bin.hidden = !it; const now = layers(), key = keyOf(sel); front.disabled = now.at(-1) === key; behind.disabled = now[0] === key;
     }
     lampDot.hidden = s?.tool !== 'cahaya' || recording;
@@ -268,20 +269,39 @@ export async function openPoster() {
   const range = (label, obj, key, { min = 0, max = 1, step: st = .01, format = percent } = {}) => slider(label, { min, max, step: st, value: o[obj][key], format, onInput: v => { o[obj] = { ...o[obj], [key]: v }; touch('ground', 'person'); step(); } });
 
   // ---- Small pictures for the tools, drawn by a second, small renderer
-  let small = null;
-  const thumb = (more, W2 = 132) => {
-    const keep = o, out = newCanvas(1, 1);
-    try {
-      small ??= { gl: new PosterGL(newCanvas(1, 1)), n: 0 };
-      o = { ...o, items: [], brand: false }; Object.assign(o, typeof more === 'function' ? more(o) : more);
-      const [W] = size(), cache = { ground: newCanvas(1, 1), person: newCanvas(1, 1), overs: [], faces: (small.faces ??= new Map()) }, mark = {}, sc = sceneAt(0, W2 / W, cache, mark);
-      for (const l of [sc.ground, ...sc.layers]) if (l.canvas) l.version = ++small.n;
-      small.gl.render(sc);
-      out.width = small.gl.canvas.width; out.height = small.gl.canvas.height; out.getContext('2d').drawImage(small.gl.canvas, 0, 0);
-    } catch (e) { console.warn('thumb', e); }
-    o = keep;
+  let small = null, waiting = [];
+  const seen = new Map(); // place in a tool → what it showed last, { canvas, state }
+  /** A small picture of the poster with `more` changed. They are drawn a few per frame, so that a tool opens at once;
+   *  until its turn a place shows what it showed last. */
+  const thumb = (place, more, W2 = 132) => {
+    const out = newCanvas(1, 1), last = seen.get(place), now = { ...o, items: [], brand: false };
+    if (last) copyOf(last.canvas, out);
+    Object.assign(now, typeof more === 'function' ? more(now) : more);
+    const { style, order: _, ...shown } = now, state = [JSON.stringify(shown), JSON.stringify(now.order), media.src, media.mask, arts.size, W2];
+    if (last && media.kind !== 'video' && state.every((v, i) => v === last.state[i])) return out;
+    if (!waiting.length) requestAnimationFrame(drawWaiting);
+    waiting.push({ place, out, now, state, W2 });
     return out;
   };
+  const copyOf = (from, to) => { to.width = from.width; to.height = from.height; to.getContext('2d').drawImage(from, 0, 0); };
+  function drawWaiting() {
+    const until = performance.now() + 5;
+    do {
+      const { place, out, now, state, W2 } = waiting.shift();
+      if (!out.isConnected) continue; // the tool was closed or built again
+      const keep = o;
+      try {
+        small ??= { gl: new PosterGL(newCanvas(1, 1)), n: 0 };
+        o = now;
+        const [W] = size(), cache = { ground: newCanvas(1, 1), person: newCanvas(1, 1), overs: [], faces: (small.faces ??= new Map()) }, mark = {}, sc = sceneAt(0, W2 / W, cache, mark);
+        for (const l of [sc.ground, ...sc.layers]) if (l.canvas) l.version = ++small.n;
+        small.gl.render(sc);
+        copyOf(small.gl.canvas, out); seen.set(place, { canvas: out, state });
+      } catch (e) { console.warn('thumb', e); }
+      o = keep;
+    } while (waiting.length && performance.now() < until);
+    if (waiting.length) requestAnimationFrame(drawWaiting);
+  }
   const styled = name => cur => { const [, layout, glass, ground, light, film] = STYLES[name], [W, H] = size(); return { layout, glass, ground, base: null, light, film, order: null, cards: arrange(layout, cur.cards.length, W, H, { seed: cur.seed, person: !!media.mask && cur.cutout, photo: !!media.src }).map((c, i) => ({ id: cur.cards[i].id, at: cur.cards[i].at, ...c })) }; };
   /** An arrangement as a drawing of its cards. */
   const plan = name => {
@@ -302,19 +322,21 @@ export async function openPoster() {
         const v = el('video', { src: url, muted: true, loop: true, playsInline: true });
         await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; });
         await v.play(); dropMedia(); media.kind = 'video'; media.src = v;
-      } else { const img = await loadImage(url); dropMedia(); media.kind = 'image'; media.src = img; media.spots = brightSpots(img); }
+      } else { const img = await loadImage(url); await img.decode(); dropMedia(); media.kind = 'image'; media.src = img; media.spots = brightSpots(img); }
     } catch { toast(say('Berkas itu tidak bisa dibuka.')); return; }
     o.photo = { ...o.photo, x: 0, y: 0, zoom: 1, turn: 0, mirror: false };
     await cutOut(); layCards(); change({}, true);
     if (media.kind === 'video') run();
   }
-  const dropMedia = () => { media.src?.pause?.(); media.kind = media.src = media.mask = buffers.map = null; media.spots = []; };
+  const dropMask = () => { for (const k of ['cut', 'core', 'small']) media.mask?.[k]?.close(); media.mask = null; }; // the memory is free at once
+  const dropMedia = () => { media.src?.pause?.(); dropMask(); media.kind = media.src = buffers.map = null; media.spots = []; };
   async function cutOut() {
-    media.mask = null;
+    dropMask();
     if (!o.cutout || !media.src) return;
+    const { src } = media;
     s.note(say('Memotong orang dari fotonya…'));
     try {
-      if (media.kind === 'image') media.mask = await standOut(media.src); else { lastMask = 0; await videoMask(); }
+      if (media.kind === 'image') { const found = await standOut(src); if (media.src !== src || media.mask) return; media.mask = found; } else { lastMask = 0; await videoMask(); }
       s.note(!media.mask ? say('Tidak ada orang atau objek yang bisa dipotong di sana.') : media.mask.person === false ? say('Objeknya terpotong. Atur maju mundurnya di Lapisan.') : say('Orangnya terpotong. Atur maju mundurnya di Lapisan.'));
     } catch (e) { s.note(say('Pemotong latar tidak tersedia: ') + e.message); }
   }
@@ -363,7 +385,7 @@ export async function openPoster() {
         Object.assign(o, { style: null, seed: Math.random() * 100, layout: any(LAYOUT_NAMES)[0], glass: any(GLASS_NAMES)[0], ground: any(GROUND_NAMES)[0], base: null, light: { ...base[4], x: r(-.9, .9), y: r(-.9, .3), lamp: any(LAMP_NAMES)[0], pool: r(0, .7) }, film: { ...base[5], grade: any(GRADE_NAMES)[0] } });
         layCards(); sel = null; change({}, true);
       } } }, icon('shuffle', { size: 17 }), say('Acak desain')),
-      tiles(Object.keys(STYLES).map(k => [k, STYLES[k][0], thumb(styled(k), 190)]), o.style, v => { wear(v); sel = null; change({}); }, { cls: 'three', label: say('Gaya siap') }),
+      tiles(Object.keys(STYLES).map(k => [k, STYLES[k][0], thumb('gaya ' + k, styled(k), 190)]), o.style, v => { wear(v); sel = null; change({}); }, { cls: 'three', label: say('Gaya siap') }),
     ],
     lagu: () => {
       const count = el('span.ed-count'), list = el('div.ed-lines', { attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': say('Lagu') } });
@@ -435,7 +457,7 @@ export async function openPoster() {
       return [
         group(say('Susunan'), tiles(LAYOUT_NAMES.map(([v, n]) => [v, n, plan(v)]), o.layout, v => { o.layout = v; layCards(); change({}); }, { cls: 'three.plan', label: say('Susunan') }),
           el('button.pill.full', { on: { click: () => { o.seed = Math.random() * 100; layCards(); const [W, H] = size(); o.cards = o.cards.map(c => keepIn({ ...c, x: c.x + (Math.random() - .5) * W * .1, y: c.y + (Math.random() - .5) * H * .07, roll: c.roll + (Math.random() - .5) * 14, yaw: c.yaw + (Math.random() - .5) * 16 }, W, H, 26, 84)); change({}); } } }, icon('shuffle', { size: 16 }), say('Geser acak'))),
-        group(say('Jenis kaca'), tiles(GLASS_NAMES.map(([v, n]) => [v, n, thumb(cur => ({ glass: v, ground: cur.ground === 'polos' ? 'kabut' : cur.ground, cards: [{ ...cur.cards[0], x: size()[0] / 2, y: size()[1] / 2, w: 760, roll: -5, yaw: 14, pitch: 0, elev: 90 }], order: [PERSON, cardKey(cur.cards[0])] }), 180)]), o.glass, v => change({ glass: v }), { cls: 'three', label: say('Jenis kaca') })),
+        group(say('Jenis kaca'), tiles(GLASS_NAMES.map(([v, n]) => [v, n, thumb('kaca ' + v, cur => ({ glass: v, ground: cur.ground === 'polos' ? 'kabut' : cur.ground, cards: [{ ...cur.cards[0], x: size()[0] / 2, y: size()[1] / 2, w: 760, roll: -5, yaw: 14, pitch: 0, elev: 90 }], order: [PERSON, cardKey(cur.cards[0])] }), 180)]), o.glass, v => change({ glass: v }), { cls: 'three', label: say('Jenis kaca') })),
         group(say('Tanda di atas kartu'), segmented(BADGES, o.badge, v => change({ badge: v }))),
         toggle(say('Label "Baru keluar"'), o.fresh, v => change({ fresh: v })),
         el('p.ed-hint', { textContent: say('Klik kartu di gambar untuk menggeser, memiringkan, atau menghapusnya. Roda tetikus mengubah ukurannya.') }),
@@ -452,7 +474,7 @@ export async function openPoster() {
         el('div.ed-buttons', {}, el('button.pill', { textContent: say('Cerminkan'), on: { click: () => { o.photo = { ...o.photo, mirror: !o.photo.mirror }; change({}); } } }), el('button.pill', { textContent: say('Putar 90°'), on: { click: () => { o.photo = { ...o.photo, turn: (o.photo.turn + 90) % 360 }; change({}); } } })),
         el('p.ed-hint', { textContent: say('Tarik gambar untuk menggeser fotonya.') }),
       ] : null,
-      !media.src || o.photo.fit || o.ground === 'dua' ? group(say('Latar'), tiles(GROUND_NAMES.map(([v, n]) => [v, n, thumb({ ground: v, cards: o.cards.slice(0, 1).map(c => ({ ...c, w: 1, x: -900 })), film: { ...o.film, glints: 0, flare: 0 }, light: { ...o.light, pool: 0 } }, 120)]), o.ground, v => change({ ground: v }, true), { cls: 'three.low', label: say('Latar') })) : toggle(say('Dua warna'), false, () => change({ ground: 'dua' }, true)),
+      !media.src || o.photo.fit || o.ground === 'dua' ? group(say('Latar'), tiles(GROUND_NAMES.map(([v, n]) => [v, n, thumb('latar ' + v, { ground: v, cards: o.cards.slice(0, 1).map(c => ({ ...c, w: 1, x: -900 })), film: { ...o.film, glints: 0, flare: 0 }, light: { ...o.light, pool: 0 } }, 120)]), o.ground, v => change({ ground: v }, true), { cls: 'three.low', label: say('Latar') })) : toggle(say('Dua warna'), false, () => change({ ground: 'dua' }, true)),
       group(say('Warna latar'), swatches((pals.get(o.cards[0].id) ?? []).slice(0, 4).flatMap(p => [tone(p.h, Math.min(p.c, 50), 22), tone(p.h, Math.min(p.c, 55), 45)]), o.base, v => change({ base: v }), { auto: say('Sampul') })),
     ],
     cahaya: () => [
@@ -462,7 +484,7 @@ export async function openPoster() {
       group(say('Bayangan'), range(say('Pekat'), 'light', 'depth'), range(say('Lembut'), 'light', 'spread'), segmented(CAST_NAMES, o.light.cast, v => { o.light = { ...o.light, cast: v }; change({}); })),
     ],
     film: () => [
-      group(say('Nuansa warna'), tiles(GRADE_NAMES.map(([v, n]) => [v, n, thumb({ film: { ...o.film, grade: v } }, 130)]), o.film.grade, v => { o.film = { ...o.film, grade: v }; change({}); }, { cls: 'three.low', label: say('Nuansa warna') })),
+      group(say('Nuansa warna'), tiles(GRADE_NAMES.map(([v, n]) => [v, n, thumb('nuansa ' + v, { film: { ...o.film, grade: v } }, 130)]), o.film.grade, v => { o.film = { ...o.film, grade: v }; change({}); }, { cls: 'three.low', label: say('Nuansa warna') })),
       group(say('Efek'), range(say('Pendar'), 'film', 'bloom'), range(say('Kilau'), 'film', 'glints'), range(say('Suar lensa'), 'film', 'flare'), range(say('Bintik film'), 'film', 'grain'), range(say('Tepi gelap'), 'film', 'vignette')),
     ],
     teks() {
@@ -498,7 +520,7 @@ export async function openPoster() {
       const about = key => {
         const x = selOf(key), it = o.items[x?.item];
         if (x?.card != null) { const t = songOf(o.cards[x.card].id); return [cover(t.thumb), t.title, say('Kartu')]; }
-        if (!it) { const { canvas: small, box: [bx, by, bw, bh] } = personMap(), k = 80 / Math.max(bw, bh), pic = newCanvas(80, 80); pic.getContext('2d').drawImage(small, bx, by, bw, bh, 40 - bw * k / 2, 40 - bh * k / 2, bw * k, bh * k); return [pic, media.mask.person === false ? say('Objek di foto') : say('Orang di foto'), say('Latar##poster')]; }
+        if (!it) { const { w, h, box: [bx, by, bw, bh] } = personMap(), k = 80 / Math.max(bw, bh), pic = newCanvas(80, 80), small = newCanvas(w, h); small.getContext('2d').drawImage(buffers.person, 0, 0, w, h); pic.getContext('2d').drawImage(small, bx, by, bw, bh, 40 - bw * k / 2, 40 - bh * k / 2, bw * k, bh * k); return [pic, media.mask.person === false ? say('Objek di foto') : say('Orang di foto'), say('Latar##poster')]; }
         if (it.kind === 'teks') return [el('b', { textContent: 'Aa' }), it.text.trim() || say('Tulisan'), say('Teks')];
         return [it.kind === 'gambar' ? el('img', { src: pictures.get(it.pic)?.src ?? '', alt: '' }) : stickerThumb(it.kind, accent(), 84), it.kind === 'gambar' ? say('Stiker kamu') : STICKERS.find(x => x[0] === it.kind)[1], say('Stiker')];
       };
@@ -543,7 +565,7 @@ export async function openPoster() {
 
   // ---- Saving
   const bigScale = () => Math.min(video.size, 4096 / Math.max(...size()));
-  async function still(then) { halt(); sel = null; note(); recording = true; try { paint(bigScale()); await then(canvas); clean = JSON.stringify(o); } catch (e) { toast(say('Gambar gagal dibuat: ') + e.message); } recording = false; touch('ground', 'over', 'person'); s.refresh(); }
+  async function still(then) { halt(); sel = null; note(); recording = stale = true; try { paint(bigScale()); await then(canvas); clean = JSON.stringify(o); } catch (e) { toast(say('Gambar gagal dibuat: ') + e.message); } recording = false; touch('ground', 'over', 'person'); s.refresh(); }
   /** With sound a video, without a moving photo: to a file, or `toPhone`. */
   async function film3(withSound, toPhone = false) {
     if (recording) return;

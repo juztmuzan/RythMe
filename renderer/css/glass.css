@@ -170,6 +170,8 @@ body:not(.glass-on) .bg-ambient { display: none; }
   box-shadow: var(--glass-depth);
   transition: box-shadow .25s var(--ease);
 }
+/* `:has()` only on what the rule itself styles, or one named thing in it: with `.a:has(.b) .c` every change of a text or a
+   list anywhere makes the browser go through the page's styles again (4 ms, half a frame). */
 /* Content rides ABOVE the frosted backing, so text never lands inside the backdrop-filter layer.
    (Chromium re-rasterizes a backdrop-filter layer — and any text in it — blurry after a heavy
    overlay such as the poster/lyric-card canvas closes; keeping text out of that layer prevents it.) */
@@ -593,6 +595,7 @@ button.st-row:hover { background: var(--fill-hover); }
 :is(.row-scroll, .text-tabs)::scroll-button(*):disabled { cursor: default; pointer-events: none; transition: opacity .16s ease-in, translate .2s ease-in, scale .2s ease-in, pointer-events 0s .9s allow-discrete; } /* one click too many at the end must not open the card below */
 @media (hover: none) { :is(.row-scroll, .text-tabs)::scroll-button(*):enabled { opacity: 1; translate: 0 -50%; scale: 1; } }
 body:not(.no-motion) :is(.row-scroll, .text-tabs) { scroll-behavior: smooth; }
+#view > .row-scroll { content-visibility: auto; contain-intrinsic-height: auto 217px; } /* a row clips at its edges anyway; below the window it is laid out only when it comes near */
 #view .row-scroll, .page-ghost .row-scroll { --out-l: calc(var(--under-l) + 26px); --out-r: calc(var(--under-r) + 36px); margin-inline: calc(-1 * var(--out-l)) calc(-1 * var(--out-r)); padding-inline: calc(var(--out-l) + 2px) calc(var(--out-r) + 2px); scroll-padding-inline: calc(var(--out-l) + 2px) calc(var(--out-r) + 2px); }
 .row-scroll { --mid: calc(anchor(top) + 98px); } /* the middle of the covers, not of the texts below */
 .text-tabs::scroll-button(*) { width: 32px; height: 32px; }
@@ -1650,7 +1653,7 @@ button.stk-tile:active .stk-pic, button.stk-pic:active { transform: scale(.95); 
 .amb-mini u:nth-child(2) { width: 75%; opacity: .95; }
 .amb-mini[data-layout="joined"], .amb-mini[data-layout="cards"] i { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent); }
 .amb-picks:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.amb-picks:has(> :nth-child(4)) button { font-size: 12.5px; padding-inline: 5px; }
+.amb-picks > button:nth-last-child(n + 4), .amb-picks > button:nth-last-child(n + 4) ~ button { font-size: 12.5px; padding-inline: 5px; }
 .amb-mini[data-cover] i { padding: 4px; }
 .amb-mini[data-cover="right"] i:first-child { order: 1; }
 .amb-mini[data-cover="center"] { grid-template-columns: 1fr; justify-items: center; gap: 0; }
@@ -2032,7 +2035,7 @@ button.surface:hover, .streak-card:hover { background: var(--surface-hover); }
 .page-title { flex: 1; min-width: 0; transform-origin: left center; }
 .page-title .eyebrow { margin-bottom: 2px; }
 .page-title h1 { overflow-wrap: anywhere; }
-.page-head:has(.pill) .page-title { flex-basis: 180px; } /* in a narrow window the button moves below instead of breaking the title */
+.page-head > .page-title:has(~ .pill, ~ * .pill) { flex-basis: 180px; } /* in a narrow window the button moves below instead of breaking the title */
 @media (prefers-reduced-motion: no-preference) {
   .page-title { animation: titleAway linear both; animation-timeline: scroll(nearest); animation-range: 0 90px; }
 }

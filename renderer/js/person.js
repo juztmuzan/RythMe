@@ -1,35 +1,37 @@
-// Finding the people in a picture or video, with the segmenter that ships with the app. Nothing leaves the PC.
+// Finding the people in a picture or video, with the segmenter that ships with the app. Nothing leaves the PC. The work is done beside
+// the page, in cut-worker.js.
 import { newCanvas } from './studio.js';
-import { clamp } from './ui.js';
-import * as Cut from './cutout.mjs';
+import { sure } from './cutout.mjs';
 
-let segmenterPromise = null;
-async function segmenter(mode) {
-  segmenterPromise ??= (async () => {
-    const { FilesetResolver, ImageSegmenter } = await import('../vendor/mediapipe/vision_bundle.mjs');
-    const files = await FilesetResolver.forVisionTasks('/vendor/mediapipe');
-    return ImageSegmenter.createFromOptions(files, {
-      baseOptions: { modelAssetPath: '/vendor/mediapipe/selfie_segmenter.tflite', delegate: 'GPU' },
-      runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false,
-    });
-  })().catch(e => { segmenterPromise = null; throw e; });
-  const seg = await segmenterPromise;
-  if (seg.__mode !== mode) { await seg.setOptions({ runningMode: mode }); seg.__mode = mode; }
-  return seg;
+const REST = 90e3; // ms without work after which the worker, and the memory of its segmenter, are given back
+let worker = null, timer = 0, count = 0;
+const waiting = new Map(); // number of a job → what to do with its answer
+function end(error) {
+  worker?.terminate(); worker = null;
+  for (const { no } of waiting.values()) no(error);
+  waiting.clear();
 }
-const LEAST = .015; // of the picture; less is nobody
-/** How sure the segmenter is of a person, per point: { data (0 to 1), w, h }; null when there is nobody. */
-export async function personIn(src, videoTime) {
-  const seg = await segmenter(videoTime == null ? 'IMAGE' : 'VIDEO');
-  const result = videoTime == null ? seg.segment(src) : seg.segmentForVideo(src, videoTime), m = result.confidenceMasks?.[0];
-  const seen = m ? { data: m.getAsFloat32Array().slice(), w: m.width, h: m.height } : null;
-  result.close?.();
-  if (!seen) return null;
-  let sum = 0;
-  for (const v of seen.data) sum += sure(v);
-  return sum / seen.data.length > LEAST ? seen : null;
+function ask(job, from, move = []) {
+  clearTimeout(timer);
+  if (!worker) {
+    worker = new Worker(new URL('./cut-worker.js', import.meta.url));
+    worker.onerror = e => end(new Error(e.message || 'worker'));
+    worker.onmessage = ({ data: { id, done, failed } }) => {
+      const { ok, no } = waiting.get(id);
+      waiting.delete(id);
+      if (!waiting.size) timer = setTimeout(end, REST);
+      if (failed) no(new Error(failed)); else ok(done);
+    };
+  }
+  return new Promise((ok, no) => { waiting.set(++count, { ok, no }); worker.postMessage({ id: count, job, from }, move); });
 }
-const sure = v => { const t = clamp((v - .3) / .45, 0, 1); return t * t * (3 - 2 * t); };
+
+/** How sure the segmenter is of a person in a frame of a video, per point: { data (0 to 1), w, h }; null when there is nobody. */
+export async function personIn(video, time) { const frame = await frameOf(video); return ask('seen', [frame, time], [frame]); }
+/** The picture a video shows. Just after its start, and when it begins again, there is none for a moment. */
+async function frameOf(video) {
+  for (let left = 150; ; left--) try { return await createImageBitmap(video); } catch (e) { if (!left) throw e; await new Promise(r => setTimeout(r, 15)); }
+}
 /** The same as a see-through picture, drawn on `canvas`. */
 export function maskCanvas(seen, canvas = newCanvas(1, 1)) {
   canvas.width = seen.w; canvas.height = seen.h;
@@ -47,44 +49,15 @@ export const pixels = (img, k = 1) => {
 };
 export const toCanvas = ({ w, h, data }) => { const c = newCanvas(w, h); c.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0); return c; };
 
-/** The people in a photo as a mask as large as the photo, or null. The segmenter sees 256 points across, so it
- *  looks a second time, only at the part they are in. */
-export async function personMask(photo) {
-  const { w, h } = photo, all = toCanvas(photo), first = await personIn(all);
-  if (!first) return null;
-  const spot = Cut.bounds(Uint8Array.from(first.data, v => (v > .5 ? 255 : 0)), first.w, first.h);
-  let mask = null;
-  if (spot) {
-    const pad = .14 * Math.max(spot[2] / first.w * w, spot[3] / first.h * h), x0 = Math.max(0, Math.floor(spot[0] / first.w * w - pad)), y0 = Math.max(0, Math.floor(spot[1] / first.h * h - pad));
-    const x1 = Math.min(w, Math.ceil((spot[0] + spot[2]) / first.w * w + pad)), y1 = Math.min(h, Math.ceil((spot[1] + spot[3]) / first.h * h + pad)), cw = x1 - x0, ch = y1 - y0;
-    if (cw * ch < w * h * .7) {
-      const part = newCanvas(cw, ch); part.getContext('2d').drawImage(all, -x0, -y0);
-      const near = await personIn(part);
-      if (near) { const small = Cut.fromPerson(pixels(part), near); mask = new Uint8Array(w * h); for (let y = 0; y < ch; y++) mask.set(small.subarray(y * cw, (y + 1) * cw), (y + y0) * w + x0); }
-    }
-  }
-  mask ??= Cut.fromPerson(photo, first);
-  return Cut.bounds(mask, w, h) ? mask : null;
-}
+/** The people in a photo ({ w, h, data }) as a mask as large as the photo, or null. */
+export const personMask = photo => ask('personMask', [photo]);
+/** The photo without what hangs together with its border and has its colours, as a mask. */
+export const colourMask = photo => ask('byColour', [photo]);
 
 const LARGEST = 2048; // px of the longer side that are worked on
-/** What stands out in a photo, ready to lie on a poster: { cut, core, person }. `cut` is the finished cut-out;
+/** What stands out in a photo, ready to lie on a poster: { cut, core, small, person }. `cut` is the finished cut-out, `small` a small copy;
  *  `core` is where it is solid, so that a larger photo can fill it with its own sharper pixels. Null when nothing does. */
-export async function standOut(img) {
-  const k = Math.min(1, LARGEST / Math.max(img.width, img.height)), photo = pixels(img, k), { w, h } = photo;
-  let mask = Cut.alreadyCut(photo) ? Cut.alphaOf(photo) : await personMask(photo);
-  const person = !!mask;
-  if (!mask && Cut.plainGround(photo)) { // a thing before a plain wall
-    mask = Cut.byColour(photo);
-    let n = 0; for (const v of mask) if (v > 127) n++;
-    if (n < mask.length * .02 || n > mask.length * .75) mask = null;
-  }
-  if (!mask) return null;
-  let core = null;
-  if (k < 1) {
-    const data = new Uint8ClampedArray(w * h * 4), solid = i => mask[i] >= 250;
-    for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const i = y * w + x; if (solid(i) && solid(i - 2) && solid(i + 2) && solid(i - 2 * w) && solid(i + 2 * w)) data[i * 4 + 3] = 255; }
-    core = toCanvas({ w, h, data });
-  }
-  return { cut: toCanvas({ w, h, data: Cut.finish(photo, mask) }), core, person };
+export function standOut(img) {
+  const k = Math.min(1, LARGEST / Math.max(img.width, img.height)), photo = pixels(img, k);
+  return ask('standOut', [photo, k < 1], [photo.data.buffer]);
 }

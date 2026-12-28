@@ -55,7 +55,7 @@ flowchart LR
 ## How a poster is drawn
 
 1. **The editor** (`poster.js`) keeps everything about a poster in one plain object, so each step can be undone.
-2. **A photo or video goes behind it.** `person.js` looks for a person with a model that runs in the renderer. A photo is looked at twice, the second time only where the person is, and `cutout.mjs` fits the mask to the edges in the picture. A video gets the quick mask, anew while it plays.
+2. **A photo or video goes behind it.** `person.js` has `cut-worker.js` look for a person with a model that runs in a worker beside the page. A photo is looked at twice, the second time only where the person is, and `cutout.mjs` fits the mask to the edges in the picture. A video gets the quick mask, anew while it plays.
 3. **Everything that lies on the background** has a place in one list, from back to front (`layers.mjs`): cards, stickers, texts and what was cut out.
 4. **`postergl.js` draws that list** with WebGL. Each glass card bends what is already there, so the order is also what shows through the glass.
 5. **Saving** draws the same scene again, larger. `studio.js` records videos, `videofile.js` makes them standard MP4 or MOV files, and `live-photo.mjs` joins a still and its video into a moving photo.
@@ -135,7 +135,7 @@ flowchart LR
 | `share.js`, `lyriccard.js` | lyric card editor, and the card's drawing |
 | `poster.js`, `posterparts.js`, `postergl.js` | song poster editor, its ingredients, and its WebGL drawing |
 | `layers.mjs` | the one order of a poster's cards, stickers, texts and cut-out person |
-| `sticker-edit.js`, `cutout.mjs`, `person.js` | making a sticker from a photo, the arithmetic of cutting it out, and finding the people in a picture |
+| `sticker-edit.js`, `cutout.mjs`, `person.js`, `cut-worker.js` | making a sticker from a photo, the arithmetic of cutting it out, and finding the people in a picture |
 | `capture.js`, `videofile.js` | the window's own sound for recordings, and turning a recording into a standard MP4 |
 | `live-photo.mjs` | puts a still and its video together as a Motion Photo (Android) and a Live Photo (iPhone) |
 | `motion.js`, `glasstabs.js`, `liquid.js` | press and page motion, the sliding glass tab, glass that bends what is behind it |

@@ -392,6 +392,8 @@ on('chordStatus', () => badge?.update());
 on('settings', k => { if (k?.startsWith?.('chord')) badge?.update(); if (k === 'lyricMode' || k === 'lyricSize') renderLyrics(); });
 on('queue', () => { if (tab === 'queue') renderQueue(); });
 
+const AT_ONCE = 44, PER_FRAME = 16; // rows: enough for the tallest screen, then what fits in a frame beside the panel's movement
+let queueDraw = 0;
 function renderQueue() {
   const box = $('#queueView');
   const q = player.queue;
@@ -409,12 +411,15 @@ function renderQueue() {
     i === player.index ? icon('wave', { size: 16, cls: 'on' }) : iconBtn('x', say('Hapus dari antrean'), () => removeAt(i), { size: 16 }));
     return r;
   };
-  const upcoming = q.slice(player.index + 1);
+  const upcoming = q.slice(player.index + 1), rows = upcoming.slice(0, 200), first = box.scrollTop ? rows.length : AT_ONCE, next = (from, to) => rows.slice(from, to).map((t, k) => rowFor(t, start + from + k)), start = player.index + 1;
   fill(box, 
     q[player.index] ? rowFor(q[player.index], player.index) : el('p.lyr-empty', { textContent: say('Antrean kosong.') }),
     upcoming.length ? el('div.q-head', { textContent: say`Berikutnya · ${upcoming.length} lagu` }) : null,
-    ...upcoming.slice(0, 200).map((t, k) => rowFor(t, player.index + 1 + k)),
+    ...next(0, first),
     !upcoming.length && q.length && state.settings.autoRadio ? el('p.lyr-empty', { textContent: say('Setelah ini, radio lagu serupa diputar otomatis.') }) : null);
+  const draw = ++queueDraw; // a newer list ends an older one
+  const more = from => requestAnimationFrame(() => { if (draw !== queueDraw) return; box.append(...next(from, from + PER_FRAME)); if (from + PER_FRAME < rows.length) more(from + PER_FRAME); });
+  if (first < rows.length) more(first);
 }
 
 // ---- Frame loop: lyrics sync -------------------------------------------------------------

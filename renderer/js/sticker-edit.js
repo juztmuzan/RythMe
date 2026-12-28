@@ -2,7 +2,7 @@
 // circling, tapping or brushing. The arithmetic is in cutout.mjs.
 import { el, icon, iconBtn, segmented, slider, toggle, toast, sheet, clamp, loadImage } from './ui.js';
 import { newCanvas } from './studio.js';
-import { personMask, pixels, toCanvas } from './person.js';
+import { personMask, colourMask, pixels, toCanvas } from './person.js';
 import * as Cut from './cutout.mjs';
 import { say } from './i18n.js';
 
@@ -79,7 +79,7 @@ function open(photo, ready, sticker, place, done) {
           next = await personMask(photo).catch(e => { console.warn('person', e); return null; });
           if (!next) { toast(say('Tidak ada orang. Latar dihapus berdasarkan warna.')); }
         }
-        next ??= Cut.byColour(photo);
+        next ??= await colourMask(photo);
       }
     } catch (e) { console.warn('cut', e); toast(say('Latar tidak bisa dihapus. Coba lingkari bagian yang mau disimpan.')); }
     busy = false; working.hidden = true;
