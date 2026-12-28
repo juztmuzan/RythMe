@@ -1,14 +1,8 @@
 <div align="center">
   <p><img src="docs/images/banner.webp" alt="RythMe. Your music, word by word. Your own files and YouTube Music, side by side on Windows."></p>
   <p>A free music player for Windows that lights up every word as it is sung,<br>plays your own files next to YouTube Music, and keeps your library on your PC.</p>
-  <h3><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe">⬇️ Download for Windows</a></h3>
-  <p><sub>181 MB · no account · no ads of its own · no tracking</sub></p>
-  <p>
-    <a href="https://github.com/juztmuzan/RythMe/releases/latest"><img src="https://img.shields.io/github/v/release/juztmuzan/RythMe?label=version&color=f0845c" alt="version"></a>
-    <img src="https://img.shields.io/badge/Windows-10%20and%2011-5b7cfa" alt="Windows 10 and 11">
-    <img src="https://img.shields.io/badge/languages-English%20%7C%20Indonesia-8a5bff" alt="languages: English, Indonesia">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3aa981" alt="license: MIT"></a>
-  </p>
+  <p><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe"><img src="docs/images/download.webp" width="300" alt="Download for Windows"></a></p>
+  <p><sub>181 MB · Windows 10 and 11, 64-bit · no account · no ads of its own · no tracking</sub></p>
   <p>
     <a href="docs/FEATURES.md">Features</a> ·
     <a href="docs/GUIDE.md">User guide</a> ·
@@ -19,24 +13,88 @@
   <p><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></p>
 </div>
 
-https://github.com/user-attachments/assets/ca2edd04-5bbe-4a9b-bd36-87be7b2eb08c
+https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
 <p align="center"><sub>Your music in one minute. Also: <a href="#lyrics-word-by-word">lyrics and sound</a> · <a href="#see-how-you-listen">your day and your habits</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">the whole film</a> (3 minutes, 97 MB)</sub></p>
 
 ## At a glance
 
-| | |
-|---|---|
-| 🎤 **[Lyrics](docs/FEATURES.md#lyrics)** | word by word from ten sources, in four styles, with translation and Latin letters |
-| 🎵 **[Your music](docs/FEATURES.md#library-and-playlists)** | files in nearly every format, YouTube Music, podcasts, and playlists from elsewhere |
-| ✨ **[Mixes](docs/FEATURES.md#home)** | up to twelve new ones every day, made on your PC from what you play |
-| ⬇️ **[Offline](docs/FEATURES.md#downloads-and-offline)** | download songs, albums and playlists, and hear them without internet |
-| 🎬 **[Full screen](docs/FEATURES.md#video-mode)** | music videos in the quality you choose, and an ambient mode with cover, clock and lyrics |
-| 🎚️ **[Sound](docs/FEATURES.md#sound)** | ten styles, a tone curve, headphone corrections, and a check of what a file really is |
-| 🌙 **[By itself](docs/FEATURES.md#playing-by-itself)** | morning music, bedtime, a sleep timer, and routines you write as a sentence |
-| 📊 **[You](docs/FEATURES.md#profile-and-streak)** | statistics, a look back like a story, your listening character, and a streak that burns |
-| 🖼️ **[Sharing](docs/FEATURES.md#sharing)** | lyric cards and glass posters, as pictures or as videos with sound |
-| 📱 **[Phone remote](docs/FEATURES.md#phone-windows-and-data)** | scan a QR code and play, search and read along from the sofa |
+<table>
+<tr>
+<td width="50%"><img src="docs/images/icons/lyrics.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#lyrics">Lyrics</a></b><br>Word by word from ten sources, in four styles, with translation</td>
+<td width="50%"><img src="docs/images/icons/music.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#library-and-playlists">Your music</a></b><br>Nearly every file format, YouTube Music, podcasts and imported playlists</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/mixes.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#home">Mixes</a></b><br>Up to twelve new ones a day, made on your PC from what you play</td>
+<td width="50%"><img src="docs/images/icons/offline.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#downloads-and-offline">Offline</a></b><br>Download songs, albums and playlists, and hear them without internet</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/screen.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#video-mode">Full screen</a></b><br>Music videos, and an ambient mode with cover, clock and lyrics</td>
+<td width="50%"><img src="docs/images/icons/sound.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#sound">Sound</a></b><br>Ten styles, a tone curve, headphone corrections and a quality check</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/itself.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#playing-by-itself">By itself</a></b><br>Morning music, bedtime, a sleep timer, and routines in a sentence</td>
+<td width="50%"><img src="docs/images/icons/you.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#profile-and-streak">You</a></b><br>Statistics, a look back, your listening character and a streak that burns</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/share.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#sharing">Sharing</a></b><br>Lyric cards and glass posters, as pictures or as videos with sound</td>
+<td width="50%"><img src="docs/images/icons/phone.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#phone-windows-and-data">Phone remote</a></b><br>Scan a QR code, then play, search and read along from the sofa</td>
+</tr>
+</table>
+
+## Lyrics, word by word
+
+RythMe asks ten lyric sources, picks the version that fits the song, and lights up each word as it is sung. It can add a translation or Latin letters under each line. Nothing fits? Write your own and time it by tapping along.
+
+https://github.com/user-attachments/assets/eaf0de97-1779-4237-b7db-1193ca941cbe
+
+<p align="center"><sub>Lyrics, sound, video mode and ambient mode in one minute</sub></p>
+
+<p align="center"><img src="docs/images/show-lyrics.webp" alt="Two lyric styles: large words that appear as they are sung, and lines as chat bubbles, each beside the cover"><br><sub>Two of the four styles: Dynamic and Chat</sub></p>
+
+## Your files and YouTube Music together
+
+MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby and more play from your own folders. YouTube Music adds search, albums, artists, podcasts and radio, and its songs can be downloaded for later. Playlists come in from Spotify, Apple Music, CSV and M3U.
+
+<p align="center"><img src="docs/images/show-library.webp" alt="The Library page with favourites, songs, music folders and playlists, in the dark and in the light theme"><br><sub>Your library, dark or light</sub></p>
+
+## Music that fills the screen
+
+Watch the whole music video beside its lyrics, or over the full screen with the line being sung. Or open ambient mode: cover, clock and lyrics over a moving background made of the cover.
+
+<p align="center"><img src="docs/images/show-screen.webp" alt="Ambient mode with a large cover, a clock and lyrics; a music video beside its lyrics; a music video over the whole screen"><br><sub>Ambient mode, video mode, and a video over the full screen</sub></p>
+
+## Your kind of sound
+
+Ten sound styles from Bass boost to Nightcore, a ten-band tone curve, corrections for your headphones from AutoEq, room, speed and pitch. Loud and quiet songs can be evened out, and songs can blend into each other.
+
+<p align="center"><img src="docs/images/show-sound.webp" alt="The Sound shape page with its ten styles, and the control panel with speed, pitch and room"><br><sub>The Sound shape page, and the control panel for quick changes</sub></p>
+
+## Your phone as the remote
+
+Scan the QR code in **Settings → Control from your phone** and control the music from the sofa: play, skip, search, like, change the volume, and read the line being sung. There is nothing to install on the phone; it only has to be on the same network.
+
+<p align="center"><img src="docs/images/show-phone.webp" alt="The phone remote with cover, lyrics and controls, and its queue"></p>
+
+## See how you listen
+
+Statistics by day, week, month and year, a look back you can play like a story, a character read from your habits, and a streak whose flame grows with every day of music. All of it stays on your PC.
+
+https://github.com/user-attachments/assets/42080256-4e3d-404e-bd66-ec15ee9509cd
+
+<p align="center"><sub>Bedtime, streak, statistics, sharing and the phone remote in one minute</sub></p>
+
+<p align="center"><img src="docs/images/show-you.webp" alt="The profile with listening time, character and streak; the look back; minutes heard this week as a bar chart; a streak of 40 days with its flame"><br><sub>Your profile, look back, statistics and streak</sub></p>
+
+## Something to share
+
+Turn a few lines into a lyric card, or your favourite songs into a glass poster. Save either as a picture, or as a video with sound.
+
+<p align="center"><img src="docs/images/show-share.webp" alt="The lyric card editor with two chosen lines, and the poster editor with five glass song cards"><br><sub>A lyric card, and a poster of five songs</sub></p>
+
+There is more: see [all features](docs/FEATURES.md).
+
+<sub>The songs, artists, covers, lyrics and the video in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video in them is a drawing. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
 ## New in 1.6.0
 
@@ -46,74 +104,6 @@ https://github.com/user-attachments/assets/ca2edd04-5bbe-4a9b-bd36-87be7b2eb08c
 - **Lighter lyrics.** In the Light mode, running lyrics cost about a quarter of what they did, and the Dynamic style keeps to its panel there too.
 
 Everything that changed is in the [changelog](CHANGELOG.md).
-
-## Lyrics, word by word
-
-RythMe asks ten lyric sources, picks the version that fits the song, and lights up each word as it is sung. It can add a translation or Latin letters under each line. Nothing fits? Write your own and time it by tapping along.
-
-https://github.com/user-attachments/assets/26c6b196-0006-4e8f-a4a9-47f873f5d8a1
-
-<p align="center"><sub>Lyrics, sound, video mode and ambient mode in one minute</sub></p>
-
-| Dynamic | Chat |
-|---|---|
-| ![Large words that appear as they are sung, beside the cover](docs/images/lyrics-dynamic.jpg) | ![Lyrics as chat bubbles beside the cover](docs/images/lyrics-chat.jpg) |
-
-## Your files and YouTube Music together
-
-MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby and more play from your own folders. YouTube Music adds search, albums, artists, podcasts and radio, and its songs can be downloaded for later. Playlists come in from Spotify, Apple Music, CSV and M3U.
-
-| Your library | In the light theme |
-|---|---|
-| ![The Library page with favourites, all songs, music folders and playlists](docs/images/library.jpg) | ![The Library page in the light theme, with lyrics on the right](docs/images/light.jpg) |
-
-## Music that fills the screen
-
-Watch the whole music video beside its lyrics, or over the full screen with the line being sung. Or open ambient mode: cover, clock and lyrics over a moving background made of the cover.
-
-| Video mode | Full screen |
-|---|---|
-| ![A music video on a card with the lyrics on the right](docs/images/video.jpg) | ![A music video over the whole screen with one line of lyrics](docs/images/video-full.jpg) |
-
-![Ambient mode with a large cover, a clock and lyrics](docs/images/ambient.jpg)
-
-## Your kind of sound
-
-Ten sound styles from Bass boost to Nightcore, a ten-band tone curve, corrections for your headphones from AutoEq, room, speed and pitch. Loud and quiet songs can be evened out, and songs can blend into each other.
-
-![The Sound shape page with its ten styles](docs/images/sound.jpg)
-
-## Your phone as the remote
-
-Scan the QR code in **Settings → Control from your phone** and control the music from the sofa: play, skip, search, like, change the volume, and read the line being sung. There is nothing to install on the phone; it only has to be on the same network.
-
-![The phone remote with cover, lyrics and controls, and its queue](docs/images/phone-remote.jpg)
-
-## See how you listen
-
-Statistics by day, week, month and year, a look back you can play like a story, a character read from your habits, and a streak whose flame grows with every day of music. All of it stays on your PC.
-
-https://github.com/user-attachments/assets/ecc4aba3-5c2d-4b89-ade8-eec9ccee055c
-
-<p align="center"><sub>Bedtime, streak, statistics, sharing and the phone remote in one minute</sub></p>
-
-| Your profile | Look back |
-|---|---|
-| ![The profile page with listening time, character, streak and this week](docs/images/profile.jpg) | ![The look back with minutes, songs and the listener's character](docs/images/look-back.jpg) |
-| **Statistics** | **Streak** |
-| ![Minutes heard this week as a bar chart](docs/images/statistics.jpg) | ![A streak of 40 days with its flame](docs/images/streak.jpg) |
-
-## Something to share
-
-Turn a few lines into a lyric card, or your favourite songs into a glass poster. Save either as a picture, or as a video with sound.
-
-| Share lyrics | Song poster |
-|---|---|
-| ![The lyric card editor with two chosen lines](docs/images/share-lyrics.jpg) | ![The poster editor with five glass song cards](docs/images/poster.jpg) |
-
-There is more: see [all features](docs/FEATURES.md).
-
-<sub>The songs, artists, covers, lyrics and the video in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video in them is a drawing. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
 ## Install
 

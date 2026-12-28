@@ -1,14 +1,8 @@
 <div align="center">
   <p><img src="docs/images/banner.id.webp" alt="RythMe. Musikmu, kata demi kata. File sendiri dan YouTube Music, berdampingan di Windows."></p>
   <p>Pemutar musik gratis untuk Windows yang menyalakan tiap kata saat dinyanyikan,<br>memutar file sendiri berdampingan dengan YouTube Music, dan menyimpan pustakamu di PC-mu.</p>
-  <h3><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe">⬇️ Unduh untuk Windows</a></h3>
-  <p><sub>181 MB · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
-  <p>
-    <a href="https://github.com/juztmuzan/RythMe/releases/latest"><img src="https://img.shields.io/github/v/release/juztmuzan/RythMe?label=versi&color=f0845c" alt="versi"></a>
-    <img src="https://img.shields.io/badge/Windows-10%20dan%2011-5b7cfa" alt="Windows 10 dan 11">
-    <img src="https://img.shields.io/badge/bahasa-English%20%7C%20Indonesia-8a5bff" alt="bahasa: English, Indonesia">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-3aa981" alt="lisensi: MIT"></a>
-  </p>
+  <p><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe"><img src="docs/images/download.id.webp" width="300" alt="Unduh untuk Windows"></a></p>
+  <p><sub>181 MB · Windows 10 dan 11, 64-bit · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
   <p>
     <a href="docs/FEATURES.id.md">Fitur</a> ·
     <a href="docs/GUIDE.id.md">Panduan</a> ·
@@ -19,24 +13,88 @@
   <p><a href="README.md">English</a> · <b>Bahasa Indonesia</b></p>
 </div>
 
-https://github.com/user-attachments/assets/ca2edd04-5bbe-4a9b-bd36-87be7b2eb08c
+https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
 <p align="center"><sub>Musikmu dalam satu menit. Ada juga: <a href="#lirik-kata-demi-kata">lirik dan suara</a> · <a href="#lihat-kebiasaan-dengarmu">harimu dan kebiasaanmu</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">film utuhnya</a> (3 menit, 97 MB)</sub></p>
 
 ## Sekilas
 
-| | |
-|---|---|
-| 🎤 **[Lirik](docs/FEATURES.id.md#lirik)** | kata demi kata dari sepuluh sumber, dalam empat gaya, dengan terjemahan dan huruf Latin |
-| 🎵 **[Musikmu](docs/FEATURES.id.md#pustaka-dan-playlist)** | file dalam hampir semua format, YouTube Music, podcast, dan playlist dari tempat lain |
-| ✨ **[Mix](docs/FEATURES.id.md#beranda)** | sampai dua belas yang baru setiap hari, dibuat di PC-mu dari lagu yang kamu putar |
-| ⬇️ **[Tanpa internet](docs/FEATURES.id.md#unduhan-dan-tanpa-internet)** | unduh lagu, album, dan playlist, lalu dengarkan tanpa sambungan |
-| 🎬 **[Layar penuh](docs/FEATURES.id.md#mode-video)** | video musik dengan kualitas pilihanmu, dan mode ambient dengan sampul, jam, dan lirik |
-| 🎚️ **[Suara](docs/FEATURES.id.md#suara)** | sepuluh gaya, kurva nada, koreksi headphone, dan pemeriksaan mutu file yang sebenarnya |
-| 🌙 **[Jalan sendiri](docs/FEATURES.id.md#jalan-sendiri)** | musik pagi, jam tidur, timer tidur, dan rutinitas yang ditulis sebagai kalimat |
-| 📊 **[Kamu](docs/FEATURES.id.md#profil-dan-streak)** | statistik, kilas balik seperti cerita, karakter dengarmu, dan streak yang menyala |
-| 🖼️ **[Berbagi](docs/FEATURES.id.md#berbagi)** | kartu lirik dan poster kaca, sebagai gambar atau video dengan suara |
-| 📱 **[Remote dari HP](docs/FEATURES.id.md#hp-windows-dan-data)** | pindai kode QR, lalu putar, cari, dan baca lirik dari sofa |
+<table>
+<tr>
+<td width="50%"><img src="docs/images/icons/lyrics.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#lirik">Lirik</a></b><br>Kata demi kata dari sepuluh sumber, dalam empat gaya, dengan terjemahan</td>
+<td width="50%"><img src="docs/images/icons/music.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#pustaka-dan-playlist">Musikmu</a></b><br>Hampir semua format file, YouTube Music, podcast, dan playlist impor</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/mixes.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#beranda">Mix</a></b><br>Sampai dua belas yang baru tiap hari, dibuat di PC-mu dari lagu yang kamu putar</td>
+<td width="50%"><img src="docs/images/icons/offline.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#unduhan-dan-tanpa-internet">Tanpa internet</a></b><br>Unduh lagu, album, dan playlist, lalu dengarkan tanpa sambungan</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/screen.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#mode-video">Layar penuh</a></b><br>Video musik, dan mode ambient dengan sampul, jam, dan lirik</td>
+<td width="50%"><img src="docs/images/icons/sound.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#suara">Suara</a></b><br>Sepuluh gaya, kurva nada, koreksi headphone, dan cek mutu file</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/itself.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#jalan-sendiri">Jalan sendiri</a></b><br>Musik pagi, jam tidur, timer tidur, dan rutinitas dalam satu kalimat</td>
+<td width="50%"><img src="docs/images/icons/you.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#profil-dan-streak">Kamu</a></b><br>Statistik, kilas balik, karakter dengarmu, dan streak yang menyala</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/icons/share.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#berbagi">Berbagi</a></b><br>Kartu lirik dan poster kaca, sebagai gambar atau video dengan suara</td>
+<td width="50%"><img src="docs/images/icons/phone.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#hp-windows-dan-data">Remote dari HP</a></b><br>Pindai kode QR, lalu putar, cari, dan baca lirik dari sofa</td>
+</tr>
+</table>
+
+## Lirik, kata demi kata
+
+RythMe mencari ke sepuluh sumber lirik, memilih versi yang cocok dengan lagunya, lalu menyalakan tiap kata saat dinyanyikan. Terjemahan atau huruf Latin bisa tampil di bawah tiap baris. Tidak ada yang cocok? Tulis sendiri dan atur waktunya dengan mengetuk mengikuti lagu.
+
+https://github.com/user-attachments/assets/298d2ab7-6774-4c8e-afa9-0707413927c5
+
+<p align="center"><sub>Lirik, suara, mode video, dan mode ambient dalam satu menit</sub></p>
+
+<p align="center"><img src="docs/images/show-lyrics.webp" alt="Dua gaya lirik: kata-kata besar yang muncul saat dinyanyikan, dan baris sebagai gelembung chat, masing-masing di samping sampul"><br><sub>Dua dari empat gaya: Dinamis dan Chat</sub></p>
+
+## File sendiri dan YouTube Music jadi satu
+
+MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby, dan lainnya diputar dari foldermu. YouTube Music menambahkan pencarian, album, artis, podcast, dan radio, dan lagunya bisa diunduh untuk nanti. Playlist bisa diimpor dari Spotify, Apple Music, CSV, dan M3U.
+
+<p align="center"><img src="docs/images/show-library.webp" alt="Halaman Pustaka dengan favorit, lagu, folder musik, dan playlist, dalam tema gelap dan terang"><br><sub>Pustakamu, gelap atau terang</sub></p>
+
+## Musik yang memenuhi layar
+
+Tonton video musiknya secara utuh di samping liriknya, atau di layar penuh dengan baris yang sedang dinyanyikan. Atau buka mode ambient: sampul, jam, dan lirik di atas latar bergerak yang dibuat dari sampulnya.
+
+<p align="center"><img src="docs/images/show-screen.webp" alt="Mode ambient dengan sampul besar, jam, dan lirik; video musik di samping liriknya; video musik di layar penuh"><br><sub>Mode ambient, mode video, dan video di layar penuh</sub></p>
+
+## Suara sesuai selera
+
+Sepuluh gaya suara dari Bass tebal sampai Nightcore, kurva nada sepuluh pita, koreksi untuk headphone-mu dari AutoEq, ruang, kecepatan, dan nada. Lagu yang keras dan pelan bisa disamakan, dan lagu bisa saling berbaur.
+
+<p align="center"><img src="docs/images/show-sound.webp" alt="Halaman Bentuk suara dengan sepuluh gayanya, dan panel kontrol dengan kecepatan, nada, dan ruang"><br><sub>Halaman Bentuk suara, dan panel kontrol untuk mengubah dengan cepat</sub></p>
+
+## HP jadi remote
+
+Pindai kode QR di **Pengaturan → Kontrol dari HP**, lalu atur musiknya dari sofa: putar, lewati, cari, sukai, ubah volume, dan baca baris yang sedang dinyanyikan. Tidak ada yang perlu dipasang di HP; cukup tersambung ke jaringan yang sama.
+
+<p align="center"><img src="docs/images/show-phone.webp" alt="Remote di HP dengan sampul, lirik, dan tombol, serta antreannya"></p>
+
+## Lihat kebiasaan dengarmu
+
+Statistik per hari, pekan, bulan, dan tahun, kilas balik yang bisa diputar seperti cerita, karakter yang dibaca dari kebiasaanmu, dan streak yang apinya tumbuh setiap hari kamu mendengarkan musik. Semuanya tetap di PC-mu.
+
+https://github.com/user-attachments/assets/8d11e445-a68c-4d9f-953c-9f00210df456
+
+<p align="center"><sub>Jam tidur, streak, statistik, berbagi, dan remote dari HP dalam satu menit</sub></p>
+
+<p align="center"><img src="docs/images/show-you.webp" alt="Profil dengan waktu mendengarkan, karakter, dan streak; kilas balik; menit minggu ini sebagai grafik batang; streak 40 hari dengan apinya"><br><sub>Profil, kilas balik, statistik, dan streak</sub></p>
+
+## Untuk dibagikan
+
+Jadikan beberapa baris sebagai kartu lirik, atau lagu-lagu favoritmu sebagai poster kaca. Simpan sebagai gambar, atau sebagai video dengan suara.
+
+<p align="center"><img src="docs/images/show-share.webp" alt="Editor kartu lirik dengan dua baris terpilih, dan editor poster dengan lima kartu lagu dari kaca"><br><sub>Kartu lirik, dan poster berisi lima lagu</sub></p>
+
+Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
+
+<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musik di dalamnya hanya ilustrasi. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
 ## Baru di 1.6.0
 
@@ -46,74 +104,6 @@ https://github.com/user-attachments/assets/ca2edd04-5bbe-4a9b-bd36-87be7b2eb08c
 - **Lirik lebih ringan.** Di mode Hemat, beban lirik yang berjalan tinggal sekitar seperempatnya, dan gaya Dinamis juga tetap di dalam panelnya.
 
 Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
-
-## Lirik, kata demi kata
-
-RythMe mencari ke sepuluh sumber lirik, memilih versi yang cocok dengan lagunya, lalu menyalakan tiap kata saat dinyanyikan. Terjemahan atau huruf Latin bisa tampil di bawah tiap baris. Tidak ada yang cocok? Tulis sendiri dan atur waktunya dengan mengetuk mengikuti lagu.
-
-https://github.com/user-attachments/assets/26c6b196-0006-4e8f-a4a9-47f873f5d8a1
-
-<p align="center"><sub>Lirik, suara, mode video, dan mode ambient dalam satu menit</sub></p>
-
-| Dinamis | Chat |
-|---|---|
-| ![Kata-kata besar yang muncul saat dinyanyikan, di samping sampul](docs/images/lyrics-dynamic.jpg) | ![Lirik sebagai gelembung chat di samping sampul](docs/images/lyrics-chat.jpg) |
-
-## File sendiri dan YouTube Music jadi satu
-
-MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby, dan lainnya diputar dari foldermu. YouTube Music menambahkan pencarian, album, artis, podcast, dan radio, dan lagunya bisa diunduh untuk nanti. Playlist bisa diimpor dari Spotify, Apple Music, CSV, dan M3U.
-
-| Pustaka | Dalam tema terang |
-|---|---|
-| ![Halaman Pustaka dengan favorit, semua lagu, folder musik, dan playlist](docs/images/library.jpg) | ![Halaman Pustaka dalam tema terang, dengan lirik di kanan](docs/images/light.jpg) |
-
-## Musik yang memenuhi layar
-
-Tonton video musiknya secara utuh di samping liriknya, atau di layar penuh dengan baris yang sedang dinyanyikan. Atau buka mode ambient: sampul, jam, dan lirik di atas latar bergerak yang dibuat dari sampulnya.
-
-| Mode video | Layar penuh |
-|---|---|
-| ![Video musik di kartu dengan lirik di kanan](docs/images/video.jpg) | ![Video musik memenuhi layar dengan satu baris lirik](docs/images/video-full.jpg) |
-
-![Mode ambient dengan sampul besar, jam, dan lirik](docs/images/ambient.jpg)
-
-## Suara sesuai selera
-
-Sepuluh gaya suara dari Bass tebal sampai Nightcore, kurva nada sepuluh pita, koreksi untuk headphone-mu dari AutoEq, ruang, kecepatan, dan nada. Lagu yang keras dan pelan bisa disamakan, dan lagu bisa saling berbaur.
-
-![Halaman Bentuk suara dengan sepuluh gayanya](docs/images/sound.jpg)
-
-## HP jadi remote
-
-Pindai kode QR di **Pengaturan → Kontrol dari HP**, lalu atur musiknya dari sofa: putar, lewati, cari, sukai, ubah volume, dan baca baris yang sedang dinyanyikan. Tidak ada yang perlu dipasang di HP; cukup tersambung ke jaringan yang sama.
-
-![Remote di HP dengan sampul, lirik, dan tombolnya, serta antreannya](docs/images/phone-remote.jpg)
-
-## Lihat kebiasaan dengarmu
-
-Statistik per hari, pekan, bulan, dan tahun, kilas balik yang bisa diputar seperti cerita, karakter yang dibaca dari kebiasaanmu, dan streak yang apinya tumbuh setiap hari kamu mendengarkan musik. Semuanya tetap di PC-mu.
-
-https://github.com/user-attachments/assets/ecc4aba3-5c2d-4b89-ade8-eec9ccee055c
-
-<p align="center"><sub>Jam tidur, streak, statistik, berbagi, dan remote dari HP dalam satu menit</sub></p>
-
-| Profilmu | Kilas balik |
-|---|---|
-| ![Halaman profil dengan waktu mendengarkan, karakter, streak, dan pekan ini](docs/images/profile.jpg) | ![Kilas balik dengan menit, lagu, dan karakter pendengar](docs/images/look-back.jpg) |
-| **Statistik** | **Streak** |
-| ![Menit didengar pekan ini dalam grafik batang](docs/images/statistics.jpg) | ![Streak 40 hari dengan apinya](docs/images/streak.jpg) |
-
-## Untuk dibagikan
-
-Jadikan beberapa baris sebagai kartu lirik, atau lagu-lagu favoritmu sebagai poster kaca. Simpan sebagai gambar, atau sebagai video dengan suara.
-
-| Bagikan lirik | Poster lagu |
-|---|---|
-| ![Editor kartu lirik dengan dua baris terpilih](docs/images/share-lyrics.jpg) | ![Editor poster dengan lima kartu lagu dari kaca](docs/images/poster.jpg) |
-
-Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
-
-<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musik di dalamnya hanya ilustrasi. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
 ## Pasang
 
