@@ -133,7 +133,10 @@ Selebihnya di **Pengaturan → Pemutaran**: apa yang terjadi **Saat antrean habi
 ![Editor kartu lirik: kartunya di kiri, pilihan barisnya di kanan](images/share-lyrics.jpg)
 
 - **Lirik:** di tab Lirik, pilih tombol bagikan. Pilih paling banyak delapan baris, atau biarkan RythMe mengambil reff-nya, atur tampilannya, lalu **Simpan gambar** atau **Simpan video**. Video memerlukan lirik yang tersinkron. **Salin sebagai teks** hanya mengambil kata-katanya.
-- **Poster:** buka menu ⋯ lagu yang sedang diputar dan pilih **Buat poster**. Muat sampai delapan lagu; seret sampul kecilnya untuk mengubah urutan. Latarnya bisa foto atau videomu sendiri, dan **Potong orang dari latar** menempatkanmu di depan kartunya.
+- **Poster:** buka menu ⋯ lagu yang sedang diputar dan pilih **Buat poster**. Muat sampai delapan lagu; seret sampul kecilnya untuk mengubah urutan. Latarnya bisa foto atau videomu sendiri, dan orang di dalamnya terpotong otomatis.
+- **Lapisan:** di poster, **Lapisan** memuat kartu, stiker, tulisan, dan orang di fotomu, yang paling depan di atas. Seret barisnya, atau tekan panah atas dan bawah, untuk memajukan atau memundurkan. Klik orangnya di gambar lalu pilih **Ke depan** atau **Ke belakang** juga bisa.
+- **Stiker:** di poster, pilih **Stiker** → **Tambah stiker**, lalu ambil satu atau beberapa foto. RythMe menghapus latarnya; bagian yang pudar akan dibuang. Rapikan dengan **Lingkari**, **Ketuk**, atau **Kuas**, lalu **Simpan stiker**. Di poster, tarik titik biru untuk memutar dan mengubah ukurannya. Semuanya dikerjakan di PC-mu.
+- **Foto bergerak:** di bagian **Hasil** pada poster, pilih **Simpan foto bergerak**. Kamu mendapat JPG dan MOV dengan nama yang sama. HP Android cukup JPG-nya; iPhone butuh keduanya, dimasukkan ke Foto bersamaan. Cara termudah ke HP Android adalah **Kirim foto bergerak ke HP**: pindai kodenya dengan HP di Wi-Fi yang sama, pilih **Simpan foto**, lalu buka di galeri; jangan tutup jendelanya sebelum selesai. Bisa juga pindahkan berkasnya lewat kabel atau cloud, atau kirim di WhatsApp sebagai *dokumen*: kalau dikirim sebagai foto, gambarnya dibuat ulang dan gerakannya hilang. Apakah Instagram atau TikTok memutar gerakannya tergantung aplikasi dan HP-mu; video dari **Simpan video** selalu bergerak.
 - **Streak:** buka dari Beranda dan pilih **Kirim gambar streak**.
 
 Video direkam selama lagunya diputar, jadi biarkan lagunya berjalan sampai videonya selesai.
@@ -161,7 +164,7 @@ Semuanya ada di `%APPDATA%\RythMe`. Tempel itu di bilah alamat File Explorer unt
 | Ada di cadangan | Tidak ada di cadangan |
 |---|---|
 | lagu disukai, playlist, podcast | file musiknya, termasuk unduhan |
-| riwayat dan statistik | sampul yang dibaca dari file: pindai ulang untuk mendapatkannya lagi |
+| riwayat dan statistik | sampul yang dibaca dari file: pindai ulang untuk mendapatkannya lagi; stikermu, di folder `stickers` |
 | pengaturan, suara tersimpan, profil | |
 | lirik dan pengaturan waktu buatanmu | |
 | musik pagi dan rutinitas | |

@@ -29,7 +29,7 @@ contextBridge.exposeInMainWorld('api', {
   song: { info: invoke('song:info'), lookup: invoke('song:lookup'), show: invoke('song:show') },
   store: { get: invoke('store:get'), set: invoke('store:set') },
   backup: { export: invoke('backup:export'), import: invoke('backup:import') },
-  file: { save: invoke('file:save'), show: invoke('file:show') },
+  file: { save: invoke('file:save'), savePair: invoke('file:savePair'), show: invoke('file:show') },
   openExternal: invoke('open:external'),
   downloads: {
     list: invoke('downloads:list'),
@@ -41,6 +41,8 @@ contextBridge.exposeInMainWorld('api', {
   app: { setLang: invoke('app:setLang'), icon: invoke('app:icon'), theme: invoke('app:theme'), specs: invoke('app:specs'), online: invoke('app:online'), fullscreen: invoke('window:fullscreen'), focusMain: invoke('window:focusMain'),
     onClosing: listen('app:closing'), onAway: listen('app:away'), onFull: listen('app:full'), saved: () => ipcRenderer.send('app:saved') },
   remote: { start: invoke('remote:start'), stop: invoke('remote:stop'), info: invoke('remote:info'), onPhones: listen('remote:phones') },
+  stickers: { list: invoke('stickers:list'), save: invoke('stickers:save'), remove: invoke('stickers:remove') },
+  send: { start: invoke('send:start'), stop: invoke('send:stop'), onTaken: listen('send:taken') },
   // now-playing state broadcast and remote commands
   sendState: state => ipcRenderer.send('np', state),
   sendQueue: songs => ipcRenderer.send('queue', songs),

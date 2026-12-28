@@ -89,6 +89,9 @@ void main() {
   s += exp(-r * r * 90.) * 1.6 + exp(-r * r * 12.) * .16;
   o = vec4(color * s * amount * smoothstep(1., .7, r), 0.);
 }`,
+  // the shadow of the person: only on what was put behind them (alpha), not on the photo itself
+  cast: `in vec2 uv; out vec4 o; uniform sampler2D tex, shape; uniform vec2 off; uniform vec3 color; uniform float amount;
+void main() { vec4 c = texture(tex, uv); o = vec4(mix(c.rgb, color, texture(shape, uv - off).a * amount * c.a), c.a); }`,
   film: `in vec2 uv; out vec4 o; uniform sampler2D tex, glow; uniform vec2 res, light; uniform vec3 temp, lamp; uniform float key, vignette, contrast, lift, gain, sat, bloom, flare, grain, seed;
 vec3 lin(vec3 c) { return pow(max(c, 0.), vec3(2.2)); }
 float hash(vec2 p) { vec3 a = fract(vec3(p.xyx) * .1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
@@ -221,7 +224,8 @@ export class PosterGL {
     return cur;
   }
 
-  /** scene: { W, H (scene units), scale, ground, person, over (canvases with a version), cards, light, glass, film, glints, seed } */
+  /** scene: { W, H (scene units), scale, ground (a canvas with a version), cards, layers, light, glass, film, glints, seed }.
+   *  layers, from back to front: { card } or { name, canvas, version }, a picture as large as the poster. */
   render(sc) {
     const gl = this.gl, { W, H, scale } = sc, cw = Math.round(W * scale), ch = Math.round(H * scale);
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
@@ -248,12 +252,16 @@ export class PosterGL {
       this.#draw('glass', scene, { ...plate, ...look }, true);
       this.#draw('face', scene, { ...plate, tex: this.#image('face' + c.key, c.face.canvas, c.face.version, true) }, true);
     };
-    const order = [...sc.cards].sort((a, b) => a.elev - b.elev), front = sc.person ? order.filter(c => c.over) : [];
-    order.filter(c => !front.includes(c)).forEach(card);
-    if (sc.person) { this.#blend('over'); this.#draw('copy', scene, { tex: this.#image('person', sc.person.canvas, sc.person.version), alpha: 1 }); }
-    front.forEach(card);
-    this.#blend('over');
-    if (sc.over) this.#draw('copy', scene, { tex: this.#image('over', sc.over.canvas, sc.over.version), alpha: 1 });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.colorMask(true, true, true, true); // from here on alpha tells what lies on the ground
+    for (const l of sc.layers) if (l.card) card(l.card); else {
+      if (l.name === 'person' && L.depth > 0) {
+        const shape = this.#soft({ tex: this.#image(l.name, l.canvas, l.version), w: cw, h: ch }, 20 * scale, 'p'), under = this.#target('under', cw, ch);
+        this.#blend(null);
+        this.#draw('copy', under, { tex: scene.tex, alpha: 1 });
+        this.#draw('cast', scene, { tex: under.tex, shape: shape.tex, off: [-L.x * 34 / W, (-L.y * 26 + 8) / H], color: f3(l.shadow), amount: Math.min(.8, L.depth * .95) });
+      }
+      this.#blend('over'); this.#draw('copy', scene, { tex: this.#image(l.name, l.canvas, l.version), alpha: 1 }); }
+    for (const [name, t] of this.textures) if (name.startsWith('over') && !sc.layers.some(l => l.name === name)) { gl.deleteTexture(t.tex); this.textures.delete(name); }
     this.#blend('screen');
     for (const s of sc.glints) this.#draw('glint', scene, { R: turn(s.roll ?? 0, 0, 0), center: [s.x, s.y], halfSize: [s.size, s.size], res, f: FAR, z0: 0, grow: 0, color: lamp.map(v => .55 + v * .45), amount: s.amount }, true);
     const F = sc.film, glow = this.#soft(scene, 26 * scale, 'b', 'bright');

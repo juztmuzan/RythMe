@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f12">
+  <title>RythMe</title>
+  <link rel="icon" href="/icon?k=%KEY%">
+  <style>
+    @font-face { font-family: "Plus Jakarta Sans"; src: url("/font?k=%KEY%") format("truetype"); font-weight: 200 800; font-display: swap; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html { background: #0d0f12; }
+    body { margin: 0; color: #fff; font: 500 16px/1.45 "Plus Jakarta Sans", system-ui, sans-serif; }
+    main {
+      min-height: 100vh; min-height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;
+      padding: calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+    }
+    /* As in index.html. */
+    .wordmark { display: block; width: 85px; height: 25px; fill: none; stroke: currentColor; stroke-width: 7.6; stroke-linecap: round; stroke-linejoin: round; }
+    #photo { display: block; max-width: 100%; max-height: 56vh; max-height: 56dvh; border-radius: 20px; background: rgb(255 255 255 / .06); box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 22px 50px rgb(0 0 0 / .42); }
+    h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+    p { margin: 0; color: rgb(255 255 255 / .78); font-size: 15px; }
+    a { width: 100%; min-height: 54px; display: grid; place-items: center; padding: 12px 20px; border-radius: 99px; font-weight: 700; text-decoration: none; touch-action: manipulation; transition: scale .22s cubic-bezier(.22, .8, .3, 1); }
+    a:active { scale: .97; }
+    a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    #save { background: #eff1f5; color: #14161b; }
+    #film { background: rgb(255 255 255 / .14); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="wordmark" viewBox="2 4 251 74" role="img" aria-label="RythMe"><path d="M6 54V8h12a12 12 0 0 1 0 24H6h12a12 12 0 0 1 12 12v10 M46 28v13a12 12 0 0 0 24 0V28v28a12 12 0 0 1-21.5 7.3 M92 12v32a10 10 0 0 0 10 10 M84 28h18 M117 8v46V40a12 12 0 0 1 24 0v14 M158 54V20a12 12 0 0 1 24 0v17V20a12 12 0 0 1 24 0v34 M222 41h26a13 13 0 1 0-4.6 9.9"/></svg>
+    <img id="photo" src="/photo?k=%KEY%" alt="{{Foto bergerak}}">
+    <h1>{{Foto bergerakmu siap}}</h1>
+    <a id="save" href="/photo?k=%KEY%&amp;save" download>{{Simpan foto}}</a>
+    <a id="film" href="/video?k=%KEY%&amp;save" download hidden>{{Simpan video}}</a>
+    <p id="then" role="status">{{Di pratinjau ini fotonya diam. Setelah disimpan, buka di galeri untuk melihatnya bergerak.}}</p>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    // An iPhone keeps the movement in a file of its own.
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { $('film').hidden = false; $('then').textContent = '{{iPhone menyimpan foto dan videonya sebagai dua berkas terpisah.}}'; }
+    else $('save').addEventListener('click', () => { $('then').textContent = '{{Setelah terunduh, fotonya ada di album Download di galeri. Kalau tidak terunduh, buka halaman ini di Chrome.}}'; });
+  </script>
+</body>
+</html>

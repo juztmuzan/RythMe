@@ -173,10 +173,12 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
   - enam latar, termasuk fotomu sendiri; tiga puluh font; bentuk dari status sampai mendatar
   - terjemahan atau huruf Latin di bawah barisnya
 - ***Poster lagu*:** sampai delapan lagu sebagai kartu kaca, di atas warna sampul atau di sekelilingmu di foto atau videomu sendiri.
-  - dua belas gaya siap, sembilan susunan, lima jenis kaca, cahaya yang bisa digeser, efek film, tulisan, judul, dan stiker
-  - *Potong orang dari latar* menempatkanmu di depan kartunya
+  - dua belas gaya siap, sembilan susunan, lima jenis kaca, cahaya yang bisa digeser, efek film, tulisan, dan judul
+  - stiker: sepuluh bawaan, dan buatanmu sendiri dari foto, yang terpotong otomatis dan bisa dirapikan dengan melingkari, mengetuk, atau menyapu
+  - orang di fotomu terpotong otomatis dan menjadi satu lapisan
+  - lapisan: kartu, stiker, tulisan, dan orangnya dalam urutan bebas, di depan atau di belakang
   - lagu dari pustaka, playlist, antrean, atau yang paling sering kamu putar, atau *Isi otomatis*
-  - disimpan sebagai gambar sampai 4K, video dengan suara 8 sampai 30 detik, atau foto bergerak
+  - disimpan sebagai gambar sampai 4K, video dengan suara 8 sampai 30 detik, atau foto bergerak (Motion Photo untuk Android, Live Photo untuk iPhone) yang bisa langsung dikirim ke HP lewat kode QR
 - Keduanya punya desain acak, dan tiap langkah bisa diurungkan. Streak juga bisa dibagikan.
 
 ## Tampilan

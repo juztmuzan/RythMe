@@ -96,12 +96,12 @@ Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
 <sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
-## Baru di 1.6.0
+## Baru di 1.7.0
 
-- **Kaca baru.** Panel, bar pemutar, dan menu sekarang bening: cahaya berkumpul di tepinya, dan tepi itu membiaskan apa yang ada di belakangnya.
-- **Bergerak seperti tetesan.** Tahan sebuah tab dan penandanya terangkat, tombol mengembang saat ditekan, dan menu tumbuh dari tombolnya.
-- **Halaman Performa yang sesuai.** Sembilan efek dengan saklar masing-masing, label seberapa berat tiap efek, dan tiga mode yang mengaturnya untukmu.
-- **Lirik lebih ringan.** Di mode Hemat, beban lirik yang berjalan tinggal sekitar seperempatnya, dan gaya Dinamis juga tetap di dalam panelnya.
+- **Stiker di poster.** Potong dari fotomu sendiri: latarnya hilang otomatis, dan stikernya tersimpan di koleksimu.
+- **Kamu di antara kartunya.** Orang di foto latarmu langsung terpotong, dan *Lapisan* mengatur urutannya bersama kartu, stiker, dan tulisan.
+- **Foto bergerak sungguhan.** Satu JPG yang bergerak di galeri Android, dengan pasangannya untuk Live Photo iPhone di sebelahnya.
+- **Langsung ke HP.** Pindai kode QR di Wi-Fi yang sama, dan foto bergeraknya sampai dengan utuh.
 
 Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 

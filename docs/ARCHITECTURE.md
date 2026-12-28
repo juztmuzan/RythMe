@@ -16,7 +16,7 @@ RythMe is an Electron app in plain JavaScript modules. There is no bundler and n
 main.mjs            app start, windows, tray, local web server, every request from the renderer
 preload.cjs         the only bridge between renderer and main (window.api)
 lib/                main-process modules
-renderer/           index.html (main window), engine.html (sound), remote.html (phone)
+renderer/           index.html (main window), engine.html (sound), remote.html and send.html (phone)
 renderer/js/        the interface
 renderer/css/       glass.css, all styles
 renderer/vendor/    third-party code, see THIRD-PARTY.md
@@ -85,11 +85,14 @@ flowchart LR
 | `daily.mjs` | looks once a day for newer versions of yt-dlp and youtubei.js |
 | `song-tags.mjs` | data and cover of a downloaded song, from Deezer or else YouTube, written into the file |
 | `song-file.mjs` | a song's file: where it is, and its details |
+| `pair-place.mjs` | the names of the two files of a moving photo |
 | `importers.mjs`, `autoeq.mjs` | playlist import, headphone corrections |
 | `watch.mjs`, `watch.ps1` | whether another app makes sound or fills the screen |
 | `small.mjs` | makes the JavaScript engine keep its memory small; the first import of `main.mjs` |
 | `steady.mjs` | asks Windows for precise timers while music plays, so the captured sound has no gaps; hands idle memory back while nobody uses the app |
 | `remote.mjs` | phone remote; every request needs the token from the QR code, and phones hear of changes over one open connection |
+| `send.mjs` | hands one moving photo to a phone, on an address of its own that gives nothing else and ends with its window |
+| `stickers.mjs` | the stickers made for posters, one folder each |
 | `yt-frame.mjs` | runs inside YouTube's embedded player: the video's quality, its shape and colours, and hiding suggested videos |
 | `net.mjs` | `fetch` with a time limit, for every request that has none of its own |
 | `i18n.mjs` | language of the main process |
@@ -121,7 +124,10 @@ flowchart LR
 | `studio.js` | shared by both share editors: window, fonts, colours, saving images and video |
 | `share.js`, `lyriccard.js` | lyric card editor, and the card's drawing |
 | `poster.js`, `posterparts.js`, `postergl.js` | song poster editor, its ingredients, and its WebGL drawing |
+| `layers.mjs` | the one order of a poster's cards, stickers, texts and cut-out person |
+| `sticker-edit.js`, `cutout.mjs`, `person.js` | making a sticker from a photo, the arithmetic of cutting it out, and finding the people in a picture |
 | `capture.js`, `videofile.js` | the window's own sound for recordings, and turning a recording into a standard MP4 |
+| `live-photo.mjs` | puts a still and its video together as a Motion Photo (Android) and a Live Photo (iPhone) |
 | `motion.js`, `glasstabs.js`, `liquid.js` | press and page motion, the sliding glass tab, glass that bends what is behind it |
 | `spring.js`, `unfold.js`, `pagebar.js` | the spring behind that motion, menus that grow out of their button, the scroll bar of the page |
 | `perf.mjs`, `perf-page.js` | performance modes: which effects are on (`fx`), the test, and the page |
@@ -142,6 +148,7 @@ The key of a text is its Indonesian wording: `say('Putar')`, or ``say`${n} lagu`
 | `library.json`, `library.bak.json` | everything you saved, and the last good copy |
 | `library.place.json` | the place in the song and the volume, until the library is next written |
 | `covers/`, `decoded/`, `sound-facts.json`, `autoeq-index.md` | covers, decoded copies, measurements and the list of headphones; made again when missing |
+| `stickers/` | your stickers: the cut-out, its photo and its mask, so it can be touched up later. Not in the backup |
 | `downloads/`, `ytdlp/` | downloads that are not finished, and the app's own copy of yt-dlp. Finished songs are in `Music\RythMe` or the chosen folder |
 | `youtubei/` | a newer youtubei.js than the shipped one, when there is one |
 | `library.rusak-<time>.json` | a library file that could not be read, kept aside |

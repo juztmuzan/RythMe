@@ -96,12 +96,12 @@ There is more: see [all features](docs/FEATURES.md).
 
 <sub>The songs, artists, covers, lyrics and the video in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video is <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" by Vök</a>, directed by Geoff McAuliffe and Sean McLean, shown in part under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution licence</a>. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
-## New in 1.6.0
+## New in 1.7.0
 
-- **New glass.** The panels, the player bar and the menus are clear now: light gathers along their edges, which bend what lies behind them.
-- **It moves like a drop.** Hold a tab and its marker lifts off, buttons swell under the finger, and menus grow out of their button.
-- **A Performance page that fits it.** Nine effects with a switch each, a label for how much each one costs, and three modes that set them for you.
-- **Lighter lyrics.** In the Light mode, running lyrics cost about a quarter of what they did, and the Dynamic style keeps to its panel there too.
+- **Stickers in the poster.** Cut them from your own photos: the background goes by itself, and they stay in your collection.
+- **You between the cards.** The person in your background photo is cut out at once, and *Layers* puts them, the cards, stickers and texts in any order.
+- **Real moving photos.** One JPG that moves in Android albums, with the other half for a Live Photo on iPhones next to it.
+- **Straight to your phone.** Scan a QR code on the same Wi-Fi and the moving photo arrives whole.
 
 Everything that changed is in the [changelog](CHANGELOG.md).
 

@@ -89,10 +89,11 @@ export function downloadAll(tracks, title) {
   });
 }
 
-export function confirmRemove(title, text, ids) {
+export const confirmRemove = (title, text, ids) => askRemove(title, text, () => api.downloads.remove(ids));
+export function askRemove(title, text, remove) {
   const s = sheet(title, el('div.stack', {},
     el('p', { textContent: text }),
     el('div.row-center', {},
       el('button.pill', { textContent: say('Batal'), on: { click: () => s.close() } }),
-      el('button.pill.primary', { textContent: say('Hapus'), on: { click: () => { s.close(); api.downloads.remove(ids); } } }))));
+      el('button.pill.primary', { textContent: say('Hapus'), on: { click: () => { s.close(); remove(); } } }))));
 }

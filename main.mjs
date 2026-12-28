@@ -15,6 +15,8 @@ import { romanize } from './lib/latin.mjs';
 import * as Import from './lib/importers.mjs';
 import * as Local from './lib/local.mjs';
 import * as Remote from './lib/remote.mjs';
+import * as Send from './lib/send.mjs';
+import * as Stickers from './lib/stickers.mjs';
 import { look, QUALITY } from './lib/yt-frame.mjs';
 import { createDownloads } from './lib/downloads.mjs';
 import * as Ytdlp from './lib/ytdlp.mjs';
@@ -33,6 +35,7 @@ import { createWatch } from './lib/watch.mjs';
 import { createSteady, createSpare } from './lib/steady.mjs';
 import * as AutoEq from './lib/autoeq.mjs';
 import { header } from './lib/decode.mjs';
+import { pairPlace } from './lib/pair-place.mjs';
 import { say, lang, setLang, startLang } from './lib/i18n.mjs';
 
 // Renderer assets are served fresh from disk every launch; the HTTP cache only ever makes the
@@ -45,6 +48,7 @@ const rendererDir = path.join(here, 'renderer');
 // Windows opens the shortcut icons itself, so the installed app keeps them outside its package (asarUnpack).
 const iconsDir = path.join(here, 'assets', 'app-icons').replace('app.asar', 'app.asar.unpacked');
 const coverDir = () => path.join(app.getPath('userData'), 'covers');
+const stickerDir = () => path.join(app.getPath('userData'), 'stickers');
 
 const APP_NAME = 'RythMe';
 // The app used to be called Lumewave, and Senandung before that: its library follows the new name.
@@ -126,6 +130,7 @@ function startServer() {
       if (!url.searchParams.has('small')) return serveFile(res, coverDir(), name);
       return serveFile(res, coverDir(), path.relative(coverDir(), await smallCover(coverDir(), name, makeSmall)), 'max-age=86400');
     }
+    if (urlPath.startsWith('/stickers/')) return serveFile(res, stickerDir(), Stickers.fileOf(urlPath.slice(10)) ?? 'none');
     if (urlPath.startsWith('/icons/')) return serveFile(res, iconsDir, urlPath.slice(7));
     if (urlPath === '/img') return proxyImage(url.searchParams.get('u'), res);
     return serveFile(res, rendererDir, urlPath === '/' ? 'index.html' : urlPath);
@@ -457,16 +462,29 @@ handle('backup:import', async () => {
   return true;
 });
 const savedFiles = new Set(); // 'Show in folder' only for files the user saved from here
-handle('file:save', async (name, bytes, filters) => {
-  const safeName = path.basename(str(name, 120)).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'rythme';
+const fileName = name => path.basename(str(name, 120)).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'rythme';
+async function askPlace(name, filters) {
   const safeFilters = (Array.isArray(filters) ? filters : []).slice(0, 5)
     .map(f => ({ name: str(f?.name, 60), extensions: (Array.isArray(f?.extensions) ? f.extensions : []).map(x => str(x, 10).replace(/[^a-z0-9]/gi, '')).filter(Boolean) }))
     .filter(f => f.extensions.length);
-  const { canceled, filePath } = await dialog.showSaveDialog(mainWin, { defaultPath: path.join(app.getPath('pictures'), safeName), filters: safeFilters });
-  if (canceled || !filePath) return null;
+  const { canceled, filePath } = await dialog.showSaveDialog(mainWin, { defaultPath: path.join(app.getPath('pictures'), fileName(name)), filters: safeFilters });
+  return canceled || !filePath ? null : filePath;
+}
+handle('file:save', async (name, bytes, filters) => {
+  const filePath = await askPlace(name, filters);
+  if (!filePath) return null;
   await writeFile(filePath, Buffer.from(bytes));
   savedFiles.add(filePath);
   return filePath;
+});
+handle('file:savePair', async (name, jpg, mov, filters) => { // a moving photo: the picture and, beside it, its video for iPhones
+  const chosen = await askPlace(name, filters);
+  if (!chosen) return null;
+  const place = pairPlace(chosen, existsSync);
+  await writeFile(place.mov, Buffer.from(mov));
+  await writeFile(place.jpg, Buffer.from(jpg));
+  savedFiles.add(place.jpg);
+  return place.jpg;
 });
 handle('file:show', p => { if (savedFiles.has(p)) shell.showItemInFolder(p); });
 handle('open:external', url => { if (/^https:\/\//.test(str(url, 1000))) shell.openExternal(url); });
@@ -584,6 +602,13 @@ handle('remote:start', () => Remote.start({
 }));
 handle('remote:info', () => Remote.info());
 handle('remote:stop', () => Remote.stop());
+// The user's own stickers for the poster
+handle('stickers:list', () => Stickers.list(stickerDir()));
+handle('stickers:save', (id, parts) => Stickers.save(stickerDir(), id == null ? null : str(id, 40), parts));
+handle('stickers:remove', id => Stickers.remove(stickerDir(), str(id, 40)));
+// A moving photo for the phone
+handle('send:start', (name, jpg, mov) => Send.start({ dir: rendererDir, name: fileName(name), jpg, mov, onTaken: () => mainWin?.webContents.send('send:taken') }));
+handle('send:stop', () => Send.stop());
 
 // ---- App --------------------------------------------------------------------
 app.on('second-instance', () => { mainWin?.show(); mainWin?.focus(); });
@@ -666,5 +691,5 @@ app.whenReady().then(async () => {
   }
 });
 
-app.on('will-quit', () => { Remote.stop(); watch?.set({}); steady.stop(); });
+app.on('will-quit', () => { Remote.stop(); Send.stop(); watch?.set({}); steady.stop(); });
 app.on('window-all-closed', () => app.quit());

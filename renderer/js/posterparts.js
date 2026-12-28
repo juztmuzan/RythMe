@@ -1,6 +1,6 @@
 // The song poster's ingredients: arrangements, kinds of glass, light, film, ready-made styles,
 // and the pictures the graphics card puts together (ground, card faces, texts).
-import { bars, brandMark, capFont, coverFit, ellipsis, fontOf, fromHex, logo, luminance, newCanvas, rgba, roundRect, tone, wordmark } from './studio.js';
+import { bars, brandMark, capFont, coverFit, ellipsis, fontOf, fromHex, hex, logo, luminance, newCanvas, rgba, roundRect, tone, wordmark } from './studio.js';
 import { corners } from './postergl.js';
 import { clamp, fmt, iconPath } from './ui.js';
 import { say } from './i18n.js';
@@ -175,11 +175,20 @@ function hueOf(hexColor) { // hue and strength of a chosen colour
   const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
   return { h: (h * 60 + 25) % 360, c: d / max * 60 };
 }
-/** The person alone, cut out with a soft edge, lying exactly over the photo. */
+/** The person alone, lying exactly over the photo. `mask`: see standOut; for a video it is a picture of the shape. */
 export function paintPerson(cv, { W, H, scale, photo, mask }) {
   cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
   const g = cv.getContext('2d'); g.scale(scale, scale); g.imageSmoothingQuality = 'high';
   if (photo.dim) g.filter = `brightness(${2 ** (-photo.dim * .55)})`; // stays brighter than the room
+  if (mask.cut) { // a photo, cut out once and for all
+    drawPhoto(g, mask.cut, photo.src, photo, W, H);
+    if (mask.core && scale * W > 900) {
+      const t = document.createElement('canvas'), p = t.getContext('2d'); t.width = cv.width; t.height = cv.height; p.scale(scale, scale); p.imageSmoothingQuality = 'high';
+      drawPhoto(p, photo.src, photo.src, photo, W, H); p.globalCompositeOperation = 'destination-in'; drawPhoto(p, mask.core, photo.src, photo, W, H);
+      g.drawImage(t, 0, 0, W, H);
+    }
+    g.filter = 'none'; return;
+  }
   drawPhoto(g, photo.src, photo.src, photo, W, H); g.filter = 'none';
   g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${1.6 * scale}px)`; drawPhoto(g, mask, photo.src, photo, W, H); g.filter = 'none'; g.globalCompositeOperation = 'source-over';
 }
@@ -222,12 +231,15 @@ export function paintFace(cv, { song, art, seconds, kind, fresh, pal, k }) {
 // ---- Texts and stickers ------------------------------------------------------------------
 /** [value, name, font, weight] */
 export const TEXT_STYLES = [['tebal', say('Tebal'), 'Montserrat', 900], ['bersih', say('Bersih'), 'Plus Jakarta Sans', 600], ['judul', say('Judul'), 'Bebas Neue', 400], ['sorot', say('Sorot'), 'Poppins', 700], ['garis', say('Garis tepi'), 'Montserrat', 900], ['serif', say('Serif'), 'Playfair Display', 700], ['cap', say('Cap'), 'Space Grotesk', 700], ['ketik', say('Mesin tik'), 'Red Hat Mono', 500]];
-export const STICKERS = [['kilau', say('Kilau')], ['burung', say('Burung')], ['hati', say('Hati')], ['nada', say('Nada##stiker')], ['api', say('Api')], ['bulan', say('Bulan##stiker')]];
+export const STICKERS = [['kilau', say('Kilau')], ['burung', say('Burung')], ['bar', say('Bar suara')], ['piringan', say('Piringan')], ['kaset', say('Kaset')], ['gelombang', say('Gelombang')], ['hati', say('Hati')], ['nada', say('Nada##stiker')], ['api', say('Api')], ['bulan', say('Bulan##stiker')]];
 const DRAWN = { hati: ['heart', true], nada: ['music', false], api: ['flame', true], bulan: ['moon', true] }; // stickers that are one of the app's icons: name, filled
+const TALL = { burung: .74, kaset: .68, gelombang: .72 }; // height for a width of one
+const INK = '#121419';
+export const stickerColor = kind => (kind === 'burung' ? INK : '#ffffff');
 const inkFor = c => (luminance(c) > .35 ? '#111' : '#fff');
 function sizeOf(g, it) {
   if (it.kind === 'gambar') return it.img ? [it.size * Math.min(1, it.img.width / it.img.height), it.size * Math.min(1, it.img.height / it.img.width)] : [it.size, it.size];
-  if (it.kind !== 'teks') return [it.size, it.size * (it.kind === 'burung' ? .5 : 1)];
+  if (it.kind !== 'teks') return [it.size, it.size * (TALL[it.kind] ?? 1)];
   g.font = capFont(it.font, it.weight, it.size * .72);
   const rows = it.text.split('\n'), pad = it.style === 'sorot' || it.style === 'cap' ? it.size * .34 : 0;
   return [Math.max(...rows.map(r => g.measureText(r || ' ').width)) + pad * 2, rows.length * it.size * 1.12 + pad];
@@ -238,17 +250,66 @@ export function itemCorners(it) {
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [it.x + a * w / 2 * c - b * h / 2 * s, it.y + a * w / 2 * s + b * h / 2 * c]);
 }
 const probe = document.createElement('canvas').getContext('2d');
-export function paintOver(cv, { W, H, scale, items, brand }) {
+/** Stickers drawn here, on a square of one unit around the middle: (canvas, colour, colour of the song, pixels per unit). */
+const BUILT_IN = {
+  kilau(g, color) { // a point of light with six rays
+    const rgb = fromHex(color), glow = g.createRadialGradient(0, 0, 0, 0, 0, .2);
+    glow.addColorStop(0, rgba(rgb, .95)); glow.addColorStop(.3, rgba(rgb, .42)); glow.addColorStop(1, rgba(rgb, 0));
+    g.fillStyle = glow; g.beginPath(); g.arc(0, 0, .2, 0, 7); g.fill();
+    for (const [turn, long, wide] of [[0, .5, .022], [60, .46, .016], [120, .46, .016]]) {
+      g.save(); g.rotate(turn * Math.PI / 180);
+      const ray = g.createLinearGradient(0, -long, 0, long);
+      for (const [at, a] of [[0, 0], [.3, .55], [.5, 1], [.7, .55], [1, 0]]) ray.addColorStop(at, rgba(rgb, a));
+      g.fillStyle = ray; g.beginPath(); g.moveTo(0, -long); g.quadraticCurveTo(wide * .5, -wide * 2, wide, 0); g.quadraticCurveTo(wide * .5, wide * 2, 0, long); g.quadraticCurveTo(-wide * .5, wide * 2, -wide, 0); g.quadraticCurveTo(-wide * .5, -wide * 2, 0, -long); g.fill();
+      g.restore();
+    }
+    g.fillStyle = color; g.beginPath(); g.arc(0, 0, .034, 0, 7); g.fill();
+  },
+  burung(g, color) { // a swallow, seen from below, on its way to the right
+    g.fillStyle = color; g.beginPath(); g.moveTo(.5, -.005);
+    g.bezierCurveTo(.44, -.05, .34, -.062, .2, -.05); g.bezierCurveTo(.13, -.17, -.02, -.3, -.24, -.37); g.bezierCurveTo(-.12, -.25, -.05, -.14, -.03, -.035);
+    g.bezierCurveTo(-.18, -.03, -.34, -.06, -.5, -.14); g.bezierCurveTo(-.42, -.06, -.34, -.015, -.24, .012); g.bezierCurveTo(-.33, .045, -.41, .09, -.47, .165); g.bezierCurveTo(-.32, .095, -.17, .065, -.02, .06);
+    g.bezierCurveTo(-.03, .16, -.09, .26, -.2, .37); g.bezierCurveTo(.01, .29, .15, .18, .21, .056); g.bezierCurveTo(.34, .055, .44, .04, .5, -.005); g.closePath(); g.fill();
+  },
+  bar(g, color) {
+    rim(g); for (const [x, tall] of [[-.33, .92], [-.02, .56], [.29, .76]]) { roundRect(g, x - .105, .46 - tall, .21, tall, .105); g.stroke(); g.fillStyle = color; g.fill(); }
+  },
+  piringan(g, color, accent) {
+    const ring = (r, fill, line, w) => { g.beginPath(); g.arc(0, 0, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = w; g.stroke(); } };
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; ring(.47, INK, color, .02); g.shadowColor = 'transparent';
+    for (const r of [.4, .345, .29, .235]) ring(r, null, 'rgba(255,255,255,.16)', .007);
+    ring(.17, accent); ring(.022, color);
+  },
+  kaset(g, color, accent) {
+    rim(g); roundRect(g, -.47, -.31, .94, .62, .075); g.stroke(); g.fillStyle = color; g.fill();
+    roundRect(g, -.38, -.235, .76, .18, .04); g.fillStyle = accent; g.fill();
+    g.fillStyle = INK; for (const x of [-.16, .16]) { g.beginPath(); g.arc(x, .06, .078, 0, 7); g.fill(); } g.fillRect(-.16, .018, .32, .084);
+    g.fillStyle = color; for (const x of [-.16, .16]) { g.beginPath(); g.arc(x, .06, .034, 0, 7); g.fill(); }
+    g.fillStyle = INK; g.beginPath(); g.moveTo(-.27, .312); g.lineTo(-.225, .2); g.lineTo(.225, .2); g.lineTo(.27, .312); g.closePath(); g.fill();
+  },
+  gelombang(g, color) {
+    const wave = (w, style) => { g.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 80, x = -.43 + t * .86, y = -Math.sin(t * Math.PI * 5) * .3 * Math.sin(t * Math.PI) ** .7; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineWidth = w; g.strokeStyle = style; g.stroke(); };
+    g.lineCap = g.lineJoin = 'round'; wave(.105, INK); wave(.075, color);
+  },
+};
+/** The dark line around a bright sticker, so that it reads on any picture. */
+const rim = g => { g.strokeStyle = INK; g.lineWidth = .03; g.lineJoin = 'round'; };
+/** A sticker as a small picture for its button. */
+export function stickerThumb(kind, accent, px = 120) {
+  const c = document.createElement('canvas'), tall = TALL[kind] ?? 1;
+  paintOver(c, { W: px, H: px, scale: 1, items: [{ kind, x: px / 2, y: px / 2, roll: 0, size: px * (tall < 1 ? .78 : .7), color: kind === 'burung' ? INK : '#ffffff' }], accent });
+  return c;
+}
+export function paintOver(cv, { W, H, scale, items, brand, accent }) {
   cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
   const g = cv.getContext('2d'); g.scale(scale, scale);
   if (brand) { g.save(); g.globalAlpha = .82; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14 * scale; brandMark(g, W, H - 42, 25, '#fff'); g.restore(); }
   for (const it of items) {
     const [w, h] = sizeOf(g, it), color = it.color ?? '#ffffff';
-    g.save(); g.translate(it.x, it.y); g.rotate(it.roll * Math.PI / 180);
+    g.save(); g.translate(it.x, it.y); g.rotate(it.roll * Math.PI / 180); if (it.flip) g.scale(-1, 1);
     if (it.kind === 'gambar') { if (it.img) { g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 34 * scale; g.shadowOffsetY = 12 * scale; g.drawImage(it.img, -w / 2, -h / 2, w, h); } }
-    else if (it.kind === 'kilau') { g.fillStyle = color; g.shadowColor = color; g.shadowBlur = it.size * .16 * scale; for (const [x, y, r] of [[-.1, .06, .4], [.3, -.28, .17], [.26, .32, .1]]) { const s = it.size * r, X = x * it.size, Y = y * it.size, n = s * .11; g.beginPath(); g.moveTo(X, Y - s); g.quadraticCurveTo(X + n, Y - n, X + s, Y); g.quadraticCurveTo(X + n, Y + n, X, Y + s); g.quadraticCurveTo(X - n, Y + n, X - s, Y); g.quadraticCurveTo(X - n, Y - n, X, Y - s); g.fill(); } }
+    else if (BUILT_IN[it.kind]) { g.save(); g.scale(it.size, it.size); BUILT_IN[it.kind](g, color, hex(accent ?? [80, 140, 200]), it.size * scale); g.restore(); }
     else if (DRAWN[it.kind]) { const [name, solid] = DRAWN[it.kind]; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = it.size * .1 * scale; g.shadowOffsetY = it.size * .03 * scale; glyph(g, name, 0, 0, it.size, color, solid); }
-    else if (it.kind === 'burung') { g.fillStyle = color; for (const [x, y, r, t] of [[-.28, .06, .2, -.12], [.02, -.12, .26, .1], [.33, .02, .16, -.05], [.12, .16, .12, .16]]) { const s = it.size * r; g.save(); g.translate(x * it.size, y * it.size); g.rotate(t); g.beginPath(); g.moveTo(0, s * .12); g.bezierCurveTo(-s * .2, -s * .36, -s * .6, -s * .5, -s, -s * .3); g.bezierCurveTo(-s * .62, -s * .32, -s * .3, -s * .1, -s * .07, s * .24); g.quadraticCurveTo(0, s * .3, s * .07, s * .24); g.bezierCurveTo(s * .3, -s * .1, s * .62, -s * .32, s, -s * .3); g.bezierCurveTo(s * .6, -s * .5, s * .2, -s * .36, 0, s * .12); g.fill(); g.restore(); } }
     else {
       const rows = it.text.split('\n'), step = it.size * 1.12, f = fontOf(it.font), cap = it.size * .72;
       g.font = capFont(f.name, it.weight, cap); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';

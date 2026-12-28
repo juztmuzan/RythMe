@@ -30,6 +30,7 @@ Problems in Electron, ffmpeg, yt-dlp or a package belong with those projects. Do
 - **Windows of the app** run with `contextIsolation` and `sandbox`, under a content security policy. Links to other sites open in your browser instead, and the windows only reach files through a fixed list of requests that the main process checks.
 - **The local server** that serves the interface listens on this PC only. A song is asked for by its id, never by path.
 - **The phone remote** is off until you turn it on. Every request needs a random 128-bit key from the QR code, and a new key is made each time.
+- **Sending a moving photo to a phone** opens an address of its own with its own key. It gives that one photo, takes no commands, and closes with the window that shows the code.
 - **youtubei.js**, which RythMe renews by itself, must be at least a week old, carry npm's provenance record of the project's own repository, match its SHA-512 checksum and pass a trial before it is used.
 - **yt-dlp** renews itself with its own updater, which checks the SHA-256 of the release.
 - **Each release** lists the SHA-256 code of the installer, so you can [check the file](docs/INSTALL.md#check-the-file).
@@ -37,5 +38,5 @@ Problems in Electron, ffmpeg, yt-dlp or a package belong with those projects. Do
 ## Known limits
 
 - The installer and the app are not code-signed.
-- The phone remote uses plain HTTP. Someone who can read the traffic of your network could read its key, so use it only on a network you trust.
+- The phone remote and sending a photo to a phone use plain HTTP. Someone who can read the traffic of your network could read the key, so use them only on a network you trust.
 - `library.json` is not encrypted. Anyone with access to your Windows account can read it.

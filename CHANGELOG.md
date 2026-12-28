@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0 (2026-12-28)
+
+Posters with stickers, layers and you in them, and photos that really move.
+
+- Stickers have a tool of their own in the poster. Make them from your photos: the background goes by itself, whether a person stands before it or it is of one colour, and circling, tapping or brushing puts right what the cut got wrong. They stay in your collection for the next poster. Six built-in ones are newly drawn, among them sound bars, a record, a cassette and a wave.
+- *Layers* in the poster: cards, stickers, texts and the person in your photo lie in one order. Drag them in the list, or use *To front* and *To back*, and a title goes behind a card or behind you. Glass cards show what lies under them.
+- A photo behind the poster is cut out at once, with a much sharper edge, and what is cut out is a layer you can move forward and back. It throws a soft shadow on the cards behind it. Without a person, a thing before a plain wall is cut out too.
+- What you choose on the poster has a corner to turn and size it by, and a small bar to touch it up, duplicate, flip, move it forward or back, or delete it.
+- *Save moving photo* in the poster makes a real moving photo. The JPG is a Motion Photo for Android, with the video inside it and the marks the albums of Samsung, vivo, iQOO, OPPO, realme and OnePlus look for, and the MOV saved next to it is the other half of a Live Photo for iPhones. The still is as sharp as a saved picture, up to 4K. Before, it was a plain video without sound.
+- *Send moving photo to phone*: scan the QR code with a phone on the same Wi-Fi and save the photo there, movement and all. Chat apps on a PC make photos anew and lose it. The code gives that one photo only, and stops working when the window is closed.
+
 ## 1.6.0 (2026-12-28)
 
 New glass.

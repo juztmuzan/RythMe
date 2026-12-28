@@ -35,7 +35,7 @@ test('every text has an English one', () => {
     for (const m of src.matchAll(/\bsay\('((?:[^'\\]|\\.)*)'/g)) if (!(plain(m[1]) in EN)) missing.push(`${f}: ${m[1]}`);
     for (const m of src.matchAll(/\bsay`/g)) { const key = templateKey(src, m.index + 4); if (!(key in EN)) missing.push(`${f}: ${key}`); }
   }
-  const html = read('renderer/index.html') + read('renderer/remote.html');
+  const html = read('renderer/index.html') + read('renderer/remote.html') + read('renderer/send.html');
   for (const m of html.matchAll(/data-say="([^"]+)"|\{\{(.+?)\}\}/g)) if (!((m[1] ?? m[2]) in EN)) missing.push(m[1] ?? m[2]);
   assert.deepEqual(missing, []);
 });
@@ -53,7 +53,7 @@ test('no text has two English ones', () => { // the later one would win everywhe
 test('English texts keep the same values, and fit where they are put', () => {
   const holes = s => [...new Set(s.match(/\{\d\}/g) ?? [])].sort().join();
   for (const [id, en] of Object.entries(EN)) for (const form of en.split('|')) assert.equal(holes(form), holes(id), id);
-  for (const m of read('renderer/remote.html').matchAll(/\{\{(.+?)\}\}/g)) assert.doesNotMatch(EN[m[1]], /['"<>&]/, m[1]); // it lands inside quotes there
+  for (const m of (read('renderer/remote.html') + read('renderer/send.html')).matchAll(/\{\{(.+?)\}\}/g)) assert.doesNotMatch(EN[m[1]], /['"<>&]/, m[1]); // it lands inside quotes there
 });
 
 test('picking the text', () => {

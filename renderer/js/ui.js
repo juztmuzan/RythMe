@@ -97,6 +97,7 @@ const P = {
   crop: 'M6 2v16h16M2 6h16v16',
   cards: 'M4 8h10v13H4zM8 4h12v13',
   sticker: 'M4 4h16v9l-7 7H4zM20 13h-7v7',
+  grip: 'M5 9h14M5 15h14', flip: 'M12 3v18M8.5 7v10H3zM15.5 7v10H21z', front: 'M12 14V4M8 7.5L12 3.5l4 4M4 14l8 5 8-5', behind: 'M12 3.5v10M8 10l4 4 4-4M4 14l8 5 8-5',
   resize: 'M8 3h8v18H8zM3 8v8M21 8v8',
   expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   shrink: 'M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7',

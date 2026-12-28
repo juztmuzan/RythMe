@@ -4,7 +4,8 @@ import { el, icon, iconBtn, sheet, toast, fmt, clamp, loadImage, bigger, savedTo
 import { fx } from './perf.mjs';
 import { slideLens } from './glasstabs.js';
 import { captureAudio } from './capture.js';
-import { finishVideo } from './videofile.js';
+import { asMov, finishVideo } from './videofile.js';
+import { motionJpeg, pairedMov } from './live-photo.mjs';
 import { say } from './i18n.js';
 
 const api = window.api;
@@ -244,6 +245,26 @@ export function fontPicker(value, onPick) {
 
 // ---- Saving ------------------------------------------------------------------------------
 export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'lagu';
+/** A moving photo that phones keep as one, from `still` (JPEG) and `video` (MP4) of the same moment. */
+export async function livePhoto(still, video, { width, height }) {
+  const own = { id: crypto.randomUUID().toUpperCase(), date: new Date() };
+  const jpg = motionJpeg(new Uint8Array(await still.arrayBuffer()), new Uint8Array(video), { ...own, width, height });
+  return { jpg, mov: pairedMov(new Uint8Array(await asMov(video)), own) };
+}
+/** Resolves to where it was saved. */
+export const saveLive = ({ jpg, mov }, name) => api.file.savePair(`${name}.MP.jpg`, jpg, mov, [{ name: say('Foto bergerak'), extensions: ['jpg'] }]);
+/** Show the code a phone gets it with. `onTaken` runs when a phone has it. */
+export async function sendLive({ jpg, mov }, name, onTaken) {
+  const { qr } = await api.send.start(`${name}.MP`, jpg, mov);
+  const status = el('p.remote-status', { textContent: say('Menunggu HP…'), attrs: { role: 'status' } });
+  const off = api.send.onTaken(() => { status.classList.add('on'); status.textContent = say('Fotonya sudah terkirim.'); onTaken(); });
+  sheet(say('Kirim ke HP'), el('div.qr-box', {},
+    el('img', { src: qr, alt: say('Kode QR untuk mengambil foto dari HP') }),
+    el('div.remote-how', {}, status,
+      el('ol', {}, ...[say('Sambungkan HP ke Wi-Fi yang sama dengan PC ini.'), say('Pindai kode ini dengan kamera HP.'), say('Pilih Simpan foto, lalu buka di galeri.')].map(t => el('li', {}, el('span', { textContent: t })))),
+      el('p.muted', { textContent: say('Kodenya hanya memberi foto ini, dan berhenti berlaku begitu jendela ini ditutup. Kalau Windows bertanya soal firewall, pilih Izinkan.') }))),
+  { wide: true, onClose: () => { off(); api.send.stop(); } });
+}
 const pngOf = canvas => new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('canvas'))), 'image/png'));
 export async function savePng(canvas, name) {
   const blob = await pngOf(canvas);
@@ -254,8 +275,9 @@ export async function copyPng(canvas) {
 }
 
 /** Record `canvas` as a video. draw(seconds) paints a frame and returns false when it is over.
- *  Sound (0-1) mixes in what the player plays. Resolves to true when the video was saved. */
-export async function recordVideo({ canvas, seconds, draw, volume = 1, sound = true, name, bitrate = 12_000_000, onProgress, prepare, message = say('Video disimpan.') }) {
+ *  Sound (0-1) mixes in what the player plays. Resolves to true when the video was saved.
+ *  `save` writes the finished video another way: ({ bytes, ext }) => where it is now, or null. */
+export async function recordVideo({ canvas, seconds, draw, volume = 1, sound = true, name, bitrate = 12_000_000, onProgress, prepare, message = say('Video disimpan.'), save = v => api.file.save(`${name}.${v.ext}`, v.bytes, [{ name: 'Video', extensions: [v.ext] }]) }) {
   let audio = null, ctx = null;
   // 720p: a smaller copy of the picture is what gets recorded.
   const even = v => 2 * Math.round(v * 360 / Math.min(canvas.width, canvas.height));
@@ -302,8 +324,7 @@ export async function recordVideo({ canvas, seconds, draw, volume = 1, sound = t
   if (failed) { onProgress(null); toast(say('Video gagal dibuat: ') + failed.message); return false; }
   if (state !== 'run') { onProgress(null); return false; }
   onProgress(1, say('Menyiapkan berkas video…'));
-  const { bytes, ext } = await finishVideo(chunks, mime);
-  const path = await api.file.save(`${name}.${ext}`, bytes, [{ name: 'Video', extensions: [ext] }]);
+  const path = await save(await finishVideo(chunks, mime));
   onProgress(null);
   savedToast(path, message);
   return !!path;

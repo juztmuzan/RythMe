@@ -6,41 +6,18 @@ import { player, playList, seek, play } from './player.js';
 import { el, icon, iconBtn, segmented, slider, toggle, toast, sheet, clamp, cover, loadImage } from './ui.js';
 import { PosterGL, corners } from './postergl.js';
 import { SHAPES, SHAPE_NAMES, LAYOUT_NAMES, GLASS, GLASS_NAMES, GRADES, GRADE_NAMES, LAMP_NAMES, CAST_NAMES, GROUND_NAMES, STYLES, BADGES, TEXT_STYLES, STICKERS,
-  arrange, keepIn, castColor, lampColor, paintGround, paintPerson, paintFace, paintOver, photoRoom, itemCorners } from './posterparts.js';
-import { studio, history, group, tiles, swatches, shapePic, loadFont, loadArt, palette, newCanvas, savePng, copyPng, recordVideo, tone, hex } from './studio.js';
+  arrange, keepIn, castColor, lampColor, paintGround, paintPerson, paintFace, paintOver, photoRoom, itemCorners, stickerThumb, stickerColor } from './posterparts.js';
+import { studio, history, group, tiles, swatches, shapePic, loadFont, loadArt, palette, newCanvas, savePng, copyPng, recordVideo, livePhoto, saveLive, sendLive, tone, hex } from './studio.js';
+import { PERSON, cardKey, itemKey, place, relay, step as stepLayer, tidy } from './layers.mjs';
+import { personIn, maskCanvas, standOut } from './person.js';
+import { bounds } from './cutout.mjs';
+import { editSticker, myStickers, stickerPic } from './sticker-edit.js';
+import { askRemove } from './download-ui.js';
 import { say, locale } from './i18n.js';
 
-const MAX_CARDS = 8;
+const MAX_CARDS = 8, MAX_STICKERS = 32;
 const any = list => list[Math.floor(Math.random() * list.length)];
 
-// ---- Cutting a person out ----------------------------------------------------------------
-let segmenterPromise = null;
-async function segmenter(mode) {
-  segmenterPromise ??= (async () => {
-    const { FilesetResolver, ImageSegmenter } = await import('../vendor/mediapipe/vision_bundle.mjs');
-    const files = await FilesetResolver.forVisionTasks('/vendor/mediapipe');
-    return ImageSegmenter.createFromOptions(files, {
-      baseOptions: { modelAssetPath: '/vendor/mediapipe/selfie_segmenter.tflite', delegate: 'GPU' },
-      runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false,
-    });
-  })().catch(e => { segmenterPromise = null; throw e; });
-  const seg = await segmenterPromise;
-  if (seg.__mode !== mode) { await seg.setOptions({ runningMode: mode }); seg.__mode = mode; }
-  return seg;
-}
-/** The person as a see-through mask; null when there is nobody. */
-function maskFrom(result, canvas) {
-  const m = result.confidenceMasks?.[0];
-  if (!m) return null;
-  const data = m.getAsFloat32Array();
-  canvas.width = m.width; canvas.height = m.height;
-  const g = canvas.getContext('2d'), img = g.createImageData(m.width, m.height);
-  let sum = 0;
-  for (let i = 0; i < data.length; i++) { const t = clamp((data[i] - .3) / .45, 0, 1), a = t * t * (3 - 2 * t); sum += a; img.data[i * 4 + 3] = a * 255; }
-  g.putImageData(img, 0, 0);
-  result.close?.();
-  return sum / data.length > .015 ? canvas : null;
-}
 /** The brightest small spots of a photo, for glints: [x, y] from 0 to 1. */
 function brightSpots(img) {
   const N = 36, c = newCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true });
@@ -70,15 +47,19 @@ export async function openPoster() {
   if (!pool.length) { toast(say('Putar atau sukai beberapa lagu dulu.')); return; }
 
   // ---- What the poster is. `o` holds only plain values, so that every step can be undone.
-  let o = { shape: 'story', style: 'konser', layout: '', glass: '', ground: '', base: null, light: {}, film: {}, cards: [], items: [], badge: 'logo', fresh: false, brand: true, seed: 1,
+  let o = { shape: 'story', style: 'konser', layout: '', glass: '', ground: '', base: null, light: {}, film: {}, cards: [], items: [], order: null, badge: 'logo', fresh: false, brand: true, seed: 1,
     photo: { x: 0, y: 0, zoom: 1, turn: 0, mirror: false, fit: false, dim: .3, blur: 0 }, cutout: true };
   const media = { kind: null, src: null, mask: null, maskCanvas: newCanvas(1, 1), spots: [] };
-  const arts = new Map(), pals = new Map(), pictures = new Map(); // pictures: the user's own stickers
+  const arts = new Map(), pals = new Map(), pictures = new Map(); // pictures: the user's own stickers, by id
   let sel = null, video = { seconds: 10, volume: 1, size: 1 }; // sel: { card } or { item }
   const size = () => SHAPES[o.shape];
+  const accent = () => { const p = pals.get(o.cards[0]?.id)?.[0]; return p ? tone(p.h, clamp(p.c, 30, 70), 58) : [80, 140, 200]; }; // the colour in a sticker
   const seedColor = () => pals.get(o.cards[0]?.id)?.[0] ?? { h: 265, c: 7, t: 40, rgb: [92, 95, 104] };
   const loadSongs = ids => Promise.all(ids.filter(id => !arts.has(id)).map(async id => { const a = await loadArt(songOf(id)?.thumb); arts.set(id, a); pals.set(id, palette(a)); }));
-  const layCards = () => { const [W, H] = size(), spots = arrange(o.layout, o.cards.length, W, H, { seed: o.seed, person: !!media.mask && o.cutout, photo: !!media.src }); o.cards = o.cards.map((c, i) => ({ id: c.id, at: c.at, over: c.over ?? false, ...spots[i] })); };
+  const layCards = () => { const [W, H] = size(), spots = arrange(o.layout, o.cards.length, W, H, { seed: o.seed, person: !!media.mask && o.cutout, photo: !!media.src }); o.cards = o.cards.map((c, i) => ({ id: c.id, at: c.at, ...spots[i] })); o.order = relay(order(), byHeight()); };
+  // What lies on what: one order for cards, stickers, texts and the person (layers.mjs).
+  const byHeight = () => [...o.cards].sort((a, b) => a.elev - b.elev).map(cardKey), order = () => tidy(o.order, byHeight(), o.items.map(itemKey));
+  const hasPerson = () => !!(media.src && o.cutout && media.mask), layers = () => order().filter(k => k !== PERSON || hasPerson());
   const startAt = (id, i) => ((i * .618 + .3333) % 1) * (songOf(id).duration || 200);
   const wear = name => { const [, layout, glass, ground, light, film] = STYLES[name]; o = { ...o, style: name, layout, glass, ground, base: null, light: { ...light }, film: { ...film } }; layCards(); };
   /** Up to n songs of a list, first those with a cover of their own: an album would give the same card again and again. */
@@ -90,7 +71,7 @@ export async function openPoster() {
   // ---- Undo
   let clean = JSON.stringify(o);
   const steps = history(() => JSON.stringify(o), async text => {
-    o = JSON.parse(text); if (sel?.card != null && !o.cards[sel.card]) sel = null; if (sel?.item != null && !o.items[sel.item]) sel = null;
+    o = JSON.parse(text); if (sel?.card != null && !o.cards[sel.card]) sel = null; if (sel?.item != null && !o.items[sel.item]) sel = null; if (sel?.person && !hasPerson()) sel = null;
     await loadSongs(o.cards.map(c => c.id)); touch('ground', 'over', 'person'); s.refresh();
   }), { note, step } = steps;
 
@@ -98,7 +79,7 @@ export async function openPoster() {
   const canvas = el('canvas.ed-canvas', { tabIndex: 0, attrs: { role: 'img', 'aria-label': say('Pratinjau poster. Tombol panah menggeser yang dipilih.') } });
   let gl;
   try { gl = new PosterGL(canvas); } catch (e) { toast(say('Poster butuh kartu grafis yang mendukung WebGL.')); console.warn(e); return; }
-  const buffers = { ground: newCanvas(1, 1), person: newCanvas(1, 1), over: newCanvas(1, 1), faces: new Map() };
+  const buffers = { ground: newCanvas(1, 1), person: newCanvas(1, 1), overs: [], faces: new Map() };
   const version = { ground: 0, person: 0, over: 0 }, done = {};
   let frame = 0, moving = false, recording = false, clockT = 0; // clockT: seconds into the motion, 0 for a still
   const touch = (...what) => { for (const w of what) version[w]++; if (!frame && !recording) frame = requestAnimationFrame(() => { frame = 0; paint(); }); };
@@ -110,8 +91,7 @@ export async function openPoster() {
     const fresh = (name, extra = '') => { const v = `${version[name]}|${scale}|${extra}`; if (mark[name] === v) return false; mark[name] = v; return true; };
     if (fresh('ground', live ? time : '')) paintGround(cache.ground, { W, H, scale, kind: o.ground, base: o.base, pal, art: arts.get(o.cards[0]?.id), photo, spots: o.cards });
     const person = photo && o.cutout && media.mask;
-    if (person && fresh('person', live ? time : '')) paintPerson(cache.person, { W, H, scale, photo, mask: media.mask });
-    if (fresh('over')) paintOver(cache.over, { W, H, scale, brand: o.brand, items: o.items.map(it => (it.kind === 'gambar' ? { ...it, img: pictures.get(it.pic) } : it)) });
+    if (person && fresh('person', live ? time : '')) { paintPerson(cache.person, { W, H, scale, photo, mask: media.mask }); if (!live || !cache.map) cache.map = shapeMap(cache.person, W, H); }
     const ease = Math.min(1, time / 1.2); // the float begins gently from the still
     const cards = o.cards.map((c, i) => {
       const song = songOf(c.id), k = clamp(c.w / 480 * scale * 1.5, .3, 2.2), at = Math.min((c.at + time) % (song.duration || 1e9), song.duration || 1e9), key = c.id;
@@ -123,16 +103,44 @@ export async function openPoster() {
       return { ...c, key, face, tint: tone(p.h, Math.min(p.c * 1.2, 60), 48), shadow: castColor(L.cast, seed),
         y: c.y + (Math.sin(time * 1.15 + w) - Math.sin(w)) * 11 * ease, yaw: c.yaw + Math.sin(time * .8 + w * 1.3) * 3.2 * ease, roll: c.roll + Math.sin(time * .62 + w) * .9 * ease };
     });
+    // Stickers and texts that lie together share one picture; the name at the bottom is on the last one.
+    const stack = [], runs = [], keys = order();
+    for (const k of keys) {
+      const card = cards.find(c => cardKey(c) === k), it = !card && o.items.find(x => itemKey(x) === k);
+      if (card) stack.push({ card }); else if (k === PERSON) { if (person) stack.push({ name: 'person', canvas: cache.person, version: mark.person, shadow: castColor(L.cast, seed) }); }
+      else if (stack.at(-1)?.items) stack.at(-1).items.push(it); else { runs.push({ items: [it] }); stack.push(runs.at(-1)); }
+    }
+    if (o.brand && !stack.at(-1)?.items) { runs.push({ items: [] }); stack.push(runs.at(-1)); }
+    runs.forEach((run, i) => {
+      const brand = o.brand && run === stack.at(-1), color = accent(), items = run.items.map(withPic), name = 'over' + i, want = JSON.stringify([W, H, scale, brand, color, run.items, items.map(it => it.img?.src)]);
+      const cv = cache.overs[i] ??= newCanvas(1, 1);
+      if (mark[name] !== want) { paintOver(cv, { W, H, scale, items, brand, accent: color }); mark[name] = want; }
+      Object.assign(run, { name, canvas: cv, version: want });
+    });
+    cache.overs.slice(runs.length).forEach((cv, i) => { cv.width = cv.height = 1; mark['over' + (runs.length + i)] = null; });
     // glints sit on the corners nearest the lamp and on bright spots of the photo, never on texts
     const spots = [], many = Math.round(F.glints * 12), words = o.items.map(it => itemCorners({ ...it, img: pictures.get(it.pic) }));
     const free = (x, y) => spots.every(s => Math.hypot(s.x - x, s.y - y) > 120) && !words.some(q => inside(q, x, y)) && x > 30 && y > 30 && x < W - 30 && y < H - 30;
     if (photo && !live) for (const [x, y, v] of media.spots) { const sx = Math.max(W / media.src.width, H / media.src.height); const X = W / 2 + (x - .5) * media.src.width * sx, Y = H / 2 + (y - .5) * media.src.height * sx; if (!o.photo.turn && !o.photo.mirror && !o.photo.fit && o.photo.zoom === 1 && free(X, Y)) spots.push({ x: X, y: Y, v }); }
-    for (const c of [...cards].sort((a, b) => b.elev - a.elev)) { const q = corners(c).sort((a, b) => (b[0] - a[0]) * (L.x || .2) + (b[1] - a[1]) * (L.y || -.6)); for (const [x, y] of q.slice(0, 2)) if (free(x, y) && !cards.some(d => d.elev > c.elev && inside(corners(d), x, y))) spots.push({ x: x + (c.x - x) * .035, y: y + (c.y - y) * .035 }); }
+    const high = c => keys.indexOf(cardKey(c));
+    const hidden = (c, x, y) => person && keys.indexOf(PERSON) > high(c) && onShape(cache.map, x, y);
+    for (const c of [...cards].sort((a, b) => high(b) - high(a))) { const q = corners(c).sort((a, b) => (b[0] - a[0]) * (L.x || .2) + (b[1] - a[1]) * (L.y || -.6)); for (const [x, y] of q.slice(0, 2)) if (free(x, y) && !hidden(c, x, y) && !cards.some(d => high(d) > high(c) && inside(corners(d), x, y))) spots.push({ x: x + (c.x - x) * .035, y: y + (c.y - y) * .035 }); }
     const glints = spots.slice(0, many).map((p, i) => ({ x: p.x, y: p.y, size: (1 + (i * .37 + .4) % 1) * 58, roll: 0, amount: (.55 + .45 * F.glints) * (1 - ease * .75 * (.5 + .5 * Math.sin(time * 2.1 + i * 2.4))) }));
     const [contrast, lift, gain, sat, temp] = GRADES[F.grade];
-    return { W, H, scale, seed: Math.floor(time * 12) % 97, ground: { canvas: cache.ground, version: mark.ground }, person: person ? { canvas: cache.person, version: mark.person } : null, over: { canvas: cache.over, version: mark.over }, cards, glints,
+    return { W, H, scale, seed: Math.floor(time * 12) % 97, ground: { canvas: cache.ground, version: mark.ground }, cards, layers: stack, glints,
       light: { ...L, lamp: lampColor(L.lamp, seed) }, glass: GLASS[o.glass], film: { ...F, contrast, lift, gain, sat, temp } };
   }
+  /** Where the person is, small: for clicks, the frame, and what they hide. */
+  const MAP = 1 / 8;
+  function shapeMap(from, W, H) {
+    const w = Math.round(W * MAP), h = Math.round(H * MAP), g = newCanvas(w, h).getContext('2d', { willReadFrequently: true });
+    g.drawImage(from, 0, 0, w, h);
+    const { data } = g.getImageData(0, 0, w, h), a = new Uint8Array(w * h);
+    for (let i = 0; i < a.length; i++) a[i] = data[i * 4 + 3];
+    return { w, h, a, canvas: g.canvas, box: bounds(a, w, h) ?? [0, 0, w, h] };
+  }
+  const personMap = () => { if (!buffers.map && hasPerson()) paint(); return buffers.map; };
+  const onShape = (map, x, y) => !!map && x >= 0 && y >= 0 && map.a[Math.floor(y * MAP) * map.w + Math.floor(x * MAP)] > 100;
   const previewScale = () => Math.min(1, 1500 / Math.max(...size()));
   function paint(scale = previewScale()) { if (gl.lost) return; gl.render(sceneAt(clockT, scale)); frameUi(); }
 
@@ -142,7 +150,7 @@ export async function openPoster() {
     const now = performance.now();
     if (media.kind !== 'video' || !o.cutout || now - lastMask < 60) return;
     lastMask = now;
-    try { media.mask = maskFrom((await segmenter('VIDEO')).segmentForVideo(media.src, now), media.maskCanvas); } catch { media.mask = null; }
+    try { const seen = await personIn(media.src, now); media.mask = seen && maskCanvas(seen, media.maskCanvas); } catch { media.mask = null; }
   }
   const modeBar = segmented([['gambar', say('Gambar')], ['video', 'Video']], 'gambar', v => (v === 'video' ? run() : halt()));
   function run() {
@@ -164,41 +172,69 @@ export async function openPoster() {
   const guides = [0, 1].map(() => document.createElementNS(ns, 'line')); let snap = [false, false]; // the middle lines, while something is dragged onto them
   wire.setAttribute('class', 'ed-wire'); wire.append(...guides, outline);
   const lampDot = el('button.ed-lamp', { hidden: true, title: say('Geser sumber cahaya'), attrs: { 'aria-label': say('Geser sumber cahaya') } }, icon('sun', { size: 18 }));
-  const stage = el('div.ed-frame', {}, canvas, wire, lampDot);
+  // A chosen text or sticker: a corner to turn and size it by, and what can be done with it.
+  const knob = el('button.ed-knob', { hidden: true, title: say('Tarik untuk memutar dan mengubah ukuran'), attrs: { 'aria-label': say('Tarik untuk memutar dan mengubah ukuran') } });
+  const act = (name, label, run) => iconBtn(name, label, run, { size: 19 });
+  const itemBar = el('div.ed-itembar', { hidden: true, attrs: { role: 'toolbar', 'aria-label': say('Yang dipilih') } },
+    act('edit', say('Rapikan stiker'), () => retouch(o.items[sel.item].pic)), act('copy', say('Gandakan'), () => { const it = o.items[sel.item], [W, H] = size(); addItem({ ...it, x: clamp(it.x + 50, 0, W), y: clamp(it.y + 70, 0, H) }, itemKey(it)); }),
+    act('flip', say('Balik'), () => set('items', sel.item, { flip: !o.items[sel.item].flip })), act('front', say('Ke depan'), () => restack(1)), act('behind', say('Ke belakang'), () => restack(-1)), act('trash', say('Hapus'), () => remove()));
+  const keyOf = x => (x?.card != null ? cardKey(o.cards[x.card]) : x?.item != null ? itemKey(o.items[x.item]) : x?.person ? PERSON : null);
+  const selOf = key => { const card = o.cards.findIndex(c => cardKey(c) === key), item = o.items.findIndex(it => itemKey(it) === key); return card >= 0 ? { card } : item >= 0 ? { item } : key === PERSON && hasPerson() ? { person: true } : null; };
+  const shapeOf = key => { const x = selOf(key), [W, H] = size(); if (x?.card != null) return corners(o.cards[x.card]); if (x?.item != null) return itemCorners(withPic(o.items[x.item])); const [a, b, w, h] = personMap()?.box.map(v => v / MAP) ?? [0, 0, W, H]; return [[a, b], [a + w, b], [a + w, b + h], [a, b + h]]; };
+  const meet = (a, b) => [0, 1].every(k => Math.min(...a.map(p => p[k])) < Math.max(...b.map(p => p[k])) && Math.min(...b.map(p => p[k])) < Math.max(...a.map(p => p[k])));
+  /** Take a new order of the visible layers. In front of all means in front of a person still to come, too. */
+  const reorder = (key, seen) => { const i = seen.indexOf(key); o.order = i === seen.length - 1 ? [...order().filter(k => k !== key), key] : place(order(), key, seen[i - 1] ?? null); change({}, true); frameUi(); };
+  const restack = by => { const key = keyOf(sel), own = shapeOf(key), now = layers(), next = stepLayer(now, key, by, k => meet(own, shapeOf(k))); if (next !== now) reorder(key, next); };
+  let held = false; // while something is dragged the bar is out of the way
+  const stage = el('div.ed-frame', {}, canvas, wire, lampDot, knob, itemBar);
   const inside = (q, x, y) => { let hit = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) hit = !hit; return hit; };
   const withPic = it => ({ ...it, img: pictures.get(it.pic) });
-  const shape = () => (sel?.card != null ? corners(o.cards[sel.card]) : sel?.item != null ? itemCorners(withPic(o.items[sel.item])) : null);
+  const shape = () => (sel ? shapeOf(keyOf(sel)) : null);
   function frameUi() {
     const [W, H] = size(), q = moving || recording ? null : shape(), box = { x: canvas.offsetLeft, y: canvas.offsetTop, w: canvas.offsetWidth, h: canvas.offsetHeight };
     Object.assign(wire.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' }); wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
     outline.setAttribute('points', q ? q.map(p => p.join()).join(' ') : ''); outline.setAttribute('stroke-width', 2.2 * W / (box.w || 1));
     guides.forEach((g, k) => { const on = snap[k] && !!q, a = on ? (k ? [0, H / 2, W, H / 2] : [W / 2, 0, W / 2, H]) : [0, 0, 0, 0]; ['x1', 'y1', 'x2', 'y2'].forEach((n, i) => g.setAttribute(n, a[i])); g.setAttribute('stroke-width', on ? 1.6 * W / (box.w || 1) : 0); });
+    const it = q && sel.item != null ? o.items[sel.item] : null;
+    knob.hidden = !it; itemBar.hidden = !it && !(q && sel.person);
+    if (!itemBar.hidden) {
+      const k = box.w / W, low = Math.max(...q.map(p => p[1])) * k, own = it?.kind === 'gambar' && mine.some(st => st.id === it.pic), [edit, copy, flip, front, behind, bin] = itemBar.children;
+      knob.style.left = clamp(box.x + q[2][0] * k, 14, stage.clientWidth - 14) + 'px'; knob.style.top = clamp(box.y + q[2][1] * k, 14, stage.clientHeight - 14) + 'px';
+      itemBar.classList.toggle('held', held); itemBar.classList.toggle('top', box.y + low > stage.clientHeight - 74);
+      edit.hidden = !own; flip.hidden = !it || it.kind === 'teks'; copy.hidden = bin.hidden = !it; const now = layers(), key = keyOf(sel); front.disabled = now.at(-1) === key; behind.disabled = now[0] === key;
+    }
     lampDot.hidden = s?.tool !== 'cahaya' || recording;
     lampDot.style.left = box.x + box.w * (.5 + o.light.x * .46) + 'px'; lampDot.style.top = box.y + box.h * (.5 + o.light.y * .46) + 'px';
   }
   const toScene = e => { const r = canvas.getBoundingClientRect(), [W, H] = size(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-  const drag = (e, move) => { const at = toScene(e), go = ev => move(...toScene(ev).map((v, i) => v - at[i]), ev.altKey), end = () => { removeEventListener('pointermove', go); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); snap = [false, false]; frameUi(); note(); }; addEventListener('pointermove', go); addEventListener('pointerup', end); addEventListener('pointercancel', end); };
+  /** `click` runs instead when the pointer stayed where it was. */
+  const drag = (e, move, click) => { const at = toScene(e); let far = !click; const go = ev => { far ||= Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 3; if (!far) return; held = true; move(...toScene(ev).map((v, i) => v - at[i]), ev.altKey); }, end = () => { held = false; removeEventListener('pointermove', go); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); snap = [false, false]; if (!far) click(); frameUi(); note(); }; addEventListener('pointermove', go); addEventListener('pointerup', end); addEventListener('pointercancel', end); };
+  /** Choose a layer and show its tool; the list of layers stays where it is. */
+  function choose(key) {
+    const before = keyOf(sel);
+    sel = selOf(key);
+    const tool = s.tool === 'lapisan' ? s.tool : sel?.card != null ? 'kartu' : sel?.item != null ? toolOf(o.items[sel.item]) : s.tool;
+    if (s.tool !== tool) s.show(tool); else if (before !== keyOf(sel)) s.refresh();
+    frameUi();
+  }
   canvas.addEventListener('pointerdown', e => {
     if (recording || e.button) return;
     if (moving) halt();
-    const [x, y] = toScene(e), item = o.items.findLastIndex(it => inside(itemCorners(withPic(it)), x, y));
-    const front = i => (media.mask && o.cutout && o.cards[i].over ? 1e4 : 0) + o.cards[i].elev;
-    const card = item >= 0 ? undefined : o.cards.map((c, i) => i).filter(i => inside(corners(o.cards[i]), x, y)).sort((a, b) => front(b) - front(a))[0];
-    const before = JSON.stringify(sel);
-    sel = item >= 0 ? { item } : card != null ? { card } : null;
-    if (sel) { const tool = sel.card != null ? 'kartu' : 'teks'; if (s.tool !== tool || before !== JSON.stringify(sel)) s.show(tool); } else if (before !== 'null') s.refresh();
-    frameUi();
-    if (sel) { const [list, i, what] = sel.card != null ? ['cards', sel.card, 'ground'] : ['items', sel.item, 'over'], from = o[list][i]; drag(e, (dx, dy, free) => {
+    // What is chosen can be dragged even where something lies on it; a click takes the uppermost.
+    const [x, y] = toScene(e), hits = layers().reverse().filter(k => (k === PERSON ? onShape(personMap(), x, y) : inside(shapeOf(k), x, y))), chosen = keyOf(sel), under = hits.includes(chosen) && hits[0] !== chosen;
+    const photo = media.src && s.tool === 'latar' && (hits[0] === PERSON || !hits.length); // here dragging moves the photo; a click still chooses
+    if (!under && !photo) choose(hits[0]);
+    if (sel && !sel.person && !photo) { const [list, i, what] = sel.card != null ? ['cards', sel.card, 'ground'] : ['items', sel.item, 'over'], from = o[list][i]; drag(e, (dx, dy, free) => {
       const [W, H] = size(), pull = (v, half, k) => { snap[k] = !free && Math.abs(v - half) < 14; return snap[k] ? half : v; };
-      o[list] = o[list].with(i, { ...o[list][i], x: clamp(pull(from.x + dx, W / 2, 0), 0, W), y: clamp(pull(from.y + dy, H / 2, 1), 0, H) }); touch(what === 'over' ? 'over' : 'ground'); }); }
-    else if (media.src && s.tool === 'latar') { const [W, H] = size(), room = photoRoom(media.src, o.photo, W, H), from = o.photo; drag(e, (dx, dy) => { const by = (d, r, half) => d / (o.photo.fit ? half : r || 1e9); o.photo = { ...o.photo, x: clamp(from.x + by(dx, room[0], W / 2), -1, 1), y: clamp(from.y + by(dy, room[1], H / 2), -1, 1) }; touch('ground', 'person'); }); }
+      o[list] = o[list].with(i, { ...o[list][i], x: clamp(pull(from.x + dx, W / 2, 0), 0, W), y: clamp(pull(from.y + dy, H / 2, 1), 0, H) }); touch(what === 'over' ? 'over' : 'ground'); }, under ? () => choose(hits[0]) : null); }
+    else if (photo) { const [W, H] = size(), room = photoRoom(media.src, o.photo, W, H), from = o.photo; drag(e, (dx, dy) => { const by = (d, r, half) => d / (o.photo.fit ? half : r || 1e9); o.photo = { ...o.photo, x: clamp(from.x + by(dx, room[0], W / 2), -1, 1), y: clamp(from.y + by(dy, room[1], H / 2), -1, 1) }; touch('ground', 'person'); }, () => choose(hits[0])); }
   });
   canvas.addEventListener('wheel', e => {
     if (recording) return;
     e.preventDefault();
     const k = Math.exp(-e.deltaY * .0011);
     if (sel?.card != null) set('cards', sel.card, { w: clamp(o.cards[sel.card].w * k, 160, 960) });
-    else if (sel?.item != null) set('items', sel.item, { size: clamp(o.items[sel.item].size * k, 24, 900) });
+    else if (sel?.item != null) set('items', sel.item, { size: clamp(o.items[sel.item].size * k, 24, sizeMost(o.items[sel.item])) });
     else if (media.src) { o.photo = { ...o.photo, zoom: clamp(o.photo.zoom * k, 1, 4) }; touch('ground', 'person'); step(); }
     s.refreshSoon?.();
   }, { passive: false });
@@ -208,6 +244,16 @@ export async function openPoster() {
     if (by) { e.preventDefault(); e.stopPropagation(); const k = e.shiftKey ? 40 : 10; set(list, i, { x: o[list][i].x + by[0] * k, y: o[list][i].y + by[1] * k }); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); }
   });
+  knob.addEventListener('pointerdown', e => {
+    if (e.button || sel?.item == null) return;
+    e.preventDefault();
+    const i = sel.item, from = o.items[i], start = toScene(e), polar = (x, y) => [Math.hypot(x - from.x, y - from.y), Math.atan2(y - from.y, x - from.x) * 180 / Math.PI], [r0, a0] = polar(...start);
+    drag(e, (dx, dy, free) => {
+      const [r, a] = polar(start[0] + dx, start[1] + dy), turned = ((from.roll + a - a0 + 540) % 360 + 360) % 360 - 180, near = Math.round(turned / 45) * 45;
+      o.items = o.items.with(i, { ...o.items[i], size: clamp(from.size * r / Math.max(1, r0), 24, sizeMost(from)), roll: !free && Math.abs(turned - near) < 4 ? near : turned }); touch('over'); s.refreshSoon?.();
+    });
+  });
+  knob.addEventListener('keydown', e => { const by = { ArrowLeft: [-5, 1], ArrowRight: [5, 1], ArrowUp: [0, 1.06], ArrowDown: [0, .94] }[e.key]; if (!by || sel?.item == null) return; e.preventDefault(); e.stopPropagation(); const it = o.items[sel.item]; set('items', sel.item, { roll: (it.roll + by[0] + 540) % 360 - 180, size: clamp(it.size * by[1], 24, sizeMost(it)) }); s.refreshSoon?.(); });
   lampDot.addEventListener('pointerdown', e => { const { x, y } = o.light, [W, H] = size(); e.preventDefault(); drag(e, (dx, dy) => { o.light = { ...o.light, x: clamp(x + dx / W / .46, -1, 1), y: clamp(y + dy / H / .46, -1, 1) }; touch(); }); });
   lampDot.addEventListener('keydown', e => { const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (by) { e.preventDefault(); o.light = { ...o.light, x: clamp(o.light.x + by[0] * .08, -1, 1), y: clamp(o.light.y + by[1] * .08, -1, 1) }; touch(); step(); } });
 
@@ -228,15 +274,15 @@ export async function openPoster() {
     try {
       small ??= { gl: new PosterGL(newCanvas(1, 1)), n: 0 };
       o = { ...o, items: [], brand: false }; Object.assign(o, typeof more === 'function' ? more(o) : more);
-      const [W] = size(), cache = { ground: newCanvas(1, 1), person: newCanvas(1, 1), over: newCanvas(1, 1), faces: (small.faces ??= new Map()) }, mark = {}, sc = sceneAt(0, W2 / W, cache, mark);
-      for (const k of ['ground', 'person', 'over']) if (sc[k]) sc[k].version = ++small.n;
+      const [W] = size(), cache = { ground: newCanvas(1, 1), person: newCanvas(1, 1), overs: [], faces: (small.faces ??= new Map()) }, mark = {}, sc = sceneAt(0, W2 / W, cache, mark);
+      for (const l of [sc.ground, ...sc.layers]) if (l.canvas) l.version = ++small.n;
       small.gl.render(sc);
       out.width = small.gl.canvas.width; out.height = small.gl.canvas.height; out.getContext('2d').drawImage(small.gl.canvas, 0, 0);
     } catch (e) { console.warn('thumb', e); }
     o = keep;
     return out;
   };
-  const styled = name => cur => { const [, layout, glass, ground, light, film] = STYLES[name], [W, H] = size(); return { layout, glass, ground, base: null, light, film, cards: arrange(layout, cur.cards.length, W, H, { seed: cur.seed, person: !!media.mask && cur.cutout, photo: !!media.src }).map((c, i) => ({ id: cur.cards[i].id, at: cur.cards[i].at, over: false, ...c })) }; };
+  const styled = name => cur => { const [, layout, glass, ground, light, film] = STYLES[name], [W, H] = size(); return { layout, glass, ground, base: null, light, film, order: null, cards: arrange(layout, cur.cards.length, W, H, { seed: cur.seed, person: !!media.mask && cur.cutout, photo: !!media.src }).map((c, i) => ({ id: cur.cards[i].id, at: cur.cards[i].at, ...c })) }; };
   /** An arrangement as a drawing of its cards. */
   const plan = name => {
     const [W, H] = size(), k = 150 / Math.max(W, H), c = newCanvas(W * k, H * k), g = c.getContext('2d'); g.scale(k, k); g.lineJoin = 'round';
@@ -246,7 +292,7 @@ export async function openPoster() {
 
   // ---- Own photo or video
   const fileInput = el('input', { type: 'file', hidden: true, on: { change: e => { useFile(e.target.files[0]); e.target.value = ''; } } });
-  const stickerInput = el('input', { type: 'file', accept: 'image/*', hidden: true, on: { change: async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const pic = `p${pictures.size}`; try { pictures.set(pic, await loadImage(URL.createObjectURL(f))); } catch { toast(say('Gambar itu tidak bisa dibuka.')); return; } addItem({ kind: 'gambar', pic, size: 380 }); } } });
+  const stickerInput = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, on: { change: e => { const files = [...e.target.files]; e.target.value = ''; newStickers(files); } } });
   const ask = kind => { fileInput.accept = kind + '/*'; fileInput.click(); };
   async function useFile(file) {
     if (!file) return;
@@ -262,17 +308,46 @@ export async function openPoster() {
     await cutOut(); layCards(); change({}, true);
     if (media.kind === 'video') run();
   }
-  const dropMedia = () => { media.src?.pause?.(); media.kind = media.src = media.mask = null; media.spots = []; };
+  const dropMedia = () => { media.src?.pause?.(); media.kind = media.src = media.mask = buffers.map = null; media.spots = []; };
   async function cutOut() {
     media.mask = null;
     if (!o.cutout || !media.src) return;
-    s.note(say('Mencari orang di foto…'));
+    s.note(say('Memotong orang dari fotonya…'));
     try {
-      if (media.kind === 'image') media.mask = maskFrom((await segmenter('IMAGE')).segment(media.src), media.maskCanvas); else { lastMask = 0; await videoMask(); }
-      s.note(media.mask ? say('Kamu berdiri di depan kartu.') : say('Tidak ada orang yang terlihat di sana.'));
+      if (media.kind === 'image') media.mask = await standOut(media.src); else { lastMask = 0; await videoMask(); }
+      s.note(!media.mask ? say('Tidak ada orang atau objek yang bisa dipotong di sana.') : media.mask.person === false ? say('Objeknya terpotong. Atur maju mundurnya di Lapisan.') : say('Orangnya terpotong. Atur maju mundurnya di Lapisan.'));
     } catch (e) { s.note(say('Pemotong latar tidak tersedia: ') + e.message); }
   }
-  const addItem = more => { const [W, H] = size(); o.items = [...o.items, { x: W / 2, y: H * .16, roll: 0, color: '#ffffff', ...more }]; sel = { item: o.items.length - 1 }; change({}, false); s.show('teks'); };
+  const toolOf = it => (it.kind === 'teks' ? 'teks' : 'stiker'), sizeMost = it => (it.kind === 'teks' ? 420 : 1024), stickers = () => o.items.filter(it => it.kind !== 'teks').length;
+  let made = 0;
+  /** In front of everything, or right in front of `on`. */
+  const addItem = (more, on) => {
+    const [W, H] = size(), it = { x: W / 2, y: H * .16, roll: 0, color: '#ffffff', ...more, id: ++made };
+    if (it.kind !== 'teks' && stickers() >= MAX_STICKERS) { toast(say('Stiker sudah penuh. Hapus satu dulu.')); return; }
+    o.items = [...o.items, it]; o.order = on ? place(order(), itemKey(it), on) : order(); sel = { item: o.items.length - 1 }; change({}); s.show(toolOf(it)); frameUi();
+  };
+  /** A sticker lands in the middle, the next one a little beside it. */
+  const addSticker = more => { const [W, H] = size(), k = stickers() % 5; addItem({ size: 256, x: W / 2 + (k - (k ? 2.5 : 0)) * 46, y: H / 2 + (k ? (k % 2 ? -1 : 1) * 70 : 0), ...more }); };
+
+  // ---- The user's own stickers
+  let mine = [];
+  const loadMine = () => myStickers().then(list => { mine = list; }, e => console.warn('stickers', e));
+  const refreshMine = async () => { await loadMine(); if (s?.tool === 'stiker') s.refresh(); };
+  const useMine = async st => { try { if (!pictures.has(st.id)) pictures.set(st.id, await loadImage(stickerPic(st))); } catch { toast(say('Stiker ini tidak terbaca.')); return; } addSticker({ kind: 'gambar', pic: st.id, size: 380 }); };
+  async function newStickers(files) {
+    for (const [i, file] of files.entries()) { const st = await editSticker({ file, place: files.length > 1 ? ` · ${i + 1}/${files.length}` : '' }); if (st) { await loadMine(); await useMine(st); } }
+  }
+  async function retouch(id) {
+    const st = await editSticker({ sticker: mine.find(m => m.id === id) ?? { id, at: 0 } });
+    if (!st) return;
+    try { pictures.set(id, await loadImage(stickerPic(st))); } catch (e) { console.warn('sticker', e); }
+    touch('over'); refreshMine();
+  }
+  const throwAway = st => askRemove(say('Hapus stiker ini?'), say('Stikernya hilang dari koleksi dan dari poster ini.'), async () => {
+    try { await api.stickers.remove(st.id); } catch (e) { toast(e.message); return; }
+    if (o.items.some(it => it.pic === st.id)) { sel = null; o.items = o.items.filter(it => it.pic !== st.id); change({}); }
+    refreshMine();
+  });
 
   /** Titles for a poster, with how each is written. */
   const headings = () => {
@@ -349,10 +424,10 @@ export async function openPoster() {
           el('div.ed-picked', {}, cover(songOf(c.id).thumb), el('span', {}, el('b', { textContent: songOf(c.id).title }), el('small', { textContent: songOf(c.id).artist })), el('button.pill', { textContent: say('Selesai'), on: { click: () => { sel = null; frameUi(); s.refresh(); } } })),
           one(say('Lebar'), 'w', 160, 960, v => Math.round(v)), one(say('Putar##miring'), 'roll', -45, 45), one(say('Hadap samping'), 'yaw', -60, 60), one(say('Hadap atas'), 'pitch', -60, 60), one(say('Melayang'), 'elev', 0, 240, v => Math.round(v)),
           slider(say('Detik lagu'), { min: 0, max: dur, step: 1, value: c.at, format: v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`, onInput: v => set('cards', i, { at: v }) }),
-          media.mask ? toggle(say('Di depan orang'), c.over, v => set('cards', i, { over: v })) : null,
+          media.mask ? toggle(say('Di depan orang'), order().indexOf(cardKey(c)) > order().indexOf(PERSON), v => { const key = cardKey(c), rest = order().filter(k => k !== key), at = rest.indexOf(PERSON); change({ order: rest.toSpliced(v ? at + 1 : at, 0, key) }); }) : null,
           el('div.ed-buttons', {},
-            el('button.pill', { textContent: say('Ke belakang'), on: { click: () => { set('cards', i, { elev: Math.max(0, Math.min(...o.cards.map(x => x.elev)) - 12) }); s.refresh(); } } }),
-            el('button.pill', { textContent: say('Ke depan'), on: { click: () => { set('cards', i, { elev: Math.min(240, Math.max(...o.cards.map(x => x.elev)) + 12) }); s.refresh(); } } }),
+            el('button.pill', { textContent: say('Ke belakang'), disabled: layers()[0] === cardKey(c), on: { click: () => restack(-1) } }),
+            el('button.pill', { textContent: say('Ke depan'), disabled: layers().at(-1) === cardKey(c), on: { click: () => restack(1) } }),
             el('button.pill', { textContent: say('Luruskan'), on: { click: () => { set('cards', i, { roll: 0, yaw: 0, pitch: 0 }); s.refresh(); } } }),
             el('button.pill', { textContent: say('Hapus'), on: { click: remove } })),
         ];
@@ -360,7 +435,7 @@ export async function openPoster() {
       return [
         group(say('Susunan'), tiles(LAYOUT_NAMES.map(([v, n]) => [v, n, plan(v)]), o.layout, v => { o.layout = v; layCards(); change({}); }, { cls: 'three.plan', label: say('Susunan') }),
           el('button.pill.full', { on: { click: () => { o.seed = Math.random() * 100; layCards(); const [W, H] = size(); o.cards = o.cards.map(c => keepIn({ ...c, x: c.x + (Math.random() - .5) * W * .1, y: c.y + (Math.random() - .5) * H * .07, roll: c.roll + (Math.random() - .5) * 14, yaw: c.yaw + (Math.random() - .5) * 16 }, W, H, 26, 84)); change({}); } } }, icon('shuffle', { size: 16 }), say('Geser acak'))),
-        group(say('Jenis kaca'), tiles(GLASS_NAMES.map(([v, n]) => [v, n, thumb(cur => ({ glass: v, ground: cur.ground === 'polos' ? 'kabut' : cur.ground, cards: [{ ...cur.cards[0], x: size()[0] / 2, y: size()[1] / 2, w: 760, roll: -5, yaw: 14, pitch: 0, elev: 90, over: true }] }), 180)]), o.glass, v => change({ glass: v }), { cls: 'three', label: say('Jenis kaca') })),
+        group(say('Jenis kaca'), tiles(GLASS_NAMES.map(([v, n]) => [v, n, thumb(cur => ({ glass: v, ground: cur.ground === 'polos' ? 'kabut' : cur.ground, cards: [{ ...cur.cards[0], x: size()[0] / 2, y: size()[1] / 2, w: 760, roll: -5, yaw: 14, pitch: 0, elev: 90 }], order: [PERSON, cardKey(cur.cards[0])] }), 180)]), o.glass, v => change({ glass: v }), { cls: 'three', label: say('Jenis kaca') })),
         group(say('Tanda di atas kartu'), segmented(BADGES, o.badge, v => change({ badge: v }))),
         toggle(say('Label "Baru keluar"'), o.fresh, v => change({ fresh: v })),
         el('p.ed-hint', { textContent: say('Klik kartu di gambar untuk menggeser, memiringkan, atau menghapusnya. Roda tetikus mengubah ukurannya.') }),
@@ -371,7 +446,7 @@ export async function openPoster() {
         el('button.pill', { on: { click: () => ask('image') } }, icon('image', { size: 16 }), say('Pilih foto')), el('button.pill', { on: { click: () => ask('video') } }, icon('video', { size: 16 }), say('Pilih video')),
         media.src ? el('button.pill', { textContent: say('Lepas'), on: { click: () => { halt(); dropMedia(); layCards(); change({}, true); } } }) : null)),
       media.src ? [
-        toggle(say('Potong orang dari latar'), o.cutout, async v => { o.cutout = v; await cutOut(); layCards(); change({}); }, say('Kamu berdiri di depan kartu lagu.')),
+        toggle(say('Potong orang dari latar'), o.cutout, async v => { o.cutout = v; await cutOut(); layCards(); change({}); }, say('Jadi satu lapisan sendiri, di depan atau di belakang kartu.')),
         segmented([[false, say('Penuhi gambar')], [true, say('Tampil utuh')]], o.photo.fit, v => { o.photo = { ...o.photo, fit: v }; change({}); }),
         range(say('Perbesar'), 'photo', 'zoom', { min: 1, max: 4 }), range(say('Redupkan'), 'photo', 'dim'), range(say('Kabur'), 'photo', 'blur', { max: 40, step: 1, format: v => String(v) }),
         el('div.ed-buttons', {}, el('button.pill', { textContent: say('Cerminkan'), on: { click: () => { o.photo = { ...o.photo, mirror: !o.photo.mirror }; change({}); } } }), el('button.pill', { textContent: say('Putar 90°'), on: { click: () => { o.photo = { ...o.photo, turn: (o.photo.turn + 90) % 360 }; change({}); } } })),
@@ -391,7 +466,7 @@ export async function openPoster() {
       group(say('Efek'), range(say('Pendar'), 'film', 'bloom'), range(say('Kilau'), 'film', 'glints'), range(say('Suar lensa'), 'film', 'flare'), range(say('Bintik film'), 'film', 'grain'), range(say('Tepi gelap'), 'film', 'vignette')),
     ],
     teks() {
-      const it = o.items[sel?.item], i = sel?.item;
+      const i = sel?.item, it = o.items[i]?.kind === 'teks' ? o.items[i] : null;
       const add = [
         group(say('Judul siap pakai'), el('div.ed-buttons', {}, headings().map(([text, v]) => el('button.pill.small', { textContent: text, on: { click: async () => {
           const [, , font, weight] = TEXT_STYLES.find(x => x[0] === v), [W, H] = size(); await loadFont(font);
@@ -399,41 +474,86 @@ export async function openPoster() {
           addItem({ ...it, size: Math.min(190, 150 * W * .8 / wide), y: H * .1 });
         } } })))),
         group(say('Tambah tulisan'), el('div.ed-words', {}, TEXT_STYLES.map(([v, n, font, weight]) => { loadFont(font); return el('button.ed-word.w-' + v, { style: `font-family:'${font}';font-weight:${weight}`, on: { click: async () => { await loadFont(font); addItem({ kind: 'teks', style: v, font, weight, text: say('Tulisanmu'), size: 120 }); } } }, el('span', { textContent: n })); }))),
-        group(say('Stiker'), el('div.ed-buttons', {}, STICKERS.map(([v, n]) => el('button.pill', { textContent: n, on: { click: () => addItem({ kind: v, size: v === 'kilau' || v === 'burung' ? 300 : 200 }) } })), el('button.pill', { on: { click: () => stickerInput.click() } }, icon('plus', { size: 15 }), say('Gambar sendiri')))),
         toggle(say('Nama RythMe di bawah'), o.brand, v => change({ brand: v })),
       ];
       if (!it) return add;
-      const area = it.kind === 'teks' ? el('textarea.input.ed-text', { value: it.text, rows: 2, maxLength: 160, attrs: { 'aria-label': say('Tulisan') }, on: { input: e => set('items', i, { text: e.target.value }), focus: e => { if (e.target.value === say('Tulisanmu')) e.target.select(); } } }) : null;
+      const area = el('textarea.input.ed-text', { value: it.text, rows: 2, maxLength: 160, attrs: { 'aria-label': say('Tulisan') }, on: { input: e => set('items', i, { text: e.target.value }), focus: e => { if (e.target.value === say('Tulisanmu')) e.target.select(); } } });
       return [
-        area, area ? segmentedWrap(TEXT_STYLES.map(([v, n]) => [v, n]), it.style, async v => { const [, , font, weight] = TEXT_STYLES.find(x => x[0] === v); await loadFont(font); set('items', i, { style: v, font, weight }); }) : null,
-        slider(say('Ukuran'), { min: 24, max: it.kind === 'teks' ? 420 : 900, step: 1, value: it.size, format: v => Math.round(v), onInput: v => set('items', i, { size: v }) }),
-        slider(say('Putar##miring'), { min: -180, max: 180, step: 1, value: it.roll, format: degrees, onInput: v => set('items', i, { roll: v }) }),
-        it.kind !== 'gambar' ? group(say('Warna'), swatches([[255, 255, 255], [17, 17, 20], ...(pals.get(o.cards[0].id) ?? []).slice(0, 4).map(p => tone(p.h, Math.min(p.c, 55), 82))], it.color, v => set('items', i, { color: v }))) : null,
-        el('div.ed-buttons', {},
-          el('button.pill', { textContent: say('Ke tengah'), on: { click: () => set('items', i, { x: size()[0] / 2 }) } }),
-          el('button.pill', { textContent: say('Gandakan'), on: { click: () => { addItem({ ...o.items[i], x: clamp(o.items[i].x + 50, 0, size()[0]), y: clamp(o.items[i].y + 70, 0, size()[1]) }); } } }),
-          el('button.pill', { textContent: say('Hapus'), on: { click: remove } }), el('button.pill', { textContent: say('Selesai'), on: { click: () => { sel = null; frameUi(); s.refresh(); } } })),
+        area, segmentedWrap(TEXT_STYLES.map(([v, n]) => [v, n]), it.style, async v => { const [, , font, weight] = TEXT_STYLES.find(x => x[0] === v); await loadFont(font); set('items', i, { style: v, font, weight }); }),
+        ...itemTools(i),
       ];
+    },
+    stiker() {
+      const i = sel?.item, it = o.items[i] && o.items[i].kind !== 'teks' ? o.items[i] : null, n = stickers(), full = n >= MAX_STICKERS;
+      return [
+        el('div.ed-row', {}, el('span.ed-count', { textContent: say`${n} dari ${MAX_STICKERS}` }), el('button.pill', { disabled: full, on: { click: () => stickerInput.click() } }, icon('plus', { size: 15 }), say('Tambah stiker'))),
+        it ? itemTools(i) : n ? el('p.ed-hint', { textContent: say('Klik stiker di gambar untuk mengubahnya.') }) : null,
+        group(say('Bawaan##stiker'), el('div.stk-grid', {}, STICKERS.map(([v, name]) => el('button.stk-tile' + (v === 'burung' ? '.pale' : ''), { disabled: full, on: { click: () => addSticker({ kind: v, color: stickerColor(v) }) } }, el('span.stk-pic', {}, stickerThumb(v, accent())), el('span.ed-name', { textContent: name }))))),
+        group(say('Stiker kamu'), mine.length ? el('div.stk-grid', {}, mine.map((st, k) => el('div.stk-tile', {}, el('button.stk-pic', { disabled: full, attrs: { 'aria-label': say`Pakai stiker ${k + 1}` }, on: { click: () => useMine(st) } }, el('img', { src: stickerPic(st), alt: '', loading: 'lazy' })),
+          el('span.stk-acts', {}, iconBtn('edit', say('Rapikan stiker'), () => retouch(st.id), { size: 15 }), iconBtn('trash', say('Hapus stiker'), () => throwAway(st), { size: 15 }))))) : el('p.ed-hint', { textContent: say('Belum ada stiker. Tambahkan dari fotomu; latarnya dihapus otomatis.') })),
+      ];
+    },
+    lapisan() {
+      const list = el('div.lay-list', { attrs: { role: 'group', 'aria-label': say('Lapisan') } }), seen = layers().reverse(); // the uppermost first
+      const about = key => {
+        const x = selOf(key), it = o.items[x?.item];
+        if (x?.card != null) { const t = songOf(o.cards[x.card].id); return [cover(t.thumb), t.title, say('Kartu')]; }
+        if (!it) { const { canvas: small, box: [bx, by, bw, bh] } = personMap(), k = 80 / Math.max(bw, bh), pic = newCanvas(80, 80); pic.getContext('2d').drawImage(small, bx, by, bw, bh, 40 - bw * k / 2, 40 - bh * k / 2, bw * k, bh * k); return [pic, media.mask.person === false ? say('Objek di foto') : say('Orang di foto'), say('Latar##poster')]; }
+        if (it.kind === 'teks') return [el('b', { textContent: 'Aa' }), it.text.trim() || say('Tulisan'), say('Teks')];
+        return [it.kind === 'gambar' ? el('img', { src: pictures.get(it.pic)?.src ?? '', alt: '' }) : stickerThumb(it.kind, accent(), 84), it.kind === 'gambar' ? say('Stiker kamu') : STICKERS.find(x => x[0] === it.kind)[1], say('Stiker')];
+      };
+      const move = (i, to) => { if (to < 0 || to >= seen.length || to === i) return; const key = seen[i]; reorder(key, seen.toSpliced(i, 1).toSpliced(to, 0, key).reverse()); return key; };
+      const focus = key => stage.closest('.ed').querySelector(`.lay-row[data-key="${CSS.escape(key)}"]`)?.focus();
+      list.append(...seen.map((key, i) => {
+        const [pic, name, kind] = about(key), on = key === keyOf(sel);
+        const row = el('button.lay-row' + (on ? '.on' : ''), { attrs: { 'data-key': key, 'aria-pressed': String(on), 'aria-label': say`${name}, ${kind}, lapisan ${i + 1} dari ${seen.length}. Panah atas dan bawah memindahkan.` } },
+          el('span.lay-pic', {}, pic), el('span', {}, el('b', { textContent: name }), el('small', { textContent: kind })), icon('grip', { size: 18 }));
+        row.addEventListener('keydown', e => { const by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!by) return; e.preventDefault(); e.stopPropagation(); const moved = move(i, i + by); if (moved) focus(moved); });
+        row.addEventListener('pointerdown', e => {
+          if (e.button) return;
+          row.setPointerCapture(e.pointerId);
+          const scroller = row.closest('.ed-panel'), y0 = e.clientY + scroller.scrollTop, high = list.children[1] ? list.children[1].offsetTop - list.children[0].offsetTop : 1; let to = i, held = false;
+          const go = ev => { const dy = ev.clientY + scroller.scrollTop - y0; if (!held && Math.abs(dy) < 5) return; held = true; row.classList.add('held'); row.style.translate = `0 ${dy}px`; to = clamp(Math.round(i + dy / high), 0, seen.length - 1); [...list.children].forEach((n, k) => { if (n !== row) n.style.translate = k > i && k <= to ? `0 ${-high}px` : k < i && k >= to ? `0 ${high}px` : ''; }); };
+          const end = ev => { row.removeEventListener('pointermove', go); row.removeEventListener('pointerup', end); row.removeEventListener('pointercancel', end); row.classList.remove('held'); for (const n of list.children) n.style.translate = ''; if (held && ev.type === 'pointerup') { row.dataset.moved = '1'; move(i, to); } };
+          row.addEventListener('pointermove', go); row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
+        });
+        row.addEventListener('click', () => { if (row.dataset.moved) { delete row.dataset.moved; return; } choose(key); focus(key); });
+        return row;
+      }));
+      return [el('p.ed-hint', { textContent: say('Seret untuk mengatur urutan. Yang paling atas di daftar tampil paling depan di gambar.') }), list];
     },
     ukuran: () => [
       tiles(SHAPE_NAMES.map(([v, n]) => [v, n, shapePic(...SHAPES[v])]), o.shape, v => { const [w0, h0] = size(); o.shape = v; layCards(); sel = null; const [W, H] = size(); o.items = o.items.map(it => ({ ...it, x: it.x / w0 * W, y: it.y / h0 * H })); change({}); }, { cls: 'three', label: say('Bentuk') }),
       group(say('Ketajaman gambar'), segmented([[1, say('Tajam')], [4 / 3, 'HD'], [2, '4K']], video.size, v => { video.size = v; })),
       group(say('Video'), segmented([[8, say('8 dtk')], [10, say('10 dtk')], [15, say('15 dtk')], [30, say('30 dtk')]], video.seconds, v => { video.seconds = v; }), slider(say('Volume'), { min: 0, max: 1, step: .01, value: video.volume, format: percent, onInput: v => { video.volume = v; } })),
       el('button.pill.full', { on: { click: () => film3(false) } }, icon('sparkles', { size: 16 }), say('Simpan foto bergerak (3 detik)')),
+      el('button.pill.full', { on: { click: () => film3(false, true) } }, icon('phone', { size: 16 }), say('Kirim foto bergerak ke HP')),
+      el('p.ed-hint', { textContent: say('Tersimpan sebagai foto (JPG) dan video (MOV). Android cukup fotonya; iPhone butuh keduanya sekaligus.') }),
     ],
   };
+  /** What a chosen text and a chosen sticker have in common. */
+  const itemTools = i => { const it = o.items[i]; return [
+    slider(say('Ukuran'), { min: 24, max: sizeMost(it), step: 1, value: it.size, format: v => Math.round(v), onInput: v => { set('items', i, { size: v }); frameUi(); } }),
+    slider(say('Putar##miring'), { min: -180, max: 180, step: 1, value: it.roll, format: degrees, onInput: v => { set('items', i, { roll: v }); frameUi(); } }),
+    it.kind !== 'gambar' ? group(say('Warna'), swatches([[255, 255, 255], [17, 17, 20], ...(pals.get(o.cards[0].id) ?? []).slice(0, 4).map(p => tone(p.h, Math.min(p.c, 55), 82))], it.color, v => set('items', i, { color: v }))) : null,
+    el('div.ed-buttons', {}, el('button.pill', { textContent: say('Ke tengah'), on: { click: () => set('items', i, { x: size()[0] / 2 }) } }), el('button.pill', { textContent: say('Selesai'), on: { click: () => { sel = null; frameUi(); s.refresh(); } } })),
+  ]; };
   const swatches2 = (list, value, onPick) => { const box = el('div.ed-lamps', { attrs: { role: 'radiogroup' } }); box.append(...list.map(([v, n, c]) => el('button.ed-lampc' + (c ? '' : '.bare') + (v === value ? '.on' : ''), { attrs: { role: 'radio', 'aria-checked': String(v === value) }, on: { click: e => { for (const b of box.children) { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); } onPick(v); } } }, c ? el('i', { style: `background:${c}` }) : null, el('span', { textContent: n })))); return box; };
   const segmentedWrap = (list, value, onPick) => swatches2(list.map(([v, n]) => [v, n]), value, onPick);
 
   // ---- Saving
   const bigScale = () => Math.min(video.size, 4096 / Math.max(...size()));
   async function still(then) { halt(); sel = null; note(); recording = true; try { paint(bigScale()); await then(canvas); clean = JSON.stringify(o); } catch (e) { toast(say('Gambar gagal dibuat: ') + e.message); } recording = false; touch('ground', 'over', 'person'); s.refresh(); }
-  async function film3(withSound) {
+  /** With sound a video, without a moving photo: to a file, or `toPhone`. */
+  async function film3(withSound, toPhone = false) {
     if (recording) return;
     halt(); sel = null; note(); recording = true; stage.closest('.ed').classList.add('recording'); s.refresh();
     const scale = Math.min(1, 1920 / Math.max(...size())) * (video.size > 1 && withSound ? 4 / 3 : 1), seconds = withSound ? video.seconds : 3;
-    clockT = 0; paint(scale);
-    let ok = false, stopMask = false;
+    // The moving photo starts from its still, which is as sharp as a saved picture.
+    let still = null, live = null, ok = false, stopMask = false;
+    clockT = 0;
+    if (!withSound) { paint(bigScale()); const { width, height } = canvas; still = { width, height, blob: await new Promise(r => canvas.toBlob(r, 'image/jpeg', .95)) }; }
+    paint(scale);
     if (media.kind === 'video') (async () => { while (!stopMask && canvas.isConnected) { await videoMask(); await new Promise(r => setTimeout(r, 30)); } })();
     try {
       ok = await recordVideo({
@@ -446,7 +566,13 @@ export async function openPoster() {
           play(); await new Promise(r => setTimeout(r, 600));
         },
         draw: t => { clockT = t; paint(scale); },
+        ...(withSound ? {} : { save: async ({ bytes, ext }) => {
+          if (ext !== 'mp4' || !still.blob) throw new Error(say('PC ini tidak bisa merekam MP4.'));
+          live = await livePhoto(still.blob, bytes, still);
+          return toPhone ? null : saveLive(live, say('poster-rythme-bergerak'));
+        } }),
       });
+      if (toPhone && live) { const sent = JSON.stringify(o); await sendLive(live, say('poster-rythme-bergerak'), () => { clean = sent; }).catch(e => toast(e.message)); }
     } catch (e) { s.busy(null); toast(say('Video gagal dibuat: ') + e.message); }
     stopMask = true; recording = false; clockT = 0; if (ok) clean = JSON.stringify(o);
     stage.closest('.ed')?.classList.remove('recording');
@@ -456,11 +582,11 @@ export async function openPoster() {
   // ---- Window
   const hint = el('span.ed-note', { attrs: { role: 'status' } });
   let s = null;
-  await Promise.all([loadSongs(o.cards.map(c => c.id)), document.fonts.load("650 40px 'Plus Jakarta Sans'")]);
+  await Promise.all([loadMine(), loadSongs(o.cards.map(c => c.id)), document.fonts.load("650 40px 'Plus Jakarta Sans'")]);
   s = studio(say('Poster lagu'), {
     stage, art: songOf(o.cards[0].id).thumb, steps, bar: [modeBar, hint, fileInput, stickerInput],
     tools: [['gaya', 'sparkles', say('Gaya'), tools.gaya], ['lagu', 'music', say('Lagu'), tools.lagu], ['kartu', 'cards', say('Kartu'), tools.kartu], ['latar', 'image', say('Latar##poster'), tools.latar],
-      ['cahaya', 'sun', say('Cahaya'), tools.cahaya], ['film', 'palette', 'Film', tools.film], ['teks', 'text', say('Teks'), tools.teks], ['ukuran', 'resize', say('Hasil'), tools.ukuran]],
+      ['cahaya', 'sun', say('Cahaya'), tools.cahaya], ['film', 'palette', 'Film', tools.film], ['teks', 'text', say('Teks'), tools.teks], ['stiker', 'sticker', say('Stiker'), tools.stiker], ['lapisan', 'layers', say('Lapisan'), tools.lapisan], ['ukuran', 'resize', say('Hasil'), tools.ukuran]],
     actions: [
       iconBtn('copy', say('Salin gambar'), () => still(copyPng), { cls: 'round' }),
       el('button.pill', { on: { click: () => still(c => savePng(c, 'poster-rythme')) } }, icon('image', { size: 17 }), say('Simpan gambar')),

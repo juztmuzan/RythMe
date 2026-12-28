@@ -133,7 +133,10 @@ More in **Settings → Playback**: what happens **When the queue ends**, **When 
 ![The lyric card editor: the card on the left, the lines to choose on the right](images/share-lyrics.jpg)
 
 - **Lyrics:** in the Lyrics tab, choose the share button. Pick up to eight lines, or let RythMe take the chorus, change the look, then **Save picture** or **Save video**. A video needs synced lyrics. **Copy as text** takes only the words.
-- **Poster:** open the ⋯ menu of the song that is playing and choose **Make a poster**. It holds up to eight songs; drag the small covers to change their order. The background can be your own photo or video, and **Cut the person out** puts you in front of the cards.
+- **Poster:** open the ⋯ menu of the song that is playing and choose **Make a poster**. It holds up to eight songs; drag the small covers to change their order. The background can be your own photo or video, and the person in it is cut out by itself.
+- **Layers:** in the poster, **Layers** lists the cards, stickers, texts and the person in your photo, the front one at the top. Drag a row, or press the up and down arrows, to put something in front or behind. Clicking the person in the picture and choosing **To front** or **To back** does the same.
+- **Stickers:** in the poster, choose **Stickers** → **Add sticker** and pick one or more photos. RythMe removes the background; the faded parts are what goes. Put it right with **Circle**, **Tap** or **Brush**, then **Save sticker**. On the poster, drag the blue dot to turn and resize it. All of this happens on your PC.
+- **Moving photo:** under **Output** in the poster, choose **Save moving photo**. You get a JPG and a MOV with the same name. An Android phone needs only the JPG; an iPhone needs both, added to Photos together. The easiest way to an Android phone is **Send moving photo to phone**: scan the code with a phone on the same Wi-Fi, choose **Save photo** and open it in the gallery; keep the window open until then. Or copy the files with a cable or a cloud drive, or send them in WhatsApp as a *document*: sent as a photo, the picture is made anew and the movement is gone. Whether Instagram or TikTok plays the movement is up to the app and your phone; a video from **Save video** always plays.
 - **Streak:** open it from Home and choose **Send a streak picture**.
 
 Videos are recorded while the song plays, so leave it playing until the video is done.
@@ -161,7 +164,7 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 | In the backup | Not in the backup |
 |---|---|
 | liked songs, playlists, podcasts | the music files, downloads too |
-| history and statistics | covers read from your files: rescan to get them back |
+| history and statistics | covers read from your files: rescan to get them back; your stickers, in the `stickers` folder |
 | settings, saved sounds, your profile | |
 | your own lyrics and timing | |
 | morning music and routines | |
