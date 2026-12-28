@@ -30,11 +30,12 @@
 |---|---|
 | Smart App Control menyala | Windows memblokir installernya; lihat [cara memasang](INSTALL.id.md#diblokir-windows-dan-tidak-ada-tombol-run-anyway). |
 | PowerShell diblokir, misalnya di kantor atau sekolah | Musik tetap jalan, tapi suaranya bisa putus sebentar, memori menganggur tidak dikembalikan, dan RythMe tidak tahu kalau aplikasi lain bersuara atau memenuhi layar. |
-| Firewall memblokir RythMe | Remote dari HP tidak bisa dibuka. |
+| Firewall memblokir RythMe | Remote dari HP tidak bisa dibuka, dan HP tidak bisa mengambil foto bergerak. |
 
 ## Lainnya
 
 - **Remote dari HP:** HP dengan browser terbaru di jaringan yang sama. Jaringan tamu biasanya memisahkan perangkat.
+- **Foto bergerak:** sudah diuji di HP iQOO (Android), yang galeri dan WhatsApp-nya mengenalinya sebagai foto bergerak, dan di Google Foto. Seharusnya bisa di Samsung, vivo, OPPO, realme, OnePlus, dan Xiaomi. Huawei dan Honor memakai cara sendiri yang tidak dibuat RythMe. Di iPhone, JPG dan MOV-nya harus masuk sebagai pasangan; ini belum ada yang mencoba. WhatsApp di PC dan beberapa aplikasi lain menampilkannya sebagai foto diam.
 - **File lagu:** daftar formatnya ada di [Musik di PC](FEATURES.id.md#musik-di-pc).
 - **Versi lama:** RythMe yang lebih baru memakai pustaka dari semua versi sebelumnya, termasuk Lumewave. Kembali ke versi lama tidak didukung: simpan cadangan dulu.
 - **YouTube Music, Spotify, dan sumber lirik** bisa berubah kapan saja dan berhenti berfungsi, apa pun PC-mu.

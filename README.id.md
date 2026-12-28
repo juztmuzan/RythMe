@@ -37,7 +37,7 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 <td width="50%"><img src="docs/images/icons/you.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#profil-dan-streak">Kamu</a></b><br>Statistik, kilas balik, karakter dengarmu, dan streak yang menyala</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/icons/share.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#berbagi">Berbagi</a></b><br>Kartu lirik dan poster kaca, sebagai gambar atau video dengan suara</td>
+<td width="50%"><img src="docs/images/icons/share.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#berbagi">Berbagi</a></b><br>Kartu lirik, dan poster kaca dengan kamu di dalamnya, sebagai gambar, video, atau foto bergerak</td>
 <td width="50%"><img src="docs/images/icons/phone.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#hp-windows-dan-data">Remote dari HP</a></b><br>Pindai kode QR, lalu putar, cari, dan baca lirik dari sofa</td>
 </tr>
 </table>
@@ -88,13 +88,15 @@ https://github.com/user-attachments/assets/cac307f9-f776-4ef2-9985-ceb0d3ab40e2
 
 ## Untuk dibagikan
 
-Jadikan beberapa baris sebagai kartu lirik, atau lagu-lagu favoritmu sebagai poster kaca. Simpan sebagai gambar, atau sebagai video dengan suara.
+Jadikan beberapa baris lirik sebuah kartu, atau lagu-lagu favoritmu sebuah poster kaca. Pasang fotomu di belakang posternya, dan RythMe memotongmu dari foto itu supaya bisa berdiri di depan atau di antara kartunya, lengkap dengan stiker dari gambarmu sendiri.
 
-<p align="center"><img src="docs/images/show-share.webp" alt="Editor kartu lirik dengan dua baris terpilih, dan editor poster dengan lima kartu lagu dari kaca"><br><sub>Kartu lirik, dan poster berisi lima lagu</sub></p>
+Keduanya bisa disimpan sebagai gambar atau video dengan suara. Poster juga bisa menjadi foto bergerak, yang dikirim ke HP lewat kode QR.
+
+<p align="center"><img src="docs/images/show-share.webp" alt="Editor kartu lirik dengan dua baris terpilih, dan editor poster dengan tokoh dari sebuah foto di antara kartu lagu dari kaca, di sebelah daftar lapisannya"><br><sub>Kartu lirik, dan poster dengan lapisannya</sub></p>
 
 Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
-<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
+<sub>Lagu, artis, sampul, lirik, video, dan orang di poster pada gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
 ## Baru di 1.7.0
 

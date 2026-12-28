@@ -30,11 +30,12 @@
 |---|---|
 | Smart App Control on | Windows blocks the installer; see [Installing](INSTALL.md#windows-blocks-it-and-there-is-no-run-anyway). |
 | PowerShell blocked, for example at work or school | Music plays, but short gaps in the sound are possible, idle memory isn't handed back, and RythMe can't notice other apps' sound or full-screen apps. |
-| A firewall that blocks RythMe | The phone remote doesn't open. |
+| A firewall that blocks RythMe | The phone remote doesn't open, and a phone can't fetch a moving photo. |
 
 ## Everything else
 
 - **Phone remote:** a phone with an up-to-date browser on the same network. A guest network usually keeps devices apart.
+- **Moving photos:** tested on an iQOO phone (Android), whose gallery and WhatsApp see them as moving, and in Google Photos. Expected on Samsung, vivo, OPPO, realme, OnePlus and Xiaomi. Huawei and Honor keep them in a way of their own, which RythMe doesn't make. On an iPhone the JPG and the MOV have to arrive as a pair; nobody has tried that yet. WhatsApp for PC and some other apps show a still picture.
 - **Song files:** the formats are listed under [Music on this PC](FEATURES.md#music-on-this-pc).
 - **Older versions:** a newer RythMe takes over the library of every earlier one, Lumewave included. Going back to an older version is not supported: save a backup first.
 - **YouTube Music, Spotify and the lyric sources** can change at any time and stop working, whatever your PC is.

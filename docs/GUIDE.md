@@ -218,6 +218,15 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 | The page keeps loading, then says it took too long | Turn off the VPN on your phone, or allow local network access in its settings: a VPN can send everything past your own network. |
 | It worked yesterday | The link changes each time. Show the QR code and scan it again. |
 
+### Posters and moving photos
+
+| What happens | What to do |
+|---|---|
+| The person isn't cut out, or a piece is missing | It works best when the person is large and stands out from what is behind them. A thing instead of a person needs a plain wall behind it. For full control, make a [sticker](#sharing) from the photo and circle what should stay. |
+| The person hides a card, or the other way round | Change the order in **Layers**. |
+| The moving photo stays still on the phone | It was probably made anew on the way: sent as a photo in a chat, or edited. Use **Send moving photo to phone**, a cable or a cloud drive. Some galleries and apps only show still pictures; **Save video** works everywhere. |
+| The page with the photo doesn't open | Keep the window with the QR code open, and check the same things as for the [phone remote](#phone-remote). |
+
 ### The library
 
 If the library file is damaged, RythMe uses its automatic copy from the last good start, tells you so, and keeps the damaged file next to it.

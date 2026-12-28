@@ -37,7 +37,7 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 <td width="50%"><img src="docs/images/icons/you.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#profile-and-streak">You</a></b><br>Statistics, a look back, your listening character and a streak that burns</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/icons/share.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#sharing">Sharing</a></b><br>Lyric cards and glass posters, as pictures or as videos with sound</td>
+<td width="50%"><img src="docs/images/icons/share.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#sharing">Sharing</a></b><br>Lyric cards, and glass posters with you in them, as pictures, videos or moving photos</td>
 <td width="50%"><img src="docs/images/icons/phone.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#phone-windows-and-data">Phone remote</a></b><br>Scan a QR code, then play, search and read along from the sofa</td>
 </tr>
 </table>
@@ -88,13 +88,15 @@ https://github.com/user-attachments/assets/cbbc2207-bf81-4c49-8b76-2378680fd773
 
 ## Something to share
 
-Turn a few lines into a lyric card, or your favourite songs into a glass poster. Save either as a picture, or as a video with sound.
+Turn a few lines into a lyric card, or your favourite songs into a glass poster. Put a photo of yourself behind the poster and RythMe cuts you out, to stand in front of the cards or between them, with stickers made from your own pictures.
 
-<p align="center"><img src="docs/images/show-share.webp" alt="The lyric card editor with two chosen lines, and the poster editor with five glass song cards"><br><sub>A lyric card, and a poster of five songs</sub></p>
+Save either as a picture or as a video with sound. A poster can also become a moving photo, which goes to your phone with a QR code.
+
+<p align="center"><img src="docs/images/show-share.webp" alt="The lyric card editor with two chosen lines, and the poster editor with a figure from a photo standing between glass song cards, next to the list of layers"><br><sub>A lyric card, and a poster with its layers</sub></p>
 
 There is more: see [all features](docs/FEATURES.md).
 
-<sub>The songs, artists, covers, lyrics and the video in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video is <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" by Vök</a>, directed by Geoff McAuliffe and Sean McLean, shown in part under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution licence</a>. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
+<sub>The songs, artists, covers, lyrics, the video and the person on the poster in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video is <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" by Vök</a>, directed by Geoff McAuliffe and Sean McLean, shown in part under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution licence</a>. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
 ## New in 1.7.0
 

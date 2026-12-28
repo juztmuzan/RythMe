@@ -6,6 +6,7 @@ RythMe is an Electron app in plain JavaScript modules. There is no bundler and n
 
 - [Processes](#processes)
 - [What happens when a song plays](#what-happens-when-a-song-plays)
+- [How a poster is drawn](#how-a-poster-is-drawn)
 - [Where to change what](#where-to-change-what)
 - [Main process](#main-process-lib) and [renderer](#renderer-rendererjs), file by file
 - [Texts](#texts) and [saved data](#saved-data)
@@ -34,11 +35,11 @@ flowchart LR
     ui -->|"its sound, captured"| engine["Hidden sound window<br>engine.js"]
   end
   lib --> net(["Files and network"])
-  lib <-->|"remote.mjs"| phone(["Phone on the same Wi-Fi"])
+  lib <-->|"remote.mjs, send.mjs"| phone(["Phone on the same Wi-Fi"])
   engine --> out(["Speakers"])
 ```
 
-- **Local server.** The windows load from `http://localhost:<random port>`, not from `file://`, because YouTube's embedded player needs a real origin. It has to be the name `localhost`: on a page from `127.0.0.1` YouTube refuses most songs. The server listens on this PC only, and serves the renderer, covers and indexed songs. A song can only be asked for by its id, never by path.
+- **Local server.** The windows load from `http://localhost:<random port>`, not from `file://`, because YouTube's embedded player needs a real origin. It has to be the name `localhost`: on a page from `127.0.0.1` YouTube refuses most songs. The server listens on this PC only, and serves the renderer, covers, stickers and indexed songs. A song can only be asked for by its id, never by path.
 - **Isolation.** Windows run with `contextIsolation` and `sandbox`. Handlers in `main.mjs` only answer RythMe's own pages, and check what they receive.
 - **Sound.** YouTube's player gives no access to its audio. So the main window is captured and muted, and `engine.js` in a hidden window plays the sound through the effects. When the engine can't start, the main window stays audible, without effects. Half a minute after the music stops the engine sleeps; the player wakes it before the next song sounds.
 - **Video.** The YouTube player always runs behind the cover in the side panel; video mode only moves and enlarges that same element with CSS, so playback never restarts. The player is 120 px taller than its frame at the top and the bottom: YouTube's title and logo fall outside it, and the video stays whole. A layer over it takes every click.
@@ -51,6 +52,14 @@ flowchart LR
 4. **Lyrics are looked up.** `lyrics.mjs` starts with lyrics inside the file, then asks the sources in rounds until a version fits the song. `lyric-match.mjs` decides whether it is the same song. Timing made for a different version is dropped, and only its words are shown.
 5. **Everyone is told.** The main window sends what is playing to `main.mjs`, which passes it to the engine (Windows media controls) and the phone remote. Buttons there come back as commands from a fixed list.
 
+## How a poster is drawn
+
+1. **The editor** (`poster.js`) keeps everything about a poster in one plain object, so each step can be undone.
+2. **A photo or video goes behind it.** `person.js` looks for a person with a model that runs in the renderer. A photo is looked at twice, the second time only where the person is, and `cutout.mjs` fits the mask to the edges in the picture. A video gets the quick mask, anew while it plays.
+3. **Everything that lies on the background** has a place in one list, from back to front (`layers.mjs`): cards, stickers, texts and what was cut out.
+4. **`postergl.js` draws that list** with WebGL. Each glass card bends what is already there, so the order is also what shows through the glass.
+5. **Saving** draws the same scene again, larger. `studio.js` records videos, `videofile.js` makes them standard MP4 or MOV files, and `live-photo.mjs` joins a still and its video into a moving photo.
+
 ## Where to change what
 
 | To add or change | Look in |
@@ -62,6 +71,7 @@ flowchart LR
 | a lyric source | `lib/lyric-sources.mjs`, and `LYRIC_SOURCES` in `lyrics.js` so it can be turned off |
 | a sound style | `EFFECTS` in `styles.mjs`, and `STYLES` in `controls.js` |
 | a page | `registerPage()` in its own file, imported by `main.js` |
+| a built-in sticker, a poster style or layout | `posterparts.js` |
 | an app icon | `build/make_icons.py`, and `APP_ICONS` in `settings.js` |
 | colours, glass, spacing | `renderer/css/glass.css` |
 

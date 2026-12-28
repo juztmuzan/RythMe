@@ -28,7 +28,8 @@ They use Node's own test runner and never touch the network or your library.
 | Downloads | `downloads`, `ytdlp*`, `song-tags`, `song-file` |
 | Files and sound | `local`, `decode`, `inspect`, `sound`, `steady`, `watch`, `playback`, `playlist-end` |
 | Lyrics | `lyrics`, `latin`, `verse`, `reff` |
-| Phone remote | `remote` |
+| Phone | `remote`, `send` |
+| Posters and moving photos | `layers`, `stickers`, `live-photo` |
 | Pages, texts and pictures | `i18n`, `character`, `spans`, `covers`, `video`, `perf`, `memory` |
 
 - **A repair starts with a test that fails** because of the fault, and ends with that test passing.
@@ -64,4 +65,5 @@ The package differs from the source: files can be missing, and ffmpeg and yt-dlp
 - Windows 10, and PCs with ARM or without a graphics card
 - installing for all users of a PC
 - YouTube, Spotify and lyric services changing: only use shows that
+- moving photos on phones other than the iQOO they were tried on, and on iPhones: the tests check the files, not what a gallery makes of them
 - how it sounds: gaps can be measured, but someone still has to listen

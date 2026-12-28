@@ -25,6 +25,7 @@ Copy this list into the pull request or an issue for each version. The how and w
 - [ ] Search, a mood on Home, lyrics and video mode work
 - [ ] One song downloads and plays without internet
 - [ ] The phone remote and the media keys work
+- [ ] A poster with a photo behind it saves as a picture, a video and a moving photo, and a phone can fetch the photo with the QR code
 - [ ] A backup can be saved and restored, in a test library
 - [ ] Within the [performance limits](PERFORMANCE_STANDARDS.md#limits), compared with the previous version
 

@@ -10,7 +10,10 @@ RythMe has no server, account, advertising or tracking of its own. The people wh
 |---|---|
 | liked songs, playlists, listening history, statistics, settings, your profile and your own lyrics | `%APPDATA%\RythMe\library.json`, with a copy in `library.bak.json` |
 | covers, decoded copies of songs, measurements | the same folder; made again when missing |
+| stickers you make for posters, each with the photo it was cut from | `%APPDATA%\RythMe\stickers`, until you delete the sticker |
 | songs you download | `Music\RythMe`, or the folder you choose |
+
+**Photos and videos behind a poster or a lyric card** are only read while you make it. Finding and cutting out a person happens on this PC, with a model that comes with RythMe; no picture is sent anywhere for it.
 
 These files are not encrypted. A backup you save holds your listening history too, so be careful who you give it to. The [user guide](GUIDE.md#your-data) says how to back up, restore and clear it, and [Architecture](ARCHITECTURE.md#saved-data) lists every file.
 
@@ -31,5 +34,7 @@ YouTube is contacted whenever RythMe runs, because its player loads at start and
 | MyMemory | translation | the lyric lines |
 | GitHub (AutoEq) | headphone corrections | the model you choose |
 | GitHub (yt-dlp), npm (youtubei.js) | newer versions, once a day | nothing about you or your music |
+
+**Your phone** talks to your PC directly, over your own network: the [phone remote](GUIDE.md#your-phone-as-a-remote) while it is on, and *Send moving photo to phone* while its window is open. Nothing of that passes through a service.
 
 Like any website, each of these also sees your internet address. A few buttons, such as the one that looks for lyrics on the web, open a page in your browser; what that site gets is then between you and it.

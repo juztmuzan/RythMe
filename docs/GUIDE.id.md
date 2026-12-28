@@ -218,6 +218,15 @@ Semuanya ada di `%APPDATA%\RythMe`. Tempel itu di bilah alamat File Explorer unt
 | Halamannya lama memuat, lalu muncul pesan kehabisan waktu | Matikan VPN di HP, atau izinkan akses jaringan lokal di setelannya: VPN bisa mengirim semuanya keluar, melewati jaringan rumahmu. |
 | Kemarin masih bisa | Tautannya berubah setiap kali. Tampilkan kode QR dan pindai lagi. |
 
+### Poster dan foto bergerak
+
+| Yang terjadi | Yang bisa dilakukan |
+|---|---|
+| Orangnya tidak terpotong, atau ada bagian yang hilang | Hasilnya paling baik kalau orangnya besar dan jelas berbeda dari yang di belakangnya. Benda, bukan orang, perlu dinding polos di belakangnya. Kalau mau mengatur sendiri, jadikan fotonya [stiker](#berbagi) dan lingkari bagian yang mau disimpan. |
+| Orangnya menutupi kartu, atau sebaliknya | Ubah urutannya di **Lapisan**. |
+| Foto bergeraknya diam di HP | Kemungkinan fotonya dibuat ulang di jalan: dikirim sebagai foto lewat chat, atau diedit. Pakai **Kirim foto bergerak ke HP**, kabel, atau cloud. Beberapa galeri dan aplikasi hanya menampilkan foto diam; **Simpan video** bisa di mana saja. |
+| Halaman fotonya tidak terbuka | Biarkan jendela kode QR-nya terbuka, dan periksa hal yang sama seperti untuk [remote dari HP](#remote-dari-hp). |
+
 ### Pustaka
 
 Kalau berkas pustaka rusak, RythMe memakai salinan otomatis dari terakhir kali aplikasi dibuka dengan baik, memberi tahu kamu, dan menyimpan berkas yang rusak di sebelahnya.

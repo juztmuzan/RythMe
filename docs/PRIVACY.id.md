@@ -10,7 +10,10 @@ RythMe tidak punya server, akun, iklan, atau pelacak sendiri. Pembuatnya tidak m
 |---|---|
 | lagu disukai, playlist, riwayat dengar, statistik, pengaturan, profil, dan lirik buatanmu | `%APPDATA%\RythMe\library.json`, dengan salinan di `library.bak.json` |
 | sampul, salinan lagu yang sudah diubah formatnya, hasil pengukuran | folder yang sama; dibuat lagi kalau tidak ada |
+| stiker poster buatanmu, masing-masing dengan foto asalnya | `%APPDATA%\RythMe\stickers`, sampai stikernya kamu hapus |
 | lagu yang kamu unduh | `Music\RythMe`, atau folder pilihanmu |
+
+**Foto dan video di belakang poster atau kartu lirik** hanya dibaca selama kamu membuatnya. Orang di dalamnya dicari dan dipotong di PC ini, dengan model yang sudah ada di dalam RythMe; tidak ada gambar yang dikirim ke mana pun untuk itu.
 
 Berkas ini tidak dienkripsi. Cadangan yang kamu simpan juga berisi riwayat dengarmu, jadi hati-hati memberikannya ke orang lain. Cara mencadangkan, memulihkan, dan menghapusnya ada di [panduan](GUIDE.id.md#datamu), dan daftar semua berkasnya di [Architecture](ARCHITECTURE.md#saved-data) (bahasa Inggris).
 
@@ -31,5 +34,7 @@ YouTube dihubungi setiap kali RythMe berjalan, karena pemutarnya dimuat di awal 
 | MyMemory | terjemahan | baris liriknya |
 | GitHub (AutoEq) | koreksi headphone | model yang kamu pilih |
 | GitHub (yt-dlp), npm (youtubei.js) | versi yang lebih baru, sekali sehari | tidak ada tentang kamu atau musikmu |
+
+**HP-mu** terhubung langsung ke PC-mu lewat jaringanmu sendiri: [remote dari HP](GUIDE.id.md#hp-sebagai-remote) selama menyala, dan *Kirim foto bergerak ke HP* selama jendelanya terbuka. Tidak ada yang lewat layanan lain.
 
 Seperti situs web mana pun, masing-masing juga melihat alamat internetmu. Beberapa tombol, misalnya yang mencari teks lagu di web, membuka halaman di browsermu; data yang diterima situs itu di luar kendali RythMe.
