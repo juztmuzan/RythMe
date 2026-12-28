@@ -82,7 +82,7 @@ export async function openPoster() {
   const buffers = { ground: newCanvas(1, 1), person: newCanvas(1, 1), overs: [], faces: new Map() };
   const version = { ground: 0, person: 0, over: 0 }, done = {};
   let frame = 0, moving = false, recording = false, stale = true, clockT = 0; // clockT: seconds into the motion, 0 for a still
-  const touch = (...what) => { stale = true; for (const w of what) version[w]++; if (!frame && !recording) frame = requestAnimationFrame(() => { frame = 0; paint(); }); };
+  const touch = (...what) => { stale = true; for (const w of what) version[w]++; if (!frame && !recording) frame = requestAnimationFrame(() => { frame = 0; if (!recording) paint(); }); }; // one that comes late must not end up in the video, at the preview's size
 
   /** Everything the graphics card needs for one moment. */
   function sceneAt(time, scale, cache = buffers, mark = done) {
@@ -91,7 +91,8 @@ export async function openPoster() {
     const fresh = (name, extra = '') => { const v = `${version[name]}|${scale}|${extra}`; if (mark[name] === v) return false; mark[name] = v; return true; };
     if (fresh('ground', live ? time : '')) paintGround(cache.ground, { W, H, scale, kind: o.ground, base: o.base, pal, art: arts.get(o.cards[0]?.id), photo, spots: o.cards });
     const person = photo && o.cutout && media.mask;
-    if (person && fresh('person', live ? time : '')) { paintPerson(cache.person, { W, H, scale, photo, mask: media.mask }); if (!live || !cache.map) cache.map = shapeMap(cache.person, photo, W, H); }
+    if (person && fresh('person', live ? time : '')) paintPerson(cache.person, { W, H, scale, photo, mask: media.mask });
+    const map = person ? mapOf(cache, mark) : null;
     const ease = Math.min(1, time / 1.2); // the float begins gently from the still
     const cards = o.cards.map((c, i) => {
       const song = songOf(c.id), k = clamp(c.w / 480 * scale * 1.5, .3, 2.2), at = Math.min((c.at + time) % (song.duration || 1e9), song.duration || 1e9), key = c.id;
@@ -121,9 +122,9 @@ export async function openPoster() {
     // glints sit on the corners nearest the lamp and on bright spots of the photo, never on texts, on the person, or on what covers them
     const spots = [], many = Math.round(F.glints * 12), words = o.items.map(it => itemCorners({ ...it, img: pictures.get(it.pic) }));
     const free = (x, y) => spots.every(s => Math.hypot(s.x - x, s.y - y) > 120) && !words.some(q => inside(q, x, y)) && x > 30 && y > 30 && x < W - 30 && y < H - 30;
-    if (photo && !live) for (const [x, y, v] of media.spots) { const sx = Math.max(W / media.src.width, H / media.src.height); const X = W / 2 + (x - .5) * media.src.width * sx, Y = H / 2 + (y - .5) * media.src.height * sx; if (!o.photo.turn && !o.photo.mirror && !o.photo.fit && o.photo.zoom === 1 && free(X, Y) && !(person && onShape(cache.map, X, Y)) && !o.cards.some(c => inside(corners(c), X, Y))) spots.push({ x: X, y: Y, v }); }
+    if (photo && !live) for (const [x, y, v] of media.spots) { const sx = Math.max(W / media.src.width, H / media.src.height); const X = W / 2 + (x - .5) * media.src.width * sx, Y = H / 2 + (y - .5) * media.src.height * sx; if (!o.photo.turn && !o.photo.mirror && !o.photo.fit && o.photo.zoom === 1 && free(X, Y) && !(person && onShape(map, X, Y)) && !o.cards.some(c => inside(corners(c), X, Y))) spots.push({ x: X, y: Y, v }); }
     const high = c => keys.indexOf(cardKey(c));
-    const hidden = (c, x, y) => person && keys.indexOf(PERSON) > high(c) && onShape(cache.map, x, y);
+    const hidden = (c, x, y) => person && keys.indexOf(PERSON) > high(c) && onShape(map, x, y);
     for (const c of [...cards].sort((a, b) => high(b) - high(a))) { const q = corners(c).sort((a, b) => (b[0] - a[0]) * (L.x || .2) + (b[1] - a[1]) * (L.y || -.6)); for (const [x, y] of q.slice(0, 2)) if (free(x, y) && !hidden(c, x, y) && !cards.some(d => high(d) > high(c) && inside(corners(d), x, y))) spots.push({ x: x + (c.x - x) * .035, y: y + (c.y - y) * .035 }); }
     const glints = spots.slice(0, many).map((p, i) => ({ x: p.x, y: p.y, size: (1 + (i * .37 + .4) % 1) * 58, roll: 0, amount: (.55 + .45 * F.glints) * (1 - ease * .75 * (.5 + .5 * Math.sin(time * 2.1 + i * 2.4))) }));
     const [contrast, lift, gain, sat, temp] = GRADES[F.grade];
@@ -132,15 +133,24 @@ export async function openPoster() {
   }
   /** Where the person is, small: for clicks, the frame, and what they hide. */
   const MAP = 1 / 8;
-  function shapeMap(from, photo, W, H) {
-    const w = Math.round(W * MAP), h = Math.round(H * MAP), canvas = newCanvas(w, h), g = canvas.getContext('2d', { willReadFrequently: true });
-    // A photo's cut-out is painted again from its small copy: reading the large picture back from the graphics card holds up every frame.
-    if (media.mask.small) paintPerson(canvas, { W, H, scale: MAP, photo, mask: { cut: media.mask.small } }); else g.drawImage(from, 0, 0, w, h);
+  function shapeMap(from, quick) {
+    const [W, H] = size(), w = Math.round(W * MAP), h = Math.round(H * MAP), canvas = newCanvas(w, h), g = canvas.getContext('2d', { willReadFrequently: true });
+    if (quick) paintPerson(canvas, { W, H, scale: MAP, photo: { ...o.photo, src: media.src }, mask: { cut: media.mask.small } }); else g.drawImage(from, 0, 0, w, h);
     const { data } = g.getImageData(0, 0, w, h), a = new Uint8Array(w * h);
     for (let i = 0; i < a.length; i++) a[i] = data[i * 4 + 3];
-    return { w, h, a, box: bounds(a, w, h) ?? [0, 0, w, h] };
+    return { w, h, a, canvas, box: bounds(a, w, h) ?? [0, 0, w, h] };
   }
-  const personMap = () => { if (!buffers.map && hasPerson()) paint(); return buffers.map; };
+  let settle = 0;
+  /** The shape that belongs to the person as painted last. Reading the large picture back holds up a frame, so while the
+   *  photo is being moved the small copy has to do, and the exact shape follows once it lies still. */
+  function mapOf(cache, mark) {
+    const had = cache.map, now = performance.now();
+    if (had && (had.of === mark.person || media.kind === 'video')) return had;
+    const quick = !!had && !recording && !!media.mask.small && now - had.at < 150;
+    if (quick) { clearTimeout(settle); settle = setTimeout(() => { if (cache.map) cache.map.of = null, cache.map.at = 0; if (canvas.isConnected) touch(); }, 180); }
+    return cache.map = { ...shapeMap(cache.person, quick), of: mark.person, at: now };
+  }
+  function personMap() { if (!hasPerson()) return null; if (!done.person) paint(); return mapOf(buffers, done); }
   const onShape = (map, x, y) => !!map && x >= 0 && y >= 0 && map.a[Math.floor(y * MAP) * map.w + Math.floor(x * MAP)] > 100;
   const previewScale = () => Math.min(1, 1500 / Math.max(...size()));
   function paint(scale = previewScale()) { if (gl.lost) return; gl.render(sceneAt(clockT, scale)); if (stale || !(moving || recording)) { stale = false; frameUi(); } } // while it only moves, nothing over the picture changes
@@ -520,7 +530,7 @@ export async function openPoster() {
       const about = key => {
         const x = selOf(key), it = o.items[x?.item];
         if (x?.card != null) { const t = songOf(o.cards[x.card].id); return [cover(t.thumb), t.title, say('Kartu')]; }
-        if (!it) { const { w, h, box: [bx, by, bw, bh] } = personMap(), k = 80 / Math.max(bw, bh), pic = newCanvas(80, 80), small = newCanvas(w, h); small.getContext('2d').drawImage(buffers.person, 0, 0, w, h); pic.getContext('2d').drawImage(small, bx, by, bw, bh, 40 - bw * k / 2, 40 - bh * k / 2, bw * k, bh * k); return [pic, media.mask.person === false ? say('Objek di foto') : say('Orang di foto'), say('Latar##poster')]; }
+        if (!it) { const { canvas: small, box: [bx, by, bw, bh] } = personMap(), k = 80 / Math.max(bw, bh), pic = newCanvas(80, 80); pic.getContext('2d').drawImage(small, bx, by, bw, bh, 40 - bw * k / 2, 40 - bh * k / 2, bw * k, bh * k); return [pic, media.mask.person === false ? say('Objek di foto') : say('Orang di foto'), say('Latar##poster')]; }
         if (it.kind === 'teks') return [el('b', { textContent: 'Aa' }), it.text.trim() || say('Tulisan'), say('Teks')];
         return [it.kind === 'gambar' ? el('img', { src: pictures.get(it.pic)?.src ?? '', alt: '' }) : stickerThumb(it.kind, accent(), 84), it.kind === 'gambar' ? say('Stiker kamu') : STICKERS.find(x => x[0] === it.kind)[1], say('Stiker')];
       };
