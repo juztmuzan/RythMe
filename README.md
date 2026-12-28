@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
 RythMe asks ten lyric sources, picks the version that fits the song, and lights up each word as it is sung. It can add a translation or Latin letters under each line. Nothing fits? Write your own and time it by tapping along.
 
-https://github.com/user-attachments/assets/eaf0de97-1779-4237-b7db-1193ca941cbe
+https://github.com/user-attachments/assets/b641d05f-9e28-45be-95ca-9f03e262fba0
 
 <p align="center"><sub>Lyrics, sound, video mode and ambient mode in one minute</sub></p>
 

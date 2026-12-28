@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
 RythMe mencari ke sepuluh sumber lirik, memilih versi yang cocok dengan lagunya, lalu menyalakan tiap kata saat dinyanyikan. Terjemahan atau huruf Latin bisa tampil di bawah tiap baris. Tidak ada yang cocok? Tulis sendiri dan atur waktunya dengan mengetuk mengikuti lagu.
 
-https://github.com/user-attachments/assets/298d2ab7-6774-4c8e-afa9-0707413927c5
+https://github.com/user-attachments/assets/ce5db4f7-8869-420e-8f64-8a93d92a910a
 
 <p align="center"><sub>Lirik, suara, mode video, dan mode ambient dalam satu menit</sub></p>
 
