@@ -118,10 +118,10 @@ export async function openPoster() {
       Object.assign(run, { name, canvas: cv, version: want });
     });
     cache.overs.slice(runs.length).forEach((cv, i) => { cv.width = cv.height = 1; mark['over' + (runs.length + i)] = null; });
-    // glints sit on the corners nearest the lamp and on bright spots of the photo, never on texts
+    // glints sit on the corners nearest the lamp and on bright spots of the photo, never on texts, on the person, or on what covers them
     const spots = [], many = Math.round(F.glints * 12), words = o.items.map(it => itemCorners({ ...it, img: pictures.get(it.pic) }));
     const free = (x, y) => spots.every(s => Math.hypot(s.x - x, s.y - y) > 120) && !words.some(q => inside(q, x, y)) && x > 30 && y > 30 && x < W - 30 && y < H - 30;
-    if (photo && !live) for (const [x, y, v] of media.spots) { const sx = Math.max(W / media.src.width, H / media.src.height); const X = W / 2 + (x - .5) * media.src.width * sx, Y = H / 2 + (y - .5) * media.src.height * sx; if (!o.photo.turn && !o.photo.mirror && !o.photo.fit && o.photo.zoom === 1 && free(X, Y)) spots.push({ x: X, y: Y, v }); }
+    if (photo && !live) for (const [x, y, v] of media.spots) { const sx = Math.max(W / media.src.width, H / media.src.height); const X = W / 2 + (x - .5) * media.src.width * sx, Y = H / 2 + (y - .5) * media.src.height * sx; if (!o.photo.turn && !o.photo.mirror && !o.photo.fit && o.photo.zoom === 1 && free(X, Y) && !(person && onShape(cache.map, X, Y)) && !o.cards.some(c => inside(corners(c), X, Y))) spots.push({ x: X, y: Y, v }); }
     const high = c => keys.indexOf(cardKey(c));
     const hidden = (c, x, y) => person && keys.indexOf(PERSON) > high(c) && onShape(cache.map, x, y);
     for (const c of [...cards].sort((a, b) => high(b) - high(a))) { const q = corners(c).sort((a, b) => (b[0] - a[0]) * (L.x || .2) + (b[1] - a[1]) * (L.y || -.6)); for (const [x, y] of q.slice(0, 2)) if (free(x, y) && !hidden(c, x, y) && !cards.some(d => high(d) > high(c) && inside(corners(d), x, y))) spots.push({ x: x + (c.x - x) * .035, y: y + (c.y - y) * .035 }); }

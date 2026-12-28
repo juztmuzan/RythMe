@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With a photo behind the poster, a sparkle no longer lands on the face of the person in it, or on a card that covers the bright spot it belongs to.
+
 ## 1.7.0 (2026-12-28)
 
 Posters with stickers, layers and you in them, and photos that really move.
