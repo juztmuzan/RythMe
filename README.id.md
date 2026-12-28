@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
 RythMe mencari ke sepuluh sumber lirik, memilih versi yang cocok dengan lagunya, lalu menyalakan tiap kata saat dinyanyikan. Terjemahan atau huruf Latin bisa tampil di bawah tiap baris. Tidak ada yang cocok? Tulis sendiri dan atur waktunya dengan mengetuk mengikuti lagu.
 
-https://github.com/user-attachments/assets/ce5db4f7-8869-420e-8f64-8a93d92a910a
+https://github.com/user-attachments/assets/61f854c2-ca28-4a71-9749-968751e6a7de
 
 <p align="center"><sub>Lirik, suara, mode video, dan mode ambient dalam satu menit</sub></p>
 
@@ -80,7 +80,7 @@ Pindai kode QR di **Pengaturan → Kontrol dari HP**, lalu atur musiknya dari so
 
 Statistik per hari, pekan, bulan, dan tahun, kilas balik yang bisa diputar seperti cerita, karakter yang dibaca dari kebiasaanmu, dan streak yang apinya tumbuh setiap hari kamu mendengarkan musik. Semuanya tetap di PC-mu.
 
-https://github.com/user-attachments/assets/8d11e445-a68c-4d9f-953c-9f00210df456
+https://github.com/user-attachments/assets/cac307f9-f776-4ef2-9985-ceb0d3ab40e2
 
 <p align="center"><sub>Jam tidur, streak, statistik, berbagi, dan remote dari HP dalam satu menit</sub></p>
 
@@ -94,7 +94,7 @@ Jadikan beberapa baris sebagai kartu lirik, atau lagu-lagu favoritmu sebagai pos
 
 Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
-<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musik di dalamnya hanya ilustrasi. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
+<sub>Lagu, artis, sampul, lirik, dan video di gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
 ## Baru di 1.6.0
 
