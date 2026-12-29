@@ -6,6 +6,7 @@
   "author": "RythMe",
   "license": "MIT",
   "main": "main.mjs",
+  "type": "module",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -44,11 +45,16 @@
       "THIRD-PARTY.md",
       "!node_modules/youtubei.js/bundle",
       "!node_modules/zlibjs/bin/*.dev*",
+      "!node_modules/pngjs/{browser.js,coverage}",
+      "!node_modules/kuromoji/{build,demo,example,test}",
+      "!node_modules/fflate/umd",
       "!node_modules/**/*.map"
     ],
     "asarUnpack": [
       "lib/watch.ps1",
-      "assets/app-icons"
+      "assets/app-icons",
+      "renderer/vendor/cutter/*.{onnx,wasm}",
+      "renderer/vendor/mediapipe/*.wasm"
     ],
     "extraResources": [
       {

@@ -1,5 +1,5 @@
 // Page navigation, the pieces pages share, and the collection (album / playlist / podcast) and artist pages.
-import { state, save, emit, on, whileShown, isLiked, toggleLike, newPlaylist, addToPlaylist, deletePlaylist, slim } from './state.js';
+import { state, save, emit, on, whileShown, isLiked, toggleLike, newPlaylist, addToPlaylist, deletePlaylist } from './state.js';
 import { player, playList, playNext, addToQueue, startRadio, toggle, shuffled, unmatched, onDisk, playable } from './player.js';
 import { offline, checkNet } from './net.js';
 import { listed, newRow, pick, setUp } from './select.js';

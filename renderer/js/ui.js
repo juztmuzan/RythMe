@@ -7,7 +7,6 @@ import { say } from './i18n.js';
 import { fx } from './perf.mjs';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
-export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 /** el('div.class#id', {props, on:{click}}, ...children) */
 export function el(spec, props = {}, ...kids) {

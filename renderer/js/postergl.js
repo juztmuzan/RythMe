@@ -138,6 +138,8 @@ export function project(card, x, y, z = 0, R = turn(card.roll, card.pitch, card.
   return [card.x + X / w, card.y + Y / w];
 }
 export const corners = c => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => project(c, a * c.w / 2, b * c.w * .75));
+/** Where the round corner i of a card has its edge. */
+export const rim = (c, i) => { const [a, b] = [[-1, -1], [1, -1], [1, 1], [-1, 1]][i], cut = CARD.r * c.w / CARD.w * (1 - Math.SQRT1_2); return project(c, a * (c.w / 2 - cut), b * (c.w * .75 - cut)); };
 
 /** One picture or preview. render(scene) draws it; see poster.js for what a scene holds. */
 export class PosterGL {
@@ -234,6 +236,7 @@ export class PosterGL {
   }
 
   /** scene: { W, H (scene units), scale, ground (a canvas with a version), cards, layers, light, glass, film, glints, seed }.
+   *  glints: { x, y, size, amount, on }, on the photo or on the card with that key.
    *  layers, from back to front: { card } or { name, canvas, version }, a picture as large as the poster. */
   render(sc) {
     const gl = this.gl, { W, H, scale } = sc, cw = Math.round(W * scale), ch = Math.round(H * scale);
@@ -248,6 +251,8 @@ export class PosterGL {
       this.#blend('screen'); this.#draw('pool', scene, { res, spots, count: sc.cards.length, color: lamp, amount: L.pool });
     }
     const lift = rad(90 - Math.min(1, Math.hypot(L.x, L.y)) * 75), az = Math.atan2(L.y, L.x), wide = Math.tan(rad(113.2 ** L.spread * .53 / 2) );
+    const shine = on => { this.#blend('screen'); for (const s of sc.glints) if (s.on === on) this.#draw('glint', scene, { R: turn(0, 0, 0), center: [s.x, s.y], halfSize: [s.size, s.size], res, f: FAR, z0: 0, grow: 0, color: lamp.map(v => .55 + v * .45), amount: s.amount }, true); };
+    shine();
     const card = c => {
       const half = [c.w / 2, c.w * .75], k = c.w / CARD.w, R = turn(c.roll, c.pitch, c.yaw), plate = { R, halfSize: half, res, f: FAR, z0: 0, grow: 0, center: [c.x, c.y] }, radius = CARD.r * k;
       const away = Math.min(c.elev / Math.tan(lift), c.elev * 1.15), off = [-Math.cos(az) * away, -Math.sin(az) * away], soft = c.elev * wide * 2.4 + 22 * k;
@@ -260,6 +265,7 @@ export class PosterGL {
       this.#draw('glass', scene, { ...plate, ...look, z0: -Math.max(6, G.edge * 1.1) * k, back: 1 }, true);
       this.#draw('glass', scene, { ...plate, ...look }, true);
       this.#draw('face', scene, { ...plate, tex: this.#image('face' + c.key, c.face.canvas, c.face.version, true) }, true);
+      shine(c.key);
     };
     gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.colorMask(true, true, true, true); // from here on alpha tells what lies on the ground
     for (const l of sc.layers) if (l.card) card(l.card); else {
@@ -271,8 +277,6 @@ export class PosterGL {
       }
       this.#blend('over'); this.#draw('copy', scene, { tex: this.#image(l.name, l.canvas, l.version), alpha: 1 }); }
     for (const [name, t] of this.textures) if (name.startsWith('over') && !sc.layers.some(l => l.name === name)) { gl.deleteTexture(t.tex); this.textures.delete(name); }
-    this.#blend('screen');
-    for (const s of sc.glints) this.#draw('glint', scene, { R: turn(s.roll ?? 0, 0, 0), center: [s.x, s.y], halfSize: [s.size, s.size], res, f: FAR, z0: 0, grow: 0, color: lamp.map(v => .55 + v * .45), amount: s.amount }, true);
     const F = sc.film, glow = this.#soft(scene, 26 * scale, 'b', 'bright');
     this.#blend(null);
     this.#draw('film', null, { tex: scene.tex, glow: glow.tex, res: [cw, ch], light: dir, temp: F.temp, lamp, key: L.key, vignette: F.vignette, contrast: F.contrast, lift: F.lift, gain: F.gain, sat: F.sat, bloom: F.bloom, flare: F.flare, grain: F.grain, seed: sc.seed ?? 0 });

@@ -129,6 +129,11 @@ function photoBox(src, p, W, H) {
   return { cx: W / 2 + p.x * (p.fit ? W / 2 : over[0]), cy: H / 2 + p.y * (p.fit ? H / 2 : over[1]), w: iw * s, h: ih * s, s, over };
 }
 export const photoRoom = (src, p, W, H) => photoBox(src, p, W, H).over;
+/** Where a point of the photo itself (0 to 1) lies on the poster. */
+export function photoPoint(src, p, W, H, u, v) {
+  const b = photoBox(src, p, W, H), a = p.turn * Math.PI / 180, x = (u - .5) * b.w * (p.mirror ? -1 : 1), y = (v - .5) * b.h;
+  return [b.cx + x * Math.cos(a) - y * Math.sin(a), b.cy + x * Math.sin(a) + y * Math.cos(a)];
+}
 function drawPhoto(g, img, src, p, W, H) {
   const b = photoBox(src, p, W, H);
   g.save(); g.translate(b.cx, b.cy); g.rotate(p.turn * Math.PI / 180); g.scale(p.mirror ? -1 : 1, 1);

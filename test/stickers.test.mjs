@@ -30,6 +30,13 @@ test('a plain wall goes, what stands before it stays, holes and all', () => {
   assert.ok(Math.abs(x - 55) <= 1 && Math.abs(y - 35) <= 1 && Math.abs(w - 90) <= 2 && Math.abs(h - 90) <= 2, [x, y, w, h].join());
 });
 
+test('views of a photo: held within, clear, made firm', () => {
+  const see = f => ({ w: 40, h: 40, data: Float32Array.from({ length: 1600 }, (_, i) => f(i % 40, Math.floor(i / 40))) }), face = see((x, y) => +(x > 14 && x < 25 && y > 14 && y < 25)), hair = see((x, y) => +(x > 4 && x < 35 && y > 4)), faint = see((x, y) => (x > 14 && x < 25 && y > 14 ? .6 : 0));
+  assert.ok(Cut.agree(hair, face) < .5); assert.equal(Cut.holds(hair, face), 1); assert.ok(Cut.holds(face, hair) < .3);
+  assert.equal(Cut.clear(face, .1), 1); assert.equal(Cut.clear(faint, .5), 0); assert.equal(Cut.clear(see(() => 0), .1), 0);
+  assert.ok(Cut.clear(Cut.firm(faint), .5) === 1); assert.equal(Cut.firm(faint).data[0], 0); assert.equal(Math.max(...Cut.firm(see(() => .3)).data), Math.fround(.3));
+});
+
 test('the edge keeps nothing of the wall', () => {
   const mask = Cut.byColour(ball), out = Cut.finish(ball, mask);
   for (let i = 0; i < mask.length; i++) if (mask[i] && mask[i] < 250) assert.ok(out[i * 4 + 1] < 60, `green ${out[i * 4 + 1]} at ${i}`);
@@ -60,6 +67,28 @@ test('a loop keeps its inside, or brings back what was gone there', () => {
   assert.equal(wall[20 * W + 170], 255);
   assert.equal(wall[80 * W + 120], 0);
   assert.equal(Cut.lasso(ball, mask, [[5, 5], [5, 5]]), mask); // a click is no loop
+});
+
+test('by hand one says whether to add or to take away', () => {
+  const none = new Uint8Array(W * H), [ax, ay] = [150, 5], loop = [[ax, ay], [195, ay], [195, 40], [ax, 40]], area = Cut.within(ball, loop), at = 20 * W + 170;
+  const more = Cut.join(ball, Cut.byColour(ball), area, true);
+  assert.equal(more[at], 255);
+  assert.equal(more[80 * W + 120], 255); // the ball chosen before is still there
+  const less = Cut.join(ball, more, area, false);
+  assert.equal(less[at], 0);
+  assert.equal(less[80 * W + 120], 255);
+  assert.equal(Cut.tap(ball, none, 120, 80, false)[80 * W + 120], 0); // taking away never brings back
+  assert.equal(Cut.tap(ball, none, 120, 80, true)[80 * W + 120], 255);
+  const mask = more.slice(); Cut.stroke(ball, mask, 120, 80, true).dab(120, 80, 6);
+  assert.equal(mask[80 * W + 120], 255);
+});
+
+test('two views of the same thing agree, of different things they do not', () => {
+  const disc = (w, h, cx, cy, r) => ({ w, h, data: Float32Array.from({ length: w * h }, (_, i) => +(Math.hypot((i % w + .5) / w - cx, (Math.floor(i / w) + .5) / h - cy) < r)) });
+  assert.ok(Cut.agree(disc(64, 64, .5, .5, .3), disc(200, 200, .5, .5, .3)) > .93);
+  assert.ok(Cut.agree(disc(64, 64, .5, .5, .4), disc(200, 200, .5, .5, .2), [.25, .25, .5, .5]) > .93); // seen from nearer
+  assert.ok(Cut.agree(disc(64, 64, .3, .3, .2), disc(64, 64, .7, .7, .2)) < .05);
+  assert.equal(Cut.agree(disc(9, 9, 5, 5, 0), disc(9, 9, 5, 5, 0)), 0);
 });
 
 test('the brush starts taking away or giving back by where it begins', () => {

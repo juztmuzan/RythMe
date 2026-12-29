@@ -1,6 +1,6 @@
 // Settings > Pemutaran, and its pages: Musik pagi, Rutinitas and Jam tidur.
 import { state, setSetting, on, whileShown } from './state.js';
-import { player, outputNow, outputName, outputSink, usbDac } from './player.js';
+import { player, outputName, outputSink, usbDac } from './player.js';
 import { el, icon, blank, fill, sheet, toggle, slider, segmented, toast } from './ui.js';
 import { registerPage, head, go, rerender, route } from './views.js';
 import { group, item, rowEl, linkRow, choices, pickRow } from './rows.js';

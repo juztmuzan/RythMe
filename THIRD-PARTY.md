@@ -6,6 +6,9 @@
 |---|---|---|
 | [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.7 | `renderer/vendor/mediabunny.min.mjs` | [MPL-2.0](licenses/mediabunny-MPL-2.0.txt) |
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) and its selfie segmenter model, which finds the people in photos and videos behind posters and in stickers | `renderer/vendor/mediapipe/` | [Apache-2.0](licenses/mediapipe-Apache-2.0.txt), [notice](licenses/mediapipe-NOTICE.txt) |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.31.1, which runs the two models below | `renderer/vendor/cutter/ort*` | [MIT](licenses/onnxruntime-MIT.txt) |
+| [MODNet](https://github.com/ZHKKKe/MODNet), as [converted by Xenova](https://huggingface.co/Xenova/modnet), which cuts people out of photos. Changed for this app: its weights are stored in one byte each with `build/pack_model.py` | `renderer/vendor/cutter/person.onnx` | [Apache-2.0](licenses/cutter-models-Apache-2.0.txt) |
+| [Anime Segmentation](https://github.com/SkyTNT/anime-segmentation) (`isnetis`) by SkyTNT, which cuts out drawn characters. Changed for this app: its weights are stored in one byte each with `build/pack_model.py` | `renderer/vendor/cutter/figure.onnx` | [Apache-2.0](licenses/cutter-models-Apache-2.0.txt) |
 | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | `renderer/fonts/PlusJakartaSans.ttf` | [OFL-1.1](licenses/PlusJakartaSans-OFL-1.1.txt) |
 | Fonts of the lyric cards and posters: Atkinson Hyperlegible Next, Bebas Neue, Caveat, Comfortaa, Crimson Pro, Dancing Script, DM Sans, Figtree, Fraunces, Hanken Grotesk, Inter, Josefin Sans, Lexend, Lora, Manrope, Montserrat, Nunito, Onest, Outfit, Pacifico, Playfair Display, Poppins, Quicksand, Red Hat Mono, Rubik, Sora, Space Grotesk, Urbanist, Work Sans | `renderer/fonts/` | [OFL-1.1, with each copyright notice](licenses/share-fonts-OFL-1.1.txt) |
 

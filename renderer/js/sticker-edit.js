@@ -1,8 +1,8 @@
 // "Rapikan stiker": a photo becomes a sticker. It is cut out by itself first; what that got wrong is put right by
-// circling, tapping or brushing. The arithmetic is in cutout.mjs.
-import { el, icon, iconBtn, segmented, slider, toggle, toast, sheet, clamp, loadImage } from './ui.js';
+// circling, tapping or brushing. The same tools choose by hand what stands out of a poster's photo. The arithmetic is in cutout.mjs.
+import { el, iconBtn, segmented, slider, toggle, toast, sheet, clamp, loadImage } from './ui.js';
 import { newCanvas } from './studio.js';
-import { personMask, colourMask, pixels, toCanvas } from './person.js';
+import { personMask, colourMask, inLoop, warm, workPhoto, dressed, pixels, toCanvas } from './person.js';
 import * as Cut from './cutout.mjs';
 import { say } from './i18n.js';
 
@@ -28,17 +28,35 @@ export async function editSticker({ file, sticker, place = '' }) {
     photo = pixels(img, Math.min(1, LARGEST / Math.max(img.width, img.height)));
     if (sticker) { const m = pixels(await loadImage(urlOf(sticker, 'mask.png'))); if (m.w === photo.w && m.h === photo.h) mask = Uint8Array.from({ length: m.w * m.h }, (_, i) => m.data[i * 4]); }
   } catch (e) { console.warn('sticker', e); toast(say('Stiker ini tidak terbaca.')); return null; } finally { if (url) URL.revokeObjectURL(url); }
-  return new Promise(done => open(photo, mask, sticker, place, done));
+  const save = async (now, area) => {
+    const { w, h } = photo, cutOut = toCanvas({ w, h, data: Cut.finish(photo, now) }), [x, y, cw, ch] = area, small = newCanvas(cw, ch);
+    small.getContext('2d').drawImage(cutOut, -x, -y);
+    const grey = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < now.length; i++) { grey[i * 4] = grey[i * 4 + 1] = grey[i * 4 + 2] = now[i]; grey[i * 4 + 3] = 255; }
+    return api.stickers.save(sticker?.id ?? null, { cut: await bytesOf(small, 'image/png'), photo: await bytesOf(toCanvas(photo), 'image/webp', .94), mask: await bytesOf(toCanvas({ w, h, data: grey }), 'image/png') });
+  };
+  return new Promise(done => open(photo, mask, { title: say('Rapikan stiker') + place, saveName: say('Simpan stiker'), lost: say('Buang perubahan stiker?'), about: say('Foto stiker. Bagian yang pudar akan dibuang.'), save }, done));
 }
 
-function open(photo, ready, sticker, place, done) {
+/** Choose by hand what of a poster's photo `img` becomes a layer of its own, starting from the cut-out there is (`cut`, may be null).
+ *  Resolves to the same as standOut in person.js, or null when nothing was changed. */
+export async function choosePart(img, cut) {
+  const photo = workPhoto(img), { w, h } = photo;
+  warm();
+  return new Promise(done => open(photo, cut ? Cut.alphaOf(pixels(cut)) : new Uint8Array(w * h), { title: say('Pilih sendiri'), saveName: say('Pakai pilihan ini'), lost: say('Buang perubahan pilihan?'), about: say('Foto poster. Bagian yang pudar tidak ikut terpotong.'), byHand: true, save: now => dressed(img, photo, now) }, done));
+}
+
+/** The editor. `byHand`: one says whether to add or to take away, and starts from what is chosen already. */
+function open(photo, ready, { title, saveName, lost, about, save: store, byHand = false }, done) {
   const { w, h } = photo, whole = Cut.alphaOf(photo);
+  let add = true, shapely = true; // by hand: add or take away; a loop takes the shape of what is in it
+  const way = () => (byHand ? add : undefined);
   let mask = ready ?? whole.slice(), tool = 'lingkari', brush = 40, preview = false, busy = false, dirty = false, saved = null, gone = false;
   let past = [], future = [];
   const most = clamp(Math.floor(MEMORY / (w * h)), 4, 60);
 
   // ---- The picture
-  const canvas = el('canvas.stk-canvas', { width: w, height: h, tabIndex: 0, attrs: { role: 'img', 'aria-label': say('Foto stiker. Bagian yang pudar akan dibuang.') } });
+  const canvas = el('canvas.stk-canvas', { width: w, height: h, tabIndex: 0, attrs: { role: 'img', 'aria-label': about } });
   const g = canvas.getContext('2d'), wire = document.createElementNS(NS, 'svg'), loopLine = document.createElementNS(NS, 'polyline'), ring = el('i.stk-ring', { hidden: true });
   wire.setAttribute('class', 'stk-wire'); wire.setAttribute('viewBox', `0 0 ${w} ${h}`); wire.append(loopLine);
   const paper = el('div.stk-paper', {}, canvas, wire), working = el('div.stk-busy', { hidden: true, attrs: { role: 'status' } }, el('i'), el('span', { textContent: say('Memotong…') }));
@@ -88,6 +106,22 @@ function open(photo, ready, sticker, place, done) {
     marks();
   }
 
+  /** What a finished loop does. By hand it is put to the rest, or taken away. */
+  async function circled(loop) {
+    if (!byHand) { apply(Cut.lasso(photo, mask, loop)); return; }
+    const adding = add; // the switch can be turned while the shape is looked for
+    let area = Cut.within(photo, loop);
+    if (!Cut.bounds(area, w, h)) return;
+    if (adding && shapely) {
+      busy = true; working.hidden = false; marks();
+      const found = await inLoop(photo, area).catch(e => { console.warn('loop', e); return null; });
+      busy = false; working.hidden = true;
+      if (gone) return;
+      if (found) area = found; else toast(say('Tidak ada bentuk yang jelas di dalamnya. Seluruh lingkaran dipilih.'));
+    }
+    apply(Cut.join(photo, mask, area, adding)); marks();
+  }
+
   // ---- Circling, tapping, brushing
   const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * w, (e.clientY - r.top) / r.height * h]; };
   const perPixel = () => canvas.getBoundingClientRect().width / w;
@@ -105,14 +139,14 @@ function open(photo, ready, sticker, place, done) {
     if (e.button || busy) return;
     if (preview) { preview = false; draw(); paint(); }
     const [x, y] = at(e);
-    if (tool === 'ketuk') { if (x >= 0 && y >= 0 && x < w && y < h) apply(Cut.tap(photo, mask, Math.floor(x), Math.floor(y))); return; }
+    if (tool === 'ketuk') { if (x >= 0 && y >= 0 && x < w && y < h) apply(Cut.tap(photo, mask, Math.floor(x), Math.floor(y), way())); return; }
     if (tool === 'lingkari') {
       const loop = [[x, y]], show = () => loopLine.setAttribute('points', loop.map(p => p.map(v => v.toFixed(1)).join()).join(' '));
       follow(ev => { const p = at(ev), q = loop.at(-1); if (Math.hypot(p[0] - q[0], p[1] - q[1]) * perPixel() > 3) { loop.push(p); show(); } },
-        () => { loopLine.removeAttribute('points'); const xs = loop.map(p => p[0]), ys = loop.map(p => p[1]); if (loop.length > 5 && (Math.max(...xs) - Math.min(...xs)) * perPixel() > 12 && (Math.max(...ys) - Math.min(...ys)) * perPixel() > 12) apply(Cut.lasso(photo, mask, loop)); });
+        () => { loopLine.removeAttribute('points'); const xs = loop.map(p => p[0]), ys = loop.map(p => p[1]); if (loop.length > 5 && (Math.max(...xs) - Math.min(...xs)) * perPixel() > 12 && (Math.max(...ys) - Math.min(...ys)) * perPixel() > 12) circled(loop); });
       return;
     }
-    const before = mask.slice(), line = Cut.stroke(photo, mask, x, y);
+    const before = mask.slice(), line = Cut.stroke(photo, mask, x, y, way());
     let last = [x, y];
     const go = (px, py) => {
       const r = radius(), far = Math.hypot(px - last[0], py - last[1]), n = Math.max(1, Math.ceil(far / Math.max(1, r / 3)));
@@ -132,17 +166,20 @@ function open(photo, ready, sticker, place, done) {
 
   // ---- The tools
   const undoBtn = iconBtn('undo', `${say('Urungkan')} (Ctrl+Z)`, undo, { cls: 'round' }), redoBtn = iconBtn('redo', `${say('Ulangi##langkah')} (Ctrl+Y)`, redo, { cls: 'round' });
-  const again = el('button.pill', { textContent: say('Potong lagi'), on: { click: () => cut(false) } });
-  const reset = el('button.pill', { textContent: say('Mulai dari foto asli'), on: { click: () => apply(whole.slice()) } });
-  const saveBtn = el('button.pill.primary', { textContent: say('Simpan stiker'), on: { click: save } });
+  const again = el('button.pill', { textContent: byHand ? say('Potong otomatis') : say('Potong lagi'), on: { click: () => cut(false) } });
+  const reset = el('button.pill', { textContent: byHand ? say('Kosongkan') : say('Mulai dari foto asli'), on: { click: () => { if (byHand) { add = true; draw(); } apply(byHand ? new Uint8Array(w * h) : whole.slice()); } } });
+  const saveBtn = el('button.pill.primary', { textContent: saveName, on: { click: save } });
   const marks = () => { undoBtn.disabled = busy || !past.length; redoBtn.disabled = busy || !future.length; for (const b of [again, reset, saveBtn]) b.disabled = busy; };
   const TIPS = { lingkari: say('Lingkari yang mau disimpan.'), ketuk: say('Ketuk bagian untuk membuang atau mengembalikannya.'), kuas: say('Sapu untuk membuang. Mulai di bagian pudar untuk mengembalikan.') };
+  const BY_HAND = { lingkari: [say('Lingkari yang mau dibuang.'), say('Lingkari orang atau benda yang mau dipilih.')], ketuk: [say('Ketuk warna yang mau dibuang.'), say('Ketuk warna yang mau dipilih.')], kuas: [say('Sapu yang mau dibuang.'), say('Sapu yang mau dipilih.')] };
   const ways = segmented([['lingkari', say('Lingkari')], ['ketuk', say('Ketuk')], ['kuas', say('Kuas')]], tool, v => { tool = v; if (preview) { preview = false; paint(); } draw(); });
   const rest = el('div.stk-tools'), box = el('div.stk-tools', {}, ways, rest);
   function draw() {
     stage.dataset.tool = preview ? 'lihat' : tool;
     rest.replaceChildren(...[
-      el('p.ed-hint', { textContent: TIPS[tool] }),
+      byHand ? segmented([[true, say('Tambah##pilihan')], [false, say('Buang##pilihan')]], add, v => { add = v; draw(); }) : null,
+      el('p.ed-hint', { textContent: byHand ? BY_HAND[tool][+add] : TIPS[tool] }),
+      byHand && add && tool === 'lingkari' ? toggle(say('Ikuti bentuknya'), shapely, v => { shapely = v; }, say('Tepinya dirapikan sendiri. Matikan untuk mengambil persis di dalam garis.')) : null,
       tool === 'kuas' ? slider(say('Ukuran kuas'), { min: 8, max: 160, step: 1, value: brush, format: v => Math.round(v), onInput: v => { brush = v; } }) : null,
       toggle(say('Lihat hasil'), preview, v => { preview = v; stage.dataset.tool = v ? 'lihat' : tool; ring.hidden = true; paint(); }),
       el('div.ed-buttons', {}, again, reset),
@@ -152,23 +189,19 @@ function open(photo, ready, sticker, place, done) {
 
   async function save() {
     const area = Cut.bounds(mask, w, h);
-    if (!area) { toast(say('Semua bagian terhapus. Kembalikan sebagian dulu.')); return; }
+    if (!area) { toast(byHand ? say('Belum ada yang dipilih.') : say('Semua bagian terhapus. Kembalikan sebagian dulu.')); return; }
     busy = true; marks();
     try {
-      const cutOut = toCanvas({ w, h, data: Cut.finish(photo, mask) }), [x, y, cw, ch] = area, small = newCanvas(cw, ch);
-      small.getContext('2d').drawImage(cutOut, -x, -y);
-      const grey = new Uint8ClampedArray(w * h * 4);
-      for (let i = 0; i < mask.length; i++) { grey[i * 4] = grey[i * 4 + 1] = grey[i * 4 + 2] = mask[i]; grey[i * 4 + 3] = 255; }
-      saved = await api.stickers.save(sticker?.id ?? null, { cut: await bytesOf(small, 'image/png'), photo: await bytesOf(toCanvas(photo), 'image/webp', .94), mask: await bytesOf(toCanvas({ w, h, data: grey }), 'image/png') });
+      saved = await store(mask, area);
       s.close(true);
     } catch (e) { console.warn('sticker', e); toast(say('Tidak tersimpan. Coba lagi.')); busy = false; marks(); }
   }
 
-  const s = sheet(say('Rapikan stiker') + place, el('div.stk', {}, stage, el('div.stk-side', {}, box, el('footer.stk-foot', {}, undoBtn, redoBtn, saveBtn))), {
+  const s = sheet(title, el('div.stk', {}, stage, el('div.stk-side', {}, box, el('footer.stk-foot', {}, undoBtn, redoBtn, saveBtn))), {
     cls: 'stk-sheet',
     mayClose: leave => {
       if (saved || !dirty) return true;
-      const q = sheet(say('Buang perubahan stiker?'), el('div.ed-buttons.end', {}, el('button.pill', { textContent: say('Tetap di sini'), on: { click: () => q.close() } }), el('button.pill.primary', { textContent: say('Buang'), on: { click: () => { q.close(); leave(); } } })));
+      const q = sheet(lost, el('div.ed-buttons.end', {}, el('button.pill', { textContent: say('Tetap di sini'), on: { click: () => q.close() } }), el('button.pill.primary', { textContent: say('Buang'), on: { click: () => { q.close(); leave(); } } })));
       return false;
     },
     onClose: () => { gone = true; watch.disconnect(); done(saved); },

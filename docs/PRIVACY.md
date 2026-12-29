@@ -13,7 +13,7 @@ RythMe has no server, account, advertising or tracking of its own. The people wh
 | stickers you make for posters, each with the photo it was cut from | `%APPDATA%\RythMe\stickers`, until you delete the sticker |
 | songs you download | `Music\RythMe`, or the folder you choose |
 
-**Photos and videos behind a poster or a lyric card** are only read while you make it. Finding and cutting out a person happens on this PC, with a model that comes with RythMe; no picture is sent anywhere for it.
+**Photos and videos behind a poster or a lyric card** are only read while you make it. Finding and cutting out a person happens on this PC, with models that come with RythMe; no picture is sent anywhere for it.
 
 These files are not encrypted. A backup you save holds your listening history too, so be careful who you give it to. The [user guide](GUIDE.md#your-data) says how to back up, restore and clear it, and [Architecture](ARCHITECTURE.md#saved-data) lists every file.
 

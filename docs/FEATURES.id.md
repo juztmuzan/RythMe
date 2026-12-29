@@ -175,7 +175,7 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 - ***Poster lagu*:** sampai delapan lagu sebagai kartu kaca, di atas warna sampul atau di sekelilingmu di foto atau videomu sendiri.
   - dua belas gaya siap, sembilan susunan, lima jenis kaca, cahaya yang bisa digeser, efek film, tulisan, dan judul
   - stiker: sepuluh bawaan, dan buatanmu sendiri dari foto, yang terpotong otomatis dan bisa dirapikan dengan melingkari, mengetuk, atau menyapu
-  - orang di fotomu terpotong otomatis dan menjadi satu lapisan
+  - orang atau tokoh gambar di fotomu terpotong otomatis dan menjadi satu lapisan; atau pilih sendiri dengan melingkari, mengetuk, atau menyapu
   - lapisan: kartu, stiker, tulisan, dan orangnya dalam urutan bebas, di depan atau di belakang
   - lagu dari pustaka, playlist, antrean, atau yang paling sering kamu putar, atau *Isi otomatis*
   - disimpan sebagai gambar sampai 4K, video dengan suara 8 sampai 30 detik, atau foto bergerak (Motion Photo untuk Android, Live Photo untuk iPhone) yang bisa langsung dikirim ke HP lewat kode QR

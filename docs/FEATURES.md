@@ -175,7 +175,7 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 - ***Song poster*:** up to eight songs as glass cards, on the cover's colours or around you in your own photo or video.
   - twelve ready-made styles, nine layouts, five kinds of glass, light you can move, film effects, texts and titles
   - stickers: ten built in, and your own from photos, cut out by themselves and touched up by circling, tapping or brushing
-  - the person in your photo is cut out by itself and becomes a layer
+  - the person or drawn character in your photo is cut out by itself and becomes a layer; or choose by hand what does, by circling, tapping or brushing
   - layers: cards, stickers, texts and the person in any order, in front or behind
   - songs from your library, a playlist, the queue or the ones you play most, or *Fill in*
   - saved as a picture up to 4K, a video with sound of 8 to 30 seconds, or a moving photo (Motion Photo for Android, Live Photo for iPhone), which can go straight to a phone with a QR code

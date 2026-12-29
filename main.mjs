@@ -5,8 +5,9 @@ import {
 } from 'electron';
 import { cpus, totalmem } from 'node:os';
 import { createServer } from 'node:http';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as YT from './lib/youtube.mjs';
@@ -34,7 +35,6 @@ import { inspect, stopInspect } from './lib/inspect.mjs';
 import { createWatch } from './lib/watch.mjs';
 import { createSteady, createSpare } from './lib/steady.mjs';
 import * as AutoEq from './lib/autoeq.mjs';
-import { header } from './lib/decode.mjs';
 import { pairPlace } from './lib/pair-place.mjs';
 import { say, lang, setLang, startLang } from './lib/i18n.mjs';
 
@@ -90,15 +90,18 @@ const MIME = {
 
 const makeSmall = async file => (await nativeImage.createThumbnailFromPath(file, { width: SMALL, height: SMALL })).toJPEG(88);
 
+const LARGE = 4e6; // bytes from which a file is passed on in pieces: the models that cut people out are up to 44 MB
 async function serveFile(res, root, rel, keep = 'no-store') {
   const file = path.normalize(path.join(root, rel));
   if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
   try {
-    const body = await readFile(file);
     // Served fresh from disk every load; caching only risks the renderer showing a stale build.
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': keep }).end(body);
+    const head = { 'Content-Type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': keep }, { size } = await stat(file);
+    if (size < LARGE) { const body = await readFile(file); res.writeHead(200, head).end(body); return; }
+    res.writeHead(200, { ...head, 'Content-Length': size });
+    await pipeline(createReadStream(file), res);
   } catch {
-    res.writeHead(404).end();
+    if (res.headersSent) res.destroy(); else res.writeHead(404).end();
   }
 }
 

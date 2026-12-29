@@ -1,6 +1,6 @@
 // "Kualitas lagu ini": what the file's own header says, and for songs on this PC what its sound is really like
 // (inspect.js). Plus an output-device picker.
-import { state, setSetting } from './state.js';
+import { state } from './state.js';
 import { el, icon, sheet, toast } from './ui.js';
 import { player, chooseOutput, outputSink, findSpotifySong, heardId, onDisk, unmatched } from './player.js';
 import { inspectView, listenView } from './inspect.js';

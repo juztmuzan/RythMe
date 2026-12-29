@@ -55,6 +55,10 @@ export const Parser = { setParserErrorHandler() {} };
 export const Innertube = { create: async () => { throw new Error('broken on purpose'); } };
 ```
 
+## Models that cut out people
+
+They are in the repository, in `renderer/vendor/cutter/`. `person.onnx` is `onnx/model.onnx` of [Xenova/modnet](https://huggingface.co/Xenova/modnet), packed from 26 to 7 MB with `python build/pack_model.py model.onnx person.onnx`. `figure.onnx` is `isnetis.onnx` of [skytnt/anime-seg](https://huggingface.co/skytnt/anime-seg), packed from 176 to 44 MB the same way. The `ort*` files are from the npm package `onnxruntime-web` 1.31.1. Without them RythMe still cuts people out, only less well.
+
 ## Installer
 
 ```bash

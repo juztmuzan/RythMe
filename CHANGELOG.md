@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- With a photo behind the poster, a sparkle no longer lands on the face of the person in it, or on a card that covers the bright spot it belongs to.
+- Cutting people out of a photo is much better, in posters and in stickers: cleaner edges and hair, and drawn characters are recognised too, which used to lose arms and clothes. Two new models do it, on this PC as before.
+- A photo is on the poster the moment you choose it, and the person in it follows. Cards can be moved meanwhile, and stay where you put them.
+- The memory that cutting takes is given back after 20 seconds.
+- New in the poster, under *Scene*: *Choose by hand*. Circle, tap or brush what should stand out, add to it or take away. A loose circle finds the shape inside it by itself.
+- The buttons on the picture that bring something to the front or back are there for every layer now, cards too.
+- Sparkles in the poster sit where light would: in the middle of a lamp in your photo, also when the photo is moved, enlarged, turned or mirrored, and on the rim of a card. Each belongs to what it sits on, so a card or person in front covers it.
 - A video or moving photo saved from the poster while the PC is busy no longer gets a broken picture in it.
 - The poster no longer stands still while the person is cut out of a photo, which took one second, and four or more the first time. Cutting stickers too.
 - Dragging and enlarging the photo, dragging stickers and changing tools in the poster run more smoothly, and so does the preview with a video behind it. Videos saved with a person in the backdrop hold more frames.
