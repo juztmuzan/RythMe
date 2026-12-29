@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { candidates, fileIn, load, ownVersion, setUserData, update, updateIfDue } from '../lib/yt-module.mjs';
+import { candidates, fileIn, load, ownVersion, setUserData, SHIPPED, update, updateIfDue } from '../lib/yt-module.mjs';
 
 const DAY = 864e5, NOW = Date.now();
 const entry = (name, body) => {
@@ -155,4 +156,15 @@ test('npm is asked once a day, and again soon when it could not be reached', asy
   globalThis.fetch.mock.mockImplementation(async () => { throw new Error('offline'); });
   await updateIfDue(store, { shipped: '18.3.0' });
   assert.equal(data.ytModuleLastCheck, before);
+});
+
+test('the shipped file opens without any other package beside it', async t => {
+  // package.json leaves youtubei.js's own libraries out of the installer, as this file brings them along.
+  const root = await mkdtemp(path.join(tmpdir(), 'rythme-ytm-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const alone = path.join(root, 'alone.mjs');
+  writeFileSync(alone, readFileSync(fileURLToPath(SHIPPED)));
+  const { Innertube, Parser } = await import(pathToFileURL(alone).href);
+  assert.equal(typeof Innertube.create, 'function');
+  assert.equal(typeof Parser.parseResponse, 'function');
 });
