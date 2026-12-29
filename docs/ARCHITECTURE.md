@@ -98,7 +98,7 @@ flowchart LR
 | `pair-place.mjs` | the names of the two files of a moving photo |
 | `importers.mjs`, `autoeq.mjs` | playlist import, headphone corrections |
 | `watch.mjs`, `watch.ps1` | whether another app makes sound or fills the screen |
-| `small.mjs` | makes the JavaScript engine keep its memory small; the first import of `main.mjs` |
+| `small.mjs` | makes the JavaScript engine keep its memory small, and clears away once what opening the app left behind; the first import of `main.mjs` |
 | `steady.mjs` | asks Windows for precise timers while music plays, so the captured sound has no gaps; hands idle memory back while nobody uses the app |
 | `remote.mjs` | phone remote; every request needs the token from the QR code, and phones hear of changes over one open connection |
 | `send.mjs` | hands one moving photo to a phone, on an address of its own that gives nothing else and ends with its window |

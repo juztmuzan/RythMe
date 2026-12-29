@@ -28,5 +28,6 @@ These are in English only.
 | report a security problem | [Security policy](../SECURITY.md) |
 | test a change | [Testing strategy](TESTING_STRATEGY.md) |
 | know the bar for a version | [Quality standards](QUALITY_STANDARDS.md) and [performance standards](PERFORMANCE_STANDARDS.md) |
+| see what the last optimisation found and changed | [Audit](OPTIMIZATION_AUDIT.md), [results](OPTIMIZATION_RESULTS.md) and [regression checklist](REGRESSION_CHECKLIST.md) |
 | publish a version | [Release process](RELEASE_PROCESS.md) and [checklist](RELEASE_CHECKLIST.md) |
 | see whose work RythMe uses | [Third-party software](../THIRD-PARTY.md) |

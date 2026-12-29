@@ -27,7 +27,7 @@ They were changed for this app: written anew for the browser, with less movement
 |---|---|---|
 | [Electron](https://github.com/electron/electron) | the app itself | MIT (Chromium's own notices come with each build) |
 | [electron-builder](https://github.com/electron-userland/electron-builder) | the installer | MIT |
-| [youtubei.js](https://github.com/LuanRT/YouTube.js) | YouTube Music; the app fetches newer versions from npm by itself | MIT |
+| [youtubei.js](https://github.com/LuanRT/YouTube.js) | YouTube Music; the app fetches newer versions from npm by itself | MIT; [the libraries inside it](licenses/youtubei-bundle.txt) MIT, ISC, Apache-2.0 and BSD-3-Clause |
 | [music-metadata](https://github.com/Borewit/music-metadata) | tags and covers of files | MIT |
 | [kuromoji](https://github.com/takuyaa/kuromoji.js) | cuts Japanese lyrics into words | Apache-2.0 (see `NOTICE.md` in that package for its dictionary) |
 | [pinyin-pro](https://github.com/zh-lx/pinyin-pro) | Chinese in Latin letters | MIT |

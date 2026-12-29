@@ -40,7 +40,7 @@ curl.exe -L -o build/ytdlp/yt-dlp.exe https://github.com/yt-dlp/yt-dlp/releases/
 
 ## youtubei.js
 
-This module reads YouTube Music and is an ordinary npm package, bundled with the app. The app also renews it by itself (`lib/yt-module.mjs`). Once a day it looks on npm for newer releases that are at least a week old and were built from the project's own repository. The newest of every major version gets its turn, newest first, so a new major that doesn't fit never stands in the way of a repair to the current one.
+This module reads YouTube Music and is an ordinary npm package, bundled with the app. RythMe opens one file of it, `bundle/cf-worker.js`, both the shipped one and those it fetches (`SHIPPED` in `lib/yt-module.mjs`): the same library in one piece, which opens in about 70 ms instead of 500. It brings its own libraries along, so `package.json` leaves the rest of the module and those libraries out of the installer. A test makes sure the file opens alone. The app also renews it by itself (`lib/yt-module.mjs`). Once a day it looks on npm for newer releases that are at least a week old and were built from the project's own repository. The newest of every major version gets its turn, newest first, so a new major that doesn't fit never stands in the way of a repair to the current one.
 
 Each runs through `lib/yt-trial.mjs`, and is used from the next start only when it can do everything the current one can. One that failed is tried again after a week. The trial is slow on purpose: YouTube turns a connection away for a while when it asks a lot at once.
 
