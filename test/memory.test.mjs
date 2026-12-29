@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { createImageCache } from '../lib/image-cache.mjs';
 import { romanize } from '../lib/latin.mjs';
 import { romajiLoaded } from '../lib/romaji.mjs';
-import { Parser } from 'youtubei.js';
 import { stampIn, warmUp } from '../lib/youtube.mjs';
+import { SHIPPED } from '../lib/yt-module.mjs';
+
+const { Parser } = await import(SHIPPED);
 
 test('covers in memory are limited by their size, and the ones in use stay', () => {
   const c = createImageCache(100), pic = n => ({ type: 'image/jpeg', body: Buffer.alloc(n) });

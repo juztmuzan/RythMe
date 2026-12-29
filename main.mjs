@@ -1,4 +1,4 @@
-import './lib/small.mjs';
+import { tidy } from './lib/small.mjs'; // first
 import {
   app, BrowserWindow, ipcMain, shell, session, Tray, Menu,
   dialog, screen, nativeImage, net, powerMonitor,
@@ -184,7 +184,7 @@ function createMain() {
   const full = () => mainWin?.webContents.send('app:full', mainWin.isFullScreen());
   for (const e of ['enter-full-screen', 'leave-full-screen']) mainWin.on(e, full);
   mainWin.webContents.on('did-finish-load', full);
-  mainWin.webContents.once('did-finish-load', () => YT.warmUp());
+  mainWin.webContents.once('did-finish-load', () => YT.warmUp().then(() => setTimeout(tidy, 3000)));
   mainWin.webContents.on('render-process-gone', (e, { reason }) => revive(reason));
   mainWin.on('closed', () => { mainWin = null; app.quit(); });
 }
