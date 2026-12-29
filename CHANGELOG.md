@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 (2026-12-30)
+
+People cut out of your photos much better, and by hand where you want.
 
 - Cutting people out of a photo is much better, in posters and in stickers: cleaner edges and hair, and drawn characters are recognised too, which used to lose arms and clothes. Two new models do it, on this PC as before.
 - A photo is on the poster the moment you choose it, and the person in it follows. Cards can be moved meanwhile, and stay where you put them.
 - The memory that cutting takes is given back after 20 seconds.
+- The two models make the installer larger: 228 MB instead of 181.
 - New in the poster, under *Scene*: *Choose by hand*. Circle, tap or brush what should stand out, add to it or take away. A loose circle finds the shape inside it by itself.
 - The buttons on the picture that bring something to the front or back are there for every layer now, cards too.
 - Sparkles in the poster sit where light would: in the middle of a lamp in your photo, also when the photo is moved, enlarged, turned or mirrored, and on the rim of a card. Each belongs to what it sits on, so a card or person in front covers it.

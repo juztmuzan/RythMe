@@ -21,7 +21,7 @@
 | Memory and processor | No fixed minimum. With less than about 5.5 GB of memory or fewer than 4 processor threads, *Automatic* starts in *Light*; see [On a slow laptop](GUIDE.md#on-a-slow-laptop). |
 | Graphics | Without a working graphics card RythMe still runs, in *Light*. |
 | Screen | The window is at least 980 × 640. |
-| Disk | About 225 MB once installed on an NTFS drive, about 500 MB where Windows can't compress it. Allow 1 GB while installing. |
+| Disk | About 290 MB once installed on an NTFS drive, about 600 MB where Windows can't compress it. Allow 1 GB while installing. |
 | Internet | Needed for YouTube Music, finding lyrics and translations. Files and downloaded songs play without it. |
 
 ## Settings of Windows that matter

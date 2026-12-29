@@ -13,8 +13,10 @@ The limits a release has to stay within, and how to measure them. They come from
 | Memory, left alone with music on | 250 MB | 117–138 MB, once 508 | 577–617 MB |
 | Gaps in the sound, after the first 2 seconds | none in 20 s | 0 | 8, just before the repair |
 | From opening to the first picture | 3 s | 1.9–2.6 s | not measured |
-| Installer | 200 MB | 181 MB | 196 MB |
-| Installed, on an NTFS drive | 250 MB | 225 MB | 512 MB |
+| Installer | 250 MB | 181 MB | 196 MB |
+| Installed, on an NTFS drive | 310 MB | 225 MB | 512 MB |
+
+**Raised with 1.8.0:** the last two limits, from 200 and 250 MB. The models that cut people out made the installer 228 MB and the installed app 287 MB. The other rows were not measured again for 1.8.0.
 
 **Not within a limit yet:** music videos. While one is being watched, memory has reached about 900 MB, mostly pictures held for the graphics card.
 

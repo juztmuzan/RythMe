@@ -21,7 +21,7 @@
 | Memori dan prosesor | Tidak ada batas minimum yang pasti. Dengan memori kurang dari sekitar 5,5 GB atau prosesor kurang dari 4 thread, *Otomatis* mulai di *Hemat*; lihat [Di laptop yang lambat](GUIDE.id.md#di-laptop-yang-lambat). |
 | Grafis | Tanpa kartu grafis yang berfungsi RythMe tetap jalan, dalam mode *Hemat*. |
 | Layar | Jendelanya paling kecil 980 × 640. |
-| Disk | Sekitar 225 MB setelah terpasang di drive NTFS, sekitar 500 MB kalau Windows tidak bisa mengompresnya. Sediakan 1 GB saat memasang. |
+| Disk | Sekitar 290 MB setelah terpasang di drive NTFS, sekitar 600 MB kalau Windows tidak bisa mengompresnya. Sediakan 1 GB saat memasang. |
 | Internet | Perlu untuk YouTube Music, mencari lirik, dan terjemahan. File dan lagu yang sudah diunduh bisa diputar tanpa internet. |
 
 ## Setelan Windows yang berpengaruh
