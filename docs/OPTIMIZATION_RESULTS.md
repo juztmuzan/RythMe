@@ -29,12 +29,12 @@ Memory is the private working set. Processor time while nothing happens stayed t
 | Installer | 227,768,119 bytes | 227,325,029 bytes | −0.4 million (−0.2 %) |
 | Unpacked app | 597,694,316 bytes | 592,578,329 bytes | −5.1 million (−0.9 %) |
 | `app.asar` | 40,805,589 bytes | 35,797,205 bytes | −5.0 million (−12.3 %) |
+| Installed, on an NTFS drive | 287,674,965 bytes | 286,626,306 bytes | −1.0 million (−0.4 %) |
 
-Measured before the licence text of the bundled libraries, about 5 KB, was added.
+The first three were measured before the licence text of the bundled libraries, about 5 KB, was added.
 
 ## Not measured
 
-- Size on disk after a real installation, with the compression the installer applies.
 - Movement in the page: no file of the page was changed.
 - Memory while a music video is watched.
 - Other PCs.

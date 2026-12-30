@@ -19,8 +19,11 @@ What was tried after the optimisation of 30 December 2026. *Package* means the f
 | Look of eight scenes | pictures of old and new, with old against old as control | Passed: seven differ no more than the control. In the eighth the mouse pointer lay on a card, whose highlight was caught halfway. No file of the page changed |
 | Memory over time | 12 rounds of all pages, 24 times the poster | Passed |
 | Memory and time of opening | package, in turns | Passed |
+| Installing 1.8.0 and updating it while the app was open | silent, a twin of the app under another name | Passed: every file as built, nothing old left behind, shortcuts and version right |
+| The updated app: 18 pages, a song of this PC, search, moods | installed twin | Passed |
+| Installing anew, and removing twice | silent, twin | Passed: folder, shortcuts and entry in Windows gone, library kept |
+| The installer's own pages, and installing for all users | | Not tested, not touched |
 | Phone remote and *Send moving photo to phone* with a real phone | | Not tested |
 | Cutting people out, saving posters and videos | | Not tested, not touched |
 | Fetching a newer YouTube library from npm in the finished app | automatic tests only | Not tested |
-| Installing, updating from 1.8.0 and removing | | Not tested |
 | Listening for an hour | | Not tested |
