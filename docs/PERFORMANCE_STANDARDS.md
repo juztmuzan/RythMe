@@ -16,7 +16,7 @@ The limits a release has to stay within, and how to measure them. They come from
 | Installer | 250 MB | 181 MB | 196 MB |
 | Installed, on an NTFS drive | 310 MB | 225 MB | 512 MB |
 
-**Raised with 1.8.0:** the last two limits, from 200 and 250 MB. The models that cut people out made the installer 228 MB and the installed app 287 MB. The other rows were not measured again for 1.8.0.
+**Raised with 1.8.0:** the last two limits, from 200 and 250 MB. The models that cut people out made the installer 228 MB and the installed app 287 MB. The other rows were not measured again for 1.8.0. 1.8.1 stays within both, with 227 and 287 MB, and is compared with 1.8.0 in the [optimisation results](OPTIMIZATION_RESULTS.md).
 
 **Not within a limit yet:** music videos. While one is being watched, memory has reached about 900 MB, mostly pictures held for the graphics card.
 

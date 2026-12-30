@@ -2,7 +2,7 @@
 
 [All documents](README.md) · [Audit](OPTIMIZATION_AUDIT.md) · [Regression checklist](REGRESSION_CHECKLIST.md)
 
-1.8.0 against the version after it, both as finished packages, on one Windows 11 PC on 30 December 2026. They were opened in turns (old, new, old, new) with nothing else running and without internet; the first round is not counted. The numbers are medians, with the lowest and highest in brackets.
+1.8.0 against 1.8.1, both as finished packages, on one Windows 11 PC on 30 December 2026. They were opened in turns (old, new, old, new) with nothing else running and without internet; the first round is not counted. The numbers are medians, with the lowest and highest in brackets.
 
 ## Speed and memory
 

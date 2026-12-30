@@ -2,7 +2,7 @@
   <p><img src="docs/images/banner.webp" alt="RythMe. Your music, word by word. Your own files and YouTube Music, side by side on Windows."></p>
   <p>A free music player for Windows that lights up every word as it is sung,<br>plays your own files next to YouTube Music, and keeps your library on your PC.</p>
   <p><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe"><img src="docs/images/download.webp" width="300" alt="Download for Windows"></a></p>
-  <p><sub>228 MB · Windows 10 and 11, 64-bit · no account · no ads of its own · no tracking</sub></p>
+  <p><sub>227 MB · Windows 10 and 11, 64-bit · no account · no ads of its own · no tracking</sub></p>
   <p>
     <a href="docs/FEATURES.md">Features</a> ·
     <a href="docs/GUIDE.md">User guide</a> ·
@@ -98,8 +98,9 @@ There is more: see [all features](docs/FEATURES.md).
 
 <sub>The songs, artists, covers, lyrics, the video and the person on the poster in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video is <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" by Vök</a>, directed by Geoff McAuliffe and Sean McLean, shown in part under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution licence</a>. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
-## New in 1.8.0
+## New in 1.8
 
+- **Opens faster** (1.8.1). About a quarter less waiting until Home shows, and less memory with a large library.
 - **People cut out much better.** Cleaner edges and hair, and drawn characters keep their arms and clothes. It all happens on your PC.
 - **Choose by hand.** Circle, tap or brush what should stand out of the photo.
 - **Every layer forward and back.** The two arrows on the poster now work for cards too.
@@ -111,7 +112,7 @@ Everything that changed is in the [changelog](CHANGELOG.md).
 
 For 64-bit Windows 10 and 11; tested on Windows 11 ([compatibility](docs/COMPATIBILITY.md)).
 
-1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 228 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
+1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 227 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
 2. Run it and choose a language. You can change it later in **Settings → Appearance**.
 3. Open **Library → Music on this PC** and add a folder, or search for a song and press play.
 

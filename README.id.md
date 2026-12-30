@@ -2,7 +2,7 @@
   <p><img src="docs/images/banner.id.webp" alt="RythMe. Musikmu, kata demi kata. File sendiri dan YouTube Music, berdampingan di Windows."></p>
   <p>Pemutar musik gratis untuk Windows yang menyalakan tiap kata saat dinyanyikan,<br>memutar file sendiri berdampingan dengan YouTube Music, dan menyimpan pustakamu di PC-mu.</p>
   <p><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe"><img src="docs/images/download.id.webp" width="300" alt="Unduh untuk Windows"></a></p>
-  <p><sub>228 MB · Windows 10 dan 11, 64-bit · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
+  <p><sub>227 MB · Windows 10 dan 11, 64-bit · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
   <p>
     <a href="docs/FEATURES.id.md">Fitur</a> ·
     <a href="docs/GUIDE.id.md">Panduan</a> ·
@@ -98,8 +98,9 @@ Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
 <sub>Lagu, artis, sampul, lirik, video, dan orang di poster pada gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
-## Baru di 1.8.0
+## Baru di 1.8
 
+- **Lebih cepat terbuka** (1.8.1). Menunggu Beranda sekitar seperempat lebih singkat, dan pustaka besar memakai lebih sedikit memori.
 - **Orang terpotong jauh lebih rapi.** Tepi dan rambutnya lebih bersih, dan tokoh gambar tidak lagi kehilangan lengan atau bajunya. Semuanya di PC-mu sendiri.
 - **Pilih sendiri.** Lingkari, ketuk, atau kuas bagian foto yang mau ditonjolkan.
 - **Semua lapisan bisa maju mundur.** Dua panah di poster kini berlaku untuk kartu juga.
@@ -111,7 +112,7 @@ Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 
 Untuk Windows 10 dan 11 64-bit; sudah diuji di Windows 11 ([kompatibilitas](docs/COMPATIBILITY.id.md)).
 
-1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 228 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
+1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 227 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
 2. Jalankan dan pilih bahasa. Bisa diganti nanti di **Pengaturan → Tampilan**.
 3. Buka **Pustaka → Musik di PC** dan tambahkan folder, atau cari lagu lalu putar.
 

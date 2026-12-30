@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.8.1 (2026-12-30)
 
-- RythMe opens faster: Home shows after about 1.3 seconds instead of 1.6, and after 1.4 instead of 1.8 with 10,000 songs, on the PC it was measured on. It also asks less of the processor while opening.
-- With a large library it takes less memory.
-- Parts that were never opened are no longer in the installer. Nothing looks or works differently.
+RythMe opens faster. Nothing looks or works differently.
+
+- Home shows after about 1.3 seconds instead of 1.6, and after 1.4 instead of 1.8 with 10,000 songs, on the PC it was measured on. Opening also asks less of the processor.
+- With a large library RythMe takes less memory: about 26 MB less with 10,000 songs.
+- Parts that were never opened are no longer in the installer.
 
 ## 1.8.0 (2026-12-30)
 

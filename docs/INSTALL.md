@@ -4,7 +4,7 @@
 
 For 64-bit Windows 10 and 11.
 
-1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 228 MB).
+1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 227 MB).
 2. Open the file and choose a language.
 3. Follow the steps. The suggested folder is fine.
 
