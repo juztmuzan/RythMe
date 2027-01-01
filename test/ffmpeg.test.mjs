@@ -64,6 +64,8 @@ test('one that fails is not used, and not fetched again before a week is over', 
     assert.deepEqual(readdirSync(dir), ['refused-9.2']);
     assert.notEqual(ffmpegPath(), path.join(dir, 'ffmpeg-9.2.exe'));
     assert.match(await go(), /a few days ago/); assert.equal(fetched(), 0);
+    const ahead = (Date.now() + 5000) / 1000; utimesSync(path.join(dir, 'refused-9.2'), ahead, ahead);
+    assert.match(await go(), /a few days ago/); assert.equal(fetched(), 0);
     const old = (Date.now() - 8 * DAY) / 1000; utimesSync(path.join(dir, 'refused-9.2'), old, old);
     await go(); assert.equal(fetched(), 1);
     assert.ok(existsSync(builtIn));
