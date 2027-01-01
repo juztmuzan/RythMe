@@ -9,13 +9,14 @@ import path from 'node:path';
 import { later } from '../lib/daily.mjs';
 import { fetched, trial, unpack } from '../lib/ffmpeg.mjs';
 import { toFile } from '../lib/net.mjs';
-import { choose, logged, nextVersion } from './choose.mjs';
+import { again, choose, logged, nextVersion } from './choose.mjs';
 
 const root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(root, ...p), json = p => JSON.parse(readFileSync(at(p), 'utf8'));
 const publish = process.env.PUBLISH === 'true', CI = !!process.env.GITHUB_ACTIONS, REPO = process.env.GITHUB_REPOSITORY, WEEK = 7 * 864e5;
 const run = (cmd, options = {}) => { console.log(`> ${cmd}`); execSync(cmd, { cwd: root, stdio: 'inherit', ...options }); };
 const ask = cmd => execSync(cmd, { cwd: root, encoding: 'utf8', maxBuffer: 64e6 }).trim();
-const get = async url => { const r = await fetch(url, { headers: url.startsWith('https://api.github.com/') && process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {} }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); };
+const web = (url, options) => again(() => fetch(url, options));
+const get = async url => { const r = await web(url, { headers: url.startsWith('https://api.github.com/') && process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {} }); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); };
 const lockedAt = name => json('package-lock.json').packages[`node_modules/${name}`]?.version;
 // What the app itself uses. The copies in renderer/vendor stay: they run in the page, where nothing from outside reaches them.
 const LIBRARIES = Object.keys(json('package.json').dependencies);
@@ -37,7 +38,7 @@ async function programs() {
 
   const yt = await get('https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest'), exe = yt.assets.find(a => a.name === 'yt-dlp.exe'), file = at('build', 'ytdlp', 'yt-dlp.exe');
   mkdirSync(path.dirname(file), { recursive: true });
-  await toFile(await fetch(exe.browser_download_url), file, { bytes: exe.size, sha256: exe.digest.replace('sha256:', '') });
+  await toFile(await web(exe.browser_download_url), file, { bytes: exe.size, sha256: exe.digest.replace('sha256:', '') });
   return { ffmpeg: release.tag_name, 'yt-dlp': execFileSync(file, ['--version'], { encoding: 'utf8' }).trim() };
 }
 
@@ -70,7 +71,7 @@ function tryApp(exe, name, version) {
 /** What happens on every PC: the published RythMe is there, and the new one is put over it without a window. */
 async function tryUpdate(setup, version) {
   const old = await get(`https://api.github.com/repos/${REPO}/releases/latest`), file = old.assets.find(a => a.name === 'RythMe-Setup.exe'), before = at('dist', 'before.exe');
-  await toFile(await fetch(file.browser_download_url), before, { bytes: file.size, sha256: file.digest.replace('sha256:', '') });
+  await toFile(await web(file.browser_download_url), before, { bytes: file.size, sha256: file.digest.replace('sha256:', '') });
   const programsDir = path.join(process.env.LOCALAPPDATA, 'Programs'), installed = () => readdirSync(programsDir).map(n => path.join(programsDir, n, 'RythMe.exe')).find(p => existsSync(p));
   run(`"${before}" /S`);
   if (!installed()) throw new Error(`${old.tag_name} did not install`);

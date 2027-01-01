@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choose, logged, nextVersion } from '../build/choose.mjs';
+import { again, choose, logged, nextVersion } from '../build/choose.mjs';
 
 const NOW = Date.parse('2027-06-01'), ago = days => new Date(NOW - days * 864e5).toISOString();
 
@@ -22,4 +22,13 @@ test('a renewal is a repair, written on top of the changelog', () => {
 
 test('the schedule leans on nobody else\'s actions', () => {
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/renew.yml', import.meta.url), 'utf8'), /^\s*-?\s*uses:/m);
+});
+
+test('a connection that broke is asked again, one that stays broken is told', async t => {
+  t.mock.method(console, 'warn', () => {});
+  let asked = 0;
+  assert.equal(await again(async () => { if (++asked < 3) throw new TypeError('fetch failed'); return 'there'; }, 0), 'there');
+  asked = 0;
+  await assert.rejects(again(async () => { asked++; throw new TypeError('fetch failed'); }, 0), /fetch failed/);
+  assert.equal(asked, 3);
 });

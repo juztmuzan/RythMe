@@ -1,4 +1,4 @@
-// Which Electron the robot (renew.mjs) goes for.
+// Which Electron the robot (renew.mjs) goes for, and how it asks the internet.
 import { later } from '../lib/daily.mjs';
 
 const DAY = 864e5, majorOf = v => Number(v.split('.')[0]);
@@ -16,6 +16,19 @@ export function choose(times, current, now = Date.now()) {
     if (!best.has(major) || later(v, best.get(major))) best.set(major, v);
   }
   return [...best.values()].sort((a, b) => (later(a, b) ? -1 : 1));
+}
+/**
+ * `ask()` once more when the connection breaks, twice at most. The robot stands still for minutes while it builds; GitHub hangs up meanwhile,
+ * and the first request afterwards goes out on that dead connection: "fetch failed".
+ */
+export async function again(ask, pause = 5000) {
+  for (let left = 2; ; left--) {
+    try { return await ask(); } catch (e) {
+      if (!left) throw e;
+      console.warn(`${e.message} (${e.cause?.code ?? e.name}), once more`);
+      await new Promise(r => setTimeout(r, pause));
+    }
+  }
 }
 /** The number after this one: a renewal is a repair. */
 export const nextVersion = v => v.replace(/\d+$/, n => Number(n) + 1);
