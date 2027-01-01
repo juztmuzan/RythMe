@@ -11,7 +11,7 @@ How a new version is made and published. Tick the [release checklist](RELEASE_CH
 ## 1. Prepare
 
 1. Raise `version` in `package.json` and `package-lock.json`.
-2. In `CHANGELOG.md`, turn *Unreleased* into the version with its date. Write what a listener notices.
+2. In `CHANGELOG.md`, turn *Not released yet* into the version with its date. Write what a listener notices.
 3. Refresh `build/ytdlp/yt-dlp.exe` ([yt-dlp](BUILDING.md#yt-dlp)) and `youtubei.js` ([youtubei.js](BUILDING.md#youtubeijs)).
 4. Bring the documents up to date; [Contributing](../CONTRIBUTING.md#documentation) says which. When the interface has changed, retake the pictures in `docs/images` (1440 × 900, English, dark theme) with an invented library, so no real covers or names end up in them.
 5. Run `npm test`.
@@ -59,6 +59,8 @@ Then install the real one through its windows, over the previous version.
 Nothing is published when something fails; GitHub sends a mail and the next month tries again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
 
 To try it without publishing, choose **Actions → Renew → Run workflow** on GitHub, or run `node build/renew.mjs` in a fresh clone (it runs `npm ci` and puts `package.json` back first). To stop the renewals, choose **Disable workflow** there.
+
+It was tried on GitHub on 1 January 2027, up to publishing. Publishing itself happens for the first time with the next new Electron.
 
 It can't see: karaoke and video mode, since GitHub's machines have no graphics card and YouTube turns them away.
 

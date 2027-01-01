@@ -2,7 +2,7 @@
 
 [All documents](README.md) · [Results](OPTIMIZATION_RESULTS.md) · [Regression checklist](REGRESSION_CHECKLIST.md)
 
-What was looked at after 1.8.0, on 30 December 2026, and what was decided. The rule was that no feature and nothing of the look may change. The limits RythMe has to stay within are in [performance standards](PERFORMANCE_STANDARDS.md).
+What was looked at after 1.8.0, on 30 December 2026, and what was decided. All of *Done* came out with 1.8.1. What 1.9.0 changed later is in the [results](OPTIMIZATION_RESULTS.md#memory-while-in-use-190). The rule was that no feature and nothing of the look may change. The limits RythMe has to stay within are in [performance standards](PERFORMANCE_STANDARDS.md).
 
 ## Where the size is
 
@@ -50,4 +50,4 @@ These could change behaviour or need something from outside, so nothing was done
 | Storing plays apart from the library | the library is not written anew after each song | changes how data is stored, so it needs a migration |
 | Removing the rest of the chord feature, which is off | very little: three timers that return at once | removes code of a feature |
 
-Still open from earlier work: memory while a music video is watched, and how far the drawing process swings between two identical runs.
+Still open from earlier work: how far the drawing process swings between two identical runs. Memory while a music video is watched has been measured since: 135–179 MB at 720p in 1.9.0.

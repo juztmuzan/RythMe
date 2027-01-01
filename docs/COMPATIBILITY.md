@@ -20,9 +20,10 @@
 |---|---|
 | Memory and processor | No fixed minimum. With less than about 5.5 GB of memory or fewer than 4 processor threads, *Automatic* starts in *Light*; see [On a slow laptop](GUIDE.md#on-a-slow-laptop). |
 | Graphics | Without a working graphics card RythMe still runs, in *Light*. |
+| Karaoke | Needs a graphics card that Chromium can compute on (WebGPU); RythMe says so when there is none. Tested on one PC, with an NVIDIA card. Memory use goes up to about 1 GB for some seconds while the model loads, then mostly stays at 200–390 MB. |
 | Screen | The window is at least 980 × 640. |
 | Disk | About 290 MB once installed on an NTFS drive, about 600 MB where Windows can't compress it. Allow 1 GB while installing. |
-| Internet | Needed for YouTube Music, finding lyrics and translations. Files and downloaded songs play without it. |
+| Internet | Needed for YouTube Music, finding lyrics, translations and updates. Files and downloaded songs play without it. |
 
 ## Settings of Windows that matter
 

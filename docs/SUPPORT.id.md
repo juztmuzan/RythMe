@@ -3,7 +3,7 @@
 [English](SUPPORT.md) · **Bahasa Indonesia** · [Semua dokumen](README.id.md)
 
 1. **Cari dulu jawabannya.** [Kalau ada yang tidak berfungsi](GUIDE.id.md#kalau-ada-yang-tidak-berfungsi) membahas masalah yang umum. Untuk peringatan dari Windows, lihat [cara memasang](INSTALL.id.md#kenapa-windows-memberi-peringatan).
-2. **Perbarui.** Pasang [versi terbaru](https://github.com/juztmuzan/RythMe/releases/latest); pustakamu tetap ada. Yang sudah diperbaiki tercatat di [changelog](../CHANGELOG.md) (bahasa Inggris).
+2. **Perbarui.** RythMe 1.9.0 dan yang lebih baru melakukannya sendiri: **Pengaturan → Modul → Cek pembaruan** langsung memeriksanya. Dari versi yang lebih lama, pasang [versi terbaru](https://github.com/juztmuzan/RythMe/releases/latest). Pustakamu tetap ada. Yang sudah diperbaiki tercatat di [changelog](../CHANGELOG.md) (bahasa Inggris).
 3. **Tanya.** Buka [issue](https://github.com/juztmuzan/RythMe/issues) dalam bahasa Indonesia atau Inggris, juga untuk pertanyaan atau ide. Sertakan:
    - yang kamu lakukan, yang kamu harapkan, dan yang terjadi
    - versi RythMe dan versi Windows-mu

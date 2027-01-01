@@ -8,7 +8,7 @@ Cara melakukan sesuatu di RythMe. Daftar lengkap kemampuannya ada di [Fitur](FEA
 |---|---|---|
 | [Mengenal tampilannya](#mengenal-tampilannya) | [Lirik](#lirik) | [Di laptop yang lambat](#di-laptop-yang-lambat) |
 | [Bawa musikmu](#bawa-musikmu) | [Suara](#suara) | [Datamu](#datamu) |
-| [HP sebagai remote](#hp-sebagai-remote) | [Mode video dan mode ambient](#mode-video-dan-mode-ambient) | [Kalau ada yang tidak berfungsi](#kalau-ada-yang-tidak-berfungsi) |
+| [HP sebagai remote](#hp-sebagai-remote) | [Mode video, ambient, dan panggung](#mode-video-ambient-dan-panggung) | [Kalau ada yang tidak berfungsi](#kalau-ada-yang-tidak-berfungsi) |
 | [Berbagi](#berbagi) | [Musik yang jalan sendiri](#musik-yang-jalan-sendiri) | [Pintasan keyboard](FEATURES.id.md#tombol) |
 
 > [!TIP]
@@ -95,7 +95,7 @@ Geseran waktu, versi yang dipilih, dan lirik tulisanmu disimpan untuk lagu itu. 
 
 ## Suara
 
-![Panel kontrol di atas bilah pemutar, dengan timer tidur, gaya suara, kecepatan, nada, dan ruang](images/control-panel.jpg)
+![Panel kontrol di atas bilah pemutar, dengan gaya suara, karaoke, kecepatan, nada, dan ruang](images/control-panel.jpg)
 
 - **Untuk sekarang:** **Panel kontrol** mengubah gaya, kecepatan, nada, dan ruang selama lagu diputar. **Atur ulang** mengembalikannya.
 - **Untuk ikut bernyanyi:** nyalakan **Karaoke** di Panel kontrol, atau lewat tombol mikrofon di Mode panggung. Pertama kali, RythMe bertanya dulu sebelum mengunduh model sebesar 56 MB. Lagumu tetap berjalan selama vokalnya dipisahkan, mulai dari sekitar sepuluh detik, dan sedikit lebih lama untuk lagu dari YouTube. **Vokal** mengembalikan suara penyanyinya sebanyak yang kamu mau. Karaoke tetap menyala untuk lagu-lagu berikutnya sampai kamu matikan. **Pengaturan → Musik dan unduhan** menunjukkan berapa ruang yang dipakai lagu-lagu ini, dan bisa menghapusnya.
@@ -105,13 +105,15 @@ Geseran waktu, versi yang dipilih, dan lirik tulisanmu disimpan untuk lagu itu. 
 - **Mutu sebuah file:** **Lihat kualitas audio** di menu lagu memeriksanya dan menyebutkan hasilnya dalam satu baris, dengan angka dan spektrogram di bawahnya.
 - **Tempat suaranya keluar:** **Keluaran** di menu lagu yang sedang diputar memilih perangkatnya. Kalau **Utamakan DAC USB** menyala, RythMe berpindah begitu DAC dicolokkan.
 
-## Mode video dan mode ambient
+## Mode video, ambient, dan panggung
 
 ![Mode video, dengan lirik di samping videonya](images/video.jpg)
 
 **Mode video** dibuka dengan tombol kamera di bilah pemutar. RythMe mencari video resmi lagu itu dan memutarnya sebagai ganti lagunya; lagu berikutnya juga memakai videonya kalau ada. Setelah ditutup, suaranya lanjut tanpa terputus, dan lagu berikutnya kembali ke versi lagunya. Video kadang lebih panjang dari lagunya, jadi bagian yang terdengar bisa bergeser sedikit. Klik videonya untuk menjeda, klik dua kali untuk layar penuh. *Esc* kembali satu langkah. Tombol bertulisan kualitas, misalnya **1080p**, muncul di pojok kanan atas video saat kursormu di atasnya: pilih yang lebih rendah kalau internetmu lambat. Di layar penuh, satu baris lirik muncul di atas bar pemutar; tombol lirik di bar mengaturnya **Per kata**, **Per baris**, atau **Mati**.
 
 **Mode ambient** dibuka dari bilah pemutar. Tampilannya (tata letak, sampul, latar, jam) juga bisa diubah di **Pengaturan → Tampilan → Mode ambient**. Di bagian **Sampul**, kontrol lagunya bisa disembunyikan; spasi dan tombol panah tetap berfungsi.
+
+![Mode panggung: liriknya melingkari sampul, di bawah lampu panggung dan di atas penonton](images/stage.jpg)
 
 **Mode panggung** adalah sisi meriahnya: tekan **P**, atau pakai tombol kecil bergambar lampu panggung di mode ambient. **Sutradara** memilih gaya lirik sendiri mengikuti bait dan reff. Tombol *Aa* di kanan bawah berpindah ke gaya berikutnya, dan tombol bergambar penggeser di sebelahnya mengatur **Waktu lirik** kalau liriknya terlalu cepat atau lambat (sama dengan yang di menu lirik), mengganti gaya, latar, cahaya tepi, jam, dan gaya sampulnya, serta mematikan **Suasana konser**, yaitu lampu dan penonton yang bergerak mengikuti ketukan lagunya, dan **Lirik hidup**, yang menurunkan hujan saat kata hujan dinyanyikan. Di tampilan sampul, gulir untuk melihat lagu berikutnya dan klik sampulnya untuk memutar. Lagu tanpa lirik yang tersinkron menampilkan sampul dan jam. *Esc* atau **P** keluar.
 

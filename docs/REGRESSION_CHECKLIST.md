@@ -2,7 +2,34 @@
 
 [All documents](README.md) · [Audit](OPTIMIZATION_AUDIT.md) · [Results](OPTIMIZATION_RESULTS.md)
 
-What was tried after the optimisation of 30 December 2026. *Package* means the finished app, not the source.
+What was tried before the last two releases. *Package* means the finished app, not the source.
+
+- [1.9.0](#190)
+- [1.8.1](#181)
+
+## 1.9.0
+
+Tried on 1 January 2027, on one Windows 11 PC and on GitHub's machine.
+
+| What | How | Status |
+|---|---|---|
+| Automatic tests | `npm test`, five times in a row and three at once | Passed, 387 of 387 |
+| What is in the installer | compared with the source, file by file | Passed: 278 files the same, none missing |
+| Every page, two songs through the whole sound chain, stage and ambient mode | package, `build/try-app.mjs` | Passed |
+| Karaoke: a song without its voice | package, with a graphics card | Passed |
+| Updating 1.8.1 without a window | the real installer, on GitHub's machine; then the trial again | Passed |
+| Updating by itself, with the card and by closing the app | look-alike 1.9.0 to 1.9.1 | Passed: language and liked songs kept |
+| The download link in the README | fetched and compared with what was tested | Passed, same file |
+| Panels and menus stay on the screen | source, three window sizes | Passed |
+| Memory while in use | source, real YouTube, with Task Manager beside it | Passed, see the [results](OPTIMIZATION_RESULTS.md#memory-while-in-use-190) |
+| A release made by the monthly renewal | rehearsed up to publishing | Publishing itself: not tried yet |
+| Karaoke on a card of AMD or Intel | | Not tested |
+| A PC with little memory; listening for an hour | | Not tested |
+| Phone remote and *Send moving photo to phone* with a real phone | | Not tested |
+
+## 1.8.1
+
+Tried after the optimisation of 30 December 2026.
 
 | What | How | Status |
 |---|---|---|

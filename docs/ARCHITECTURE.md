@@ -18,12 +18,13 @@ start.mjs           the first file: opens main.mjs, or the hidden karaoke progra
 main.mjs            app start, windows, tray, local web server, every request from the renderer
 preload.cjs         the only bridge between renderer and main (window.api)
 lib/                main-process modules
-renderer/           index.html (main window), engine.html (sound), remote.html and send.html (phone)
+renderer/           index.html (main window), engine.html (sound), karaoke.html (the karaoke program), remote.html and send.html (phone)
 renderer/js/        the interface
 renderer/css/       glass.css, all styles
 renderer/vendor/    third-party code, see THIRD-PARTY.md
 test/               node --test
-build/              icon, installer script, ffmpeg, yt-dlp, and the monthly renewal (renew.mjs)
+build/              icon, installer script, ffmpeg, yt-dlp, the monthly renewal (renew.mjs, choose.mjs) and the trial of a finished app (try-app.mjs)
+.github/            the timetable of that renewal (workflows/renew.yml)
 ```
 
 ## Processes
@@ -43,7 +44,7 @@ flowchart LR
 - **Local server.** The windows load from `http://localhost:<random port>`, not from `file://`, because YouTube's embedded player needs a real origin. It has to be the name `localhost`: on a page from `127.0.0.1` YouTube refuses most songs. The server listens on this PC only, and serves the renderer, covers, stickers and indexed songs. A song can only be asked for by its id, never by path.
 - **Isolation.** Windows run with `contextIsolation` and `sandbox`. Handlers in `main.mjs` only answer RythMe's own pages, and check what they receive.
 - **Sound.** YouTube's player gives no access to its audio. So the main window is captured and muted, and `engine.js` in a hidden window plays the sound through the effects. When the engine can't start, the main window stays audible, without effects. Half a minute after the music stops the engine sleeps; the player wakes it before the next song sounds.
-- **Video.** The YouTube player always runs behind the cover in the side panel; video mode only moves and enlarges that same element with CSS, so playback never restarts. The player is 120 px taller than its frame at the top and the bottom: YouTube's title and logo fall outside it, and the video stays whole. A layer over it takes every click.
+- **Video.** The YouTube player always runs behind the cover in the song panel; video mode only moves and enlarges that same element with CSS, so playback never restarts. The player is 120 px taller than its frame at the top and the bottom: YouTube's title and logo fall outside it, and the video stays whole. A layer over it takes every click.
 
 ## What happens when a song plays
 
@@ -83,6 +84,8 @@ flowchart LR
 | `home.mjs` | finds the library folder, moves it along when the app's name has changed, and removes the sign-ins that versions up to 1.3.1 kept there |
 | `store.mjs` | the library: one JSON file, written atomically, with a backup and a check of each key's shape |
 | `youtube.mjs`, `originals.mjs` | YouTube Music catalogue; putting the songs first in a search, and covers, karaoke and other versions after them |
+| `artist-page.mjs` | the page of an artist: what YouTube Music answers, turned into what the app shows |
+| `tile-art.mjs` | the covers on the tiles of the Search page, kept so they aren't asked for at every visit |
 | `lyrics.mjs`, `lyric-sources.mjs`, `lyric-match.mjs` | choosing lyrics, the sources, and whether a lyric belongs to a song |
 | `latin.mjs`, `scripts.mjs` | lyrics in Latin letters: cuts a line by script and reads Korean, Chinese, Thai, Indian scripts, Arabic, Cyrillic and Greek |
 | `japanese.mjs` | Japanese in Latin letters: which endings belong to a word, and readings that differ in songs |
@@ -97,7 +100,7 @@ flowchart LR
 | `yt-backup.mjs` | the same answers through yt-dlp, asked by `youtube.mjs` when youtubei.js fails or suddenly finds nothing. |
 | `app-update.mjs` | a new RythMe: fetched from GitHub, and its installer run once the app is closed (`renderer/js/update-card.js` tells of it) |
 | `ffmpeg.mjs` | where ffmpeg is, and keeping it up to date: a release that is a week old, has the right checksum and passes a trial is used |
-| `daily.mjs` | looks once a day for newer versions of yt-dlp, youtubei.js and ffmpeg |
+| `daily.mjs` | looks once a day for newer versions of RythMe, yt-dlp, youtubei.js and ffmpeg |
 | `modules.mjs` | versions of the parts RythMe is made of, and the check for newer ones, for Settings → Modules (`renderer/js/modules-page.js`) |
 | `song-tags.mjs` | data and cover of a downloaded song, from Deezer or else YouTube, written into the file |
 | `song-file.mjs` | a song's file: where it is, and its details |
@@ -123,12 +126,23 @@ flowchart LR
 | `engine.js`, `styles.mjs`, `tone.js`, `tone-page.js` | sound chain, sound styles and sound shape |
 | `pitch.mjs`, `fx.mjs`, and `pitch-worklet.js`, `fx-worklet.js` | pitch shifter, and room, lo-fi, 8D, loudness match and limiter, in the audio thread |
 | `karaoke.js`, `kara-page.js`, `kara-worker.js`, `kara-dsp.mjs`, `kara-mix.js`, `kara-ui.js` | karaoke: which song is worked on and when it is ready, the page and worker of the hidden program with the model, its arithmetic, playing files of four channels (music and voice), and the switch. `refit()` in `player.js` does the changing over |
-| `nowplaying.js`, `controls.js`, `lyrics.js`, `reff.mjs` | player bar, side panel and video mode, control panel, lyrics, finding the chorus |
+| `topbar.js` | the row at the top right: search, streak and profile |
+| `nowplaying.js`, `controls.js`, `lyrics.js`, `lyric-find.js`, `reff.mjs` | player bar, song panel and video mode, control panel, lyrics, finding a line in them, finding the chorus |
 | `lyric-stage.js`, `verse.mjs` | the Dynamic and Typewriter lyric styles, and the arithmetic behind them |
 | `video-picture.js`, `video-shape.mjs`, `video-line.js` | video mode: quality, a frame without black bars and its glow, and the line of lyrics in full screen |
+| `big.js`, `idle.js` | the full-screen view: its two faces, ambient and stage mode, and opening it when nobody touches the PC |
 | `ambient.js`, `backdrop.js` | ambient mode and its layouts, and the WebGL background made of the cover |
+| `stage-mode.js`, `stage-camera.js`, `director.mjs` | stage mode, the camera that follows the pointer, and the *Director*, which plans a show from the lyrics |
+| `stage-words.js`, `stage-type.js`, `stage-glass.js`, `stage-wet.js` | the lyrics on the stage: lines that are read, the large styles drawn letter by letter, and the styles *Glass* and *Drops* |
+| `letters.mjs`, `glass-worker.js`, `numerals.mjs`, `glass-clock.js` | letters cut from glass, in a worker; the numerals and the glass of the clock |
+| `loud.js`, `hear.mjs` | what the stage hears: the engine measures the music thirty times a second, only while something asks for it |
+| `stage-live.js`, `edge-light.js`, `stage-seek.js` | what moves with that: *Concert hall*, the light at the edge, and the seek bar |
+| `imagery.mjs`, `stage-weather.js` | *Living lyrics*: the words that call for rain, fire or stars, and how those look |
 | `home.js`, `search.js`, `library.js`, `groups.js`, `profile.js`, `settings.js`, `playback.js` | pages |
-| `picks.js`, `mixes.mjs`, `mix-art.js` | the recommendations on Home: the shelves and their pages, how the day's mixes are made, and the pictures on their cards |
+| `picks.js`, `shelves.js`, `mixes.mjs`, `mix-art.js` | the recommendations on Home and their pages, the shelves of which one is seen at a time, how the day's mixes are made, and the pictures on their cards |
+| `explore.js`, `countries.mjs` | what Search offers before you type: tiles, charts, new releases, moods and genres; the countries that have charts |
+| `artist.js`, `artist-songs.mjs` | the page of an artist and the lists behind it, and what it works out from songs and plays |
+| `about.js`, `maker.mjs`, `modules-page.js`, `update-card.js` | Settings: *About* and who makes RythMe, *Modules*, and the card that tells of a new version |
 | `folders.js`, `imports.js`, `routine-text.js` | music folders, playlist import, routines from a sentence |
 | `quality.js`, `inspect.js`, `sound-check.mjs`, `tap-worklet.js` | *This song's quality*: the sheet, its checks and pictures, the arithmetic, and the sound of what plays |
 | `net.js` | whether the internet can be reached; pages list what `playable()` in `player.js` lets through |

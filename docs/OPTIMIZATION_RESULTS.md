@@ -2,7 +2,9 @@
 
 [All documents](README.md) · [Audit](OPTIMIZATION_AUDIT.md) · [Regression checklist](REGRESSION_CHECKLIST.md)
 
-1.8.0 against 1.8.1, both as finished packages, on one Windows 11 PC on 30 December 2026. They were opened in turns (old, new, old, new) with nothing else running and without internet; the first round is not counted. The numbers are medians, with the lowest and highest in brackets.
+First 1.8.0 against 1.8.1 (*New* in the tables), then what [1.9.0](#memory-while-in-use-190) changed.
+
+Both were finished packages, on one Windows 11 PC on 30 December 2026. They were opened in turns (old, new, old, new) with nothing else running and without internet; the first round is not counted. The numbers are medians, with the lowest and highest in brackets.
 
 ## Speed and memory
 
@@ -22,9 +24,9 @@
 
 Memory is the private working set. Processor time while nothing happens stayed the same: about 0.27 s in 2 s over all processes in both, just after opening.
 
-## Memory while in use, after 1.8.1
+## Memory while in use, 1.9.0
 
-Measured on 1 January 2027 from the source, with YouTube's real player, a library of 1,000 invented songs plus 600 from YouTube, and music playing: pages opened and scrolled, short pauses, then stage mode. Same PC; one run without the change, one with it as it is now.
+Measured on 1 January 2027 from the source of 1.9.0, before its release, with YouTube's real player, a library of 1,000 invented songs plus 600 from YouTube, and music playing: pages opened and scrolled, short pauses, then stage mode. Same PC; one run without the change, one with it as it is now.
 
 | Private working set of all processes | Before | After |
 |---|---|---|
@@ -50,7 +52,7 @@ Used by hand the same day, with Task Manager beside it, two more things showed u
 - **Karaoke** is a program of its own, which was not counted or handed back. It now reports its processes every 5 seconds and has their memory handed back while it works. Its speed stayed the same: 5 to 6 times as fast as the song plays. While the model is loaded, for some 5 seconds, RythMe still reaches 870–990 MB.
 - **Search:** some thirty tiles, cut to the app's corner shape on one layer, cost the graphics process about 400 MB. Each tile has a layer of its own now. Scrolling is as smooth (141–144 frames per second with and without), and the picture differs by less than one pixel.
 
-## Size
+## Size, 1.8.1
 
 | | 1.8.0 | New | Difference |
 |---|---|---|---|
@@ -59,11 +61,12 @@ Used by hand the same day, with Task Manager beside it, two more things showed u
 | `app.asar` | 40,805,589 bytes | 35,797,205 bytes | −5.0 million (−12.3 %) |
 | Installed, on an NTFS drive | 287,674,965 bytes | 286,626,306 bytes | −1.0 million (−0.4 %) |
 
-The first three were measured before the licence text of the bundled libraries, about 5 KB, was added.
+The first three were measured before the licence text of the bundled libraries, about 5 KB, was added. The installer of 1.9.0 is 227,594,558 bytes, and takes 287 million bytes once installed.
 
 ## Not measured
 
-- Movement in the page: no file of the page was changed.
+- Movement in the page of 1.8.1: no file of the page was changed.
+- How long the finished 1.9.0 takes to open.
 - Other PCs.
 
 ## Taking it back

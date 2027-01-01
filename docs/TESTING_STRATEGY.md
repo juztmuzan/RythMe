@@ -10,7 +10,7 @@ Three layers, from quick to slow. Each finds what the one before it can't.
 | [In the running app](#in-the-running-app) | with every change someone can see or hear | the app from source |
 | [The finished package](#the-finished-package) | before every release | the installer |
 
-There is no automatic run on GitHub yet: whoever makes the change runs the tests.
+GitHub runs them once a month, before the [renewal](RELEASE_PROCESS.md#renewals-without-anybody) publishes anything. It does not run them for a push or a pull request: whoever makes the change does.
 
 ## Automatic tests
 
@@ -24,16 +24,19 @@ They use Node's own test runner and never touch the network or your library.
 | Area | Files in `test/` |
 |---|---|
 | Library and settings | `store*`, `state`, `home`, `folders`, `twins` |
-| Network, YouTube and search | `net*`, `yt-*`, `search`, `originals`, `mixes` |
+| Updates | `app-update`, `ffmpeg`, `modules`, `renew`, `yt-module` |
+| Network, YouTube and search | `net*`, `yt-backup`, `youtube-links`, `search`, `originals`, `mixes`, `artist-page`, `tile-art` |
 | Downloads | `downloads`, `ytdlp*`, `song-tags`, `song-file` |
 | Files and sound | `local`, `decode`, `inspect`, `sound`, `steady`, `watch`, `playback`, `playlist-end`, `karaoke*` |
 | Lyrics | `lyrics`, `latin`, `verse`, `reff` |
+| Stage mode | `director`, `hear`, `imagery` |
 | Phone | `remote`, `send` |
 | Posters and moving photos | `layers`, `stickers`, `live-photo` |
-| Pages, texts and pictures | `i18n`, `character`, `spans`, `covers`, `video`, `perf`, `memory` |
+| Pages, texts and pictures | `i18n`, `character`, `spans`, `covers`, `video`, `perf`, `memory`, `scroll-rows`, `maker` |
 
 - **A repair starts with a test that fails** because of the fault, and ends with that test passing.
 - Test what someone would notice, not how the code is written inside.
+- A test must not depend on luck. Windows can date a new file a millisecond or two ahead of the clock, for example; that once stopped a renewal. When in doubt, run the file many times, also with `ELECTRON_RUN_AS_NODE=1` and the Node inside Electron.
 - Services are replaced by answers written in the test, odd and broken ones included.
 - Where only the whole app can show a fault, say in the pull request how you tried it.
 

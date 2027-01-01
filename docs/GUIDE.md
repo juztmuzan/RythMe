@@ -8,7 +8,7 @@ How to do things in RythMe. For a complete list of what it can do, see [Features
 |---|---|---|
 | [Finding your way](#finding-your-way) | [Lyrics](#lyrics) | [On a slow laptop](#on-a-slow-laptop) |
 | [Bring your music](#bring-your-music) | [Sound](#sound) | [Your data](#your-data) |
-| [Your phone as a remote](#your-phone-as-a-remote) | [Video and ambient mode](#video-and-ambient-mode) | [When something doesn't work](#when-something-doesnt-work) |
+| [Your phone as a remote](#your-phone-as-a-remote) | [Video, ambient and stage mode](#video-ambient-and-stage-mode) | [When something doesn't work](#when-something-doesnt-work) |
 | [Sharing](#sharing) | [Music by itself](#music-by-itself) | [Keyboard shortcuts](FEATURES.md#keys) |
 
 > [!TIP]
@@ -95,7 +95,7 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 
 ## Sound
 
-![The Control panel above the player bar, with sleep timer, sound style, speed, pitch and room](images/control-panel.jpg)
+![The Control panel above the player bar, with sound style, karaoke, speed, pitch and room](images/control-panel.jpg)
 
 - **For now:** the **Control panel** changes the style, speed, pitch and room while a song plays. **Reset** puts it back.
 - **To sing along:** switch on **Karaoke** in the Control panel, or with the microphone in Stage mode. The first time RythMe asks to download a model of 56 MB. Your song goes on while its voice is taken out, which takes from about ten seconds, and some more for a song from YouTube. **Voice** brings back as much of the singer as you like. It stays on for the next songs until you switch it off. **Settings → Music and downloads** shows how much room these songs take, and deletes them.
@@ -105,13 +105,15 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 - **How good a file is:** **Show audio quality** in a song's menu checks it and says in one line what it found, with the numbers and a spectrogram below.
 - **Where it plays:** **Output** in the menu of the song that plays chooses the device. With **Prefer a USB DAC** on, RythMe moves to one as soon as you plug it in.
 
-## Video and ambient mode
+## Video, ambient and stage mode
 
 ![Video mode, with the lyrics next to the video](images/video.jpg)
 
 **Video mode** opens with the camera button in the player bar. RythMe looks for the song's official video and plays it in place of the song; the songs after it use theirs too, where there is one. When you close it the sound goes on without a break, and the next song is the song itself again. A video can be longer than its song, so you may land at a slightly different part. Click the video to pause it and double-click it for full screen. *Esc* goes back one step. The button with the quality, **1080p** for example, appears in the top right corner of the video while you point at it: choose a lower one if your internet is slow. In full screen one line of the lyrics stands above the player bar; the lyrics button in the bar sets it **By word**, **By line** or **Off**.
 
 **Ambient mode** opens from the player bar. Its look (layout, cover, background, clock) can also be changed in **Settings → Appearance → Ambient mode**. Under **Cover** the song controls can be hidden; the space bar and the arrow keys still work then.
+
+![Stage mode: the lyrics in a ring around the cover, under stage lamps and above an audience](images/stage.jpg)
 
 **Stage mode** is its lively side: press **P**, or use the small button with the stage lamp in ambient mode. The **Director** picks the style of the lyrics by itself, along the verses and the chorus. The *Aa* button at the bottom right goes to the next style, and the one with the sliders beside it sets the **Lyric timing** when the lyrics come too early or late (the same one as in the lyrics menu), changes the style, the backdrop, the edge light, the clock and the look of the covers, and turns off **Concert hall**, the lamps and the audience that move with the beat, and **Living lyrics**, which lets rain fall when the word rain is sung. In the view with the covers, turn the wheel to see the next songs and click a cover to play it. A song without timed lyrics shows the covers and the clock. *Esc* or **P** leaves it.
 

@@ -15,7 +15,7 @@
 
 https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
-<p align="center"><sub>Musikmu dalam satu menit. Ada juga: <a href="#lirik-kata-demi-kata">lirik dan suara</a> · <a href="#lihat-kebiasaan-dengarmu">harimu dan kebiasaanmu</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">film utuhnya</a> (3 menit, 97 MB)</sub></p>
+<p align="center"><sub>Musikmu dalam satu menit. Ada juga: <a href="#lirik-kata-demi-kata">lirik dan suara</a> · <a href="#lihat-kebiasaan-dengarmu">harimu dan kebiasaanmu</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">film utuhnya</a> (3 menit, 97 MB).<br>Filmnya dibuat dengan versi 1.6; gambar-gambarnya menunjukkan tampilan RythMe sekarang.</sub></p>
 
 ## Sekilas
 
@@ -29,8 +29,8 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 <td width="50%"><img src="docs/images/icons/offline.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#unduhan-dan-tanpa-internet">Tanpa internet</a></b><br>Unduh lagu, album, dan playlist, lalu dengarkan tanpa sambungan</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/icons/screen.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#mode-video">Layar penuh</a></b><br>Video musik, dan mode ambient dengan sampul, jam, dan lirik</td>
-<td width="50%"><img src="docs/images/icons/sound.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#suara">Suara</a></b><br>Sepuluh gaya, kurva nada, koreksi headphone, dan cek mutu file</td>
+<td width="50%"><img src="docs/images/icons/screen.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#mode-panggung">Layar penuh</a></b><br>Mode panggung dengan lirik terbang, mode ambient, dan video musik</td>
+<td width="50%"><img src="docs/images/icons/sound.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#suara">Suara</a></b><br>Karaoke, sepuluh gaya, kurva nada, dan koreksi untuk headphone-mu</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/icons/itself.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.id.md#jalan-sendiri">Jalan sendiri</a></b><br>Musik pagi, jam tidur, timer tidur, dan rutinitas dalam satu kalimat</td>
@@ -56,19 +56,21 @@ https://github.com/user-attachments/assets/61f854c2-ca28-4a71-9749-968751e6a7de
 
 MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby, dan lainnya diputar dari foldermu. YouTube Music menambahkan pencarian, album, artis, podcast, dan radio, dan lagunya bisa diunduh untuk nanti. Playlist bisa diimpor dari YouTube, Spotify, Apple Music, CSV, dan M3U.
 
-<p align="center"><img src="docs/images/show-library.webp" alt="Halaman Pustaka dengan favorit, lagu, folder musik, dan playlist, dalam tema gelap dan terang"><br><sub>Pustakamu, gelap atau terang</sub></p>
+<p align="center"><img src="docs/images/show-library.webp" alt="Halaman Pustaka dengan lagu yang disukai, semua lagu, musik di PC, dan playlist: dalam tema gelap dengan panel lagu terbuka, dan dalam tema terang"><br><sub>Pustakamu, gelap atau terang</sub></p>
 
 ## Musik yang memenuhi layar
 
-Tonton video musiknya secara utuh di samping liriknya, atau di layar penuh dengan baris yang sedang dinyanyikan. Atau buka mode ambient: sampul, jam, dan lirik di atas latar bergerak yang dibuat dari sampulnya.
+Tekan P untuk mode panggung: liriknya terbang masuk huruf demi huruf, dalam salah satu dari sembilan gaya atau yang paling cocok dengan lagunya, di atas penonton yang bergerak mengikuti musik. Atau jajarkan sampul dari antreanmu, di bawah jam dari kaca.
 
-<p align="center"><img src="docs/images/show-screen.webp" alt="Mode ambient dengan sampul besar, jam, dan lirik; video musik di samping liriknya; video musik di layar penuh"><br><sub>Mode ambient, mode video, dan video di layar penuh</sub></p>
+Untuk yang lebih tenang ada mode ambient: sampul, jam, dan lirik di atas latar bergerak yang dibuat dari sampulnya. Video musik diputar utuh di samping liriknya, atau di layar penuh dengan baris yang sedang dinyanyikan.
+
+<p align="center"><img src="docs/images/show-screen.webp" alt="Mode panggung dengan lirik melingkari sampul, di atas penonton; mode panggung dengan sampul dari antrean, jam, dan lirik; mode ambient dengan sampul besar, jam, dan lirik; video musik di samping liriknya"><br><sub>Mode panggung dalam dua tampilan, mode ambient, dan mode video</sub></p>
 
 ## Suara sesuai selera
 
 Karaoke untuk lagu yang sedang diputar, sepuluh gaya suara dari Bass tebal sampai Nightcore, kurva nada sepuluh pita, koreksi untuk headphone-mu dari AutoEq, ruang, kecepatan, dan nada. Lagu yang keras dan pelan bisa disamakan, dan lagu bisa saling berbaur.
 
-<p align="center"><img src="docs/images/show-sound.webp" alt="Halaman Bentuk suara dengan sepuluh gayanya, dan panel kontrol dengan kecepatan, nada, dan ruang"><br><sub>Halaman Bentuk suara, dan panel kontrol untuk mengubah dengan cepat</sub></p>
+<p align="center"><img src="docs/images/show-sound.webp" alt="Halaman Bentuk suara dengan sepuluh gayanya, dan panel kontrol dengan karaoke, kecepatan, nada, dan ruang"><br><sub>Halaman Bentuk suara, dan panel kontrol untuk mengubah dengan cepat</sub></p>
 
 ## HP jadi remote
 

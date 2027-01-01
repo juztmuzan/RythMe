@@ -15,7 +15,7 @@
 
 https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 
-<p align="center"><sub>Your music in one minute. Also: <a href="#lyrics-word-by-word">lyrics and sound</a> · <a href="#see-how-you-listen">your day and your habits</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">the whole film</a> (3 minutes, 97 MB)</sub></p>
+<p align="center"><sub>Your music in one minute. Also: <a href="#lyrics-word-by-word">lyrics and sound</a> · <a href="#see-how-you-listen">your day and your habits</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">the whole film</a> (3 minutes, 97 MB).<br>The films were made with version 1.6; the pictures show how RythMe looks now.</sub></p>
 
 ## At a glance
 
@@ -29,8 +29,8 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 <td width="50%"><img src="docs/images/icons/offline.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#downloads-and-offline">Offline</a></b><br>Download songs, albums and playlists, and hear them without internet</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/icons/screen.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#video-mode">Full screen</a></b><br>Music videos, and an ambient mode with cover, clock and lyrics</td>
-<td width="50%"><img src="docs/images/icons/sound.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#sound">Sound</a></b><br>Ten styles, a tone curve, headphone corrections and a quality check</td>
+<td width="50%"><img src="docs/images/icons/screen.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#stage-mode">Full screen</a></b><br>Stage mode with flying lyrics, ambient mode with a clock, and music videos</td>
+<td width="50%"><img src="docs/images/icons/sound.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#sound">Sound</a></b><br>Karaoke, ten styles, a tone curve and corrections for your headphones</td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/icons/itself.svg" width="44" height="72" align="left" alt=""><b><a href="docs/FEATURES.md#playing-by-itself">By itself</a></b><br>Morning music, bedtime, a sleep timer, and routines in a sentence</td>
@@ -56,19 +56,21 @@ https://github.com/user-attachments/assets/dcbe0971-2dda-41ed-85eb-575f9b213a54
 
 MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby and more play from your own folders. YouTube Music adds search, albums, artists, podcasts and radio, and its songs can be downloaded for later. Playlists come in from YouTube, Spotify, Apple Music, CSV and M3U.
 
-<p align="center"><img src="docs/images/show-library.webp" alt="The Library page with favourites, songs, music folders and playlists, in the dark and in the light theme"><br><sub>Your library, dark or light</sub></p>
+<p align="center"><img src="docs/images/show-library.webp" alt="The Library page with liked songs, all songs, music on this PC and playlists: in the dark theme with the song panel open, and in the light theme"><br><sub>Your library, dark or light</sub></p>
 
 ## Music that fills the screen
 
-Watch the whole music video beside its lyrics, or over the full screen with the line being sung. Or open ambient mode: cover, clock and lyrics over a moving background made of the cover.
+Press P for stage mode: the lyrics fly in letter by letter, in one of nine styles or in whichever suits the song, above an audience that moves with the music. Or let the covers of your queue stand side by side, under a clock of glass.
 
-<p align="center"><img src="docs/images/show-screen.webp" alt="Ambient mode with a large cover, a clock and lyrics; a music video beside its lyrics; a music video over the whole screen"><br><sub>Ambient mode, video mode, and a video over the full screen</sub></p>
+For something calmer there is ambient mode: cover, clock and lyrics over a moving background made of the cover. And music videos play whole beside their lyrics, or over the full screen with the line being sung.
+
+<p align="center"><img src="docs/images/show-screen.webp" alt="Stage mode with lyrics in a ring around the cover, above an audience; stage mode with the covers of the queue, a clock and lyrics; ambient mode with a large cover, a clock and lyrics; a music video beside its lyrics"><br><sub>Stage mode in two views, ambient mode and video mode</sub></p>
 
 ## Your kind of sound
 
 Karaoke for the song that plays, ten sound styles from Bass boost to Nightcore, a ten-band tone curve, corrections for your headphones from AutoEq, room, speed and pitch. Loud and quiet songs can be evened out, and songs can blend into each other.
 
-<p align="center"><img src="docs/images/show-sound.webp" alt="The Sound shape page with its ten styles, and the control panel with speed, pitch and room"><br><sub>The Sound shape page, and the control panel for quick changes</sub></p>
+<p align="center"><img src="docs/images/show-sound.webp" alt="The Sound shape page with its ten styles, and the control panel with karaoke, speed, pitch and room"><br><sub>The Sound shape page, and the control panel for quick changes</sub></p>
 
 ## Your phone as the remote
 

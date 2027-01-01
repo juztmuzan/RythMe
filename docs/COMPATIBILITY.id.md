@@ -20,9 +20,10 @@
 |---|---|
 | Memori dan prosesor | Tidak ada batas minimum yang pasti. Dengan memori kurang dari sekitar 5,5 GB atau prosesor kurang dari 4 thread, *Otomatis* mulai di *Hemat*; lihat [Di laptop yang lambat](GUIDE.id.md#di-laptop-yang-lambat). |
 | Grafis | Tanpa kartu grafis yang berfungsi RythMe tetap jalan, dalam mode *Hemat*. |
+| Karaoke | Perlu kartu grafis yang bisa dipakai Chromium untuk menghitung (WebGPU); kalau tidak ada, RythMe memberi tahu. Diuji di satu PC, dengan kartu NVIDIA. Pemakaian memori naik sampai sekitar 1 GB selama beberapa detik saat modelnya dimuat, lalu umumnya 200–390 MB. |
 | Layar | Jendelanya paling kecil 980 × 640. |
 | Disk | Sekitar 290 MB setelah terpasang di drive NTFS, sekitar 600 MB kalau Windows tidak bisa mengompresnya. Sediakan 1 GB saat memasang. |
-| Internet | Perlu untuk YouTube Music, mencari lirik, dan terjemahan. File dan lagu yang sudah diunduh bisa diputar tanpa internet. |
+| Internet | Perlu untuk YouTube Music, mencari lirik, terjemahan, dan pembaruan. File dan lagu yang sudah diunduh bisa diputar tanpa internet. |
 
 ## Setelan Windows yang berpengaruh
 

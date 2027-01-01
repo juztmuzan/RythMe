@@ -10,13 +10,14 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 | [Cari](#cari) | [Lirik](#lirik) | [Statistik dan kilas balik](#statistik-dan-kilas-balik) |
 | [Pustaka dan playlist](#pustaka-dan-playlist) | [Suara](#suara) | [Berbagi](#berbagi) |
 | [Musik di PC](#musik-di-pc) | [Mode video](#mode-video) | [Tampilan](#tampilan) |
-| [YouTube Music](#youtube-music) | [Mode ambient](#mode-ambient) dan [panggung](#mode-panggung) | [Performa](#performa) |
-| [Unduhan dan tanpa internet](#unduhan-dan-tanpa-internet) | [Jalan sendiri](#jalan-sendiri) | [HP, Windows, dan data](#hp-windows-dan-data) |
-| [Menu lagu](#menu-lagu) | [Tombol](#tombol) | [Layanan yang dihubungi](PRIVACY.id.md#layanan-yang-dihubungi) |
+| [YouTube Music](#youtube-music) | [Mode ambient](#mode-ambient) | [Performa](#performa) |
+| [Unduhan dan tanpa internet](#unduhan-dan-tanpa-internet) | [Mode panggung](#mode-panggung) | [HP, Windows, dan data](#hp-windows-dan-data) |
+| [Menu lagu](#menu-lagu) | [Jalan sendiri](#jalan-sendiri) | [Pembaruan](#pembaruan) |
+| | [Tombol](#tombol) | [Layanan yang dihubungi](PRIVACY.id.md#layanan-yang-dihubungi) |
 
 ## Beranda
 
-![Beranda, dengan mix hari ini dan lirik di kanan](images/home.jpg)
+![Beranda, dengan lagu untuk jam ini di atas sampul lagu yang diputar, dan pilihan teratas di bawahnya](images/home.jpg)
 
 - **Di atas**, sapaan dengan *Lagu jam segini*: yang biasa kamu putar di sekitar jam ini. Gambar di belakangnya adalah sampul lagu yang sedang diputar. Bisa diputar, diacak, ditambahkan ke antrean, atau disimpan sebagai playlist. Tombol acaknya juga bisa mengambil semua lagumu, atau hanya yang kamu sukai.
 - ***Pilihan teratas untukmu*:** sampai dua belas mix berisi 20 sampai 40 lagu, dibuat di PC ini dari pustakamu dan lagu yang kamu putar, dan baru setiap hari: favorit, genre, artis, dekade, tahun, lagu baru, lagu yang terlupakan, dan yang belum pernah diputar. Di antaranya ada album dan playlist. Pustakamu perlu berisi paling sedikit 30 lagu, dan mix yang kamu suka bisa disimpan sebagai playlist.
@@ -29,7 +30,7 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 
 ## Cari
 
-![Halaman Cari, dengan pencarian terakhir dan delapan suasana](images/search.jpg)
+![Halaman Cari, dengan pencarian terakhir serta ubin tangga lagu, rilis baru, dan suasana](images/search.jpg)
 
 - Menemukan lagu, video, album, artis, playlist, dan podcast di YouTube Music, dengan saran selama kamu mengetik. *Semua* menampilkan jawaban terbaik beserta lagunya dan sebagian dari tiap jenis; tab lain menampilkan satu jenis saja.
 - Lagu yang dicari muncul lebih dulu. Karaoke, versi dipercepat, remix, dan cover ada di bawahnya, di *Cover, remix, dan judul yang sama*, kecuali kalau kamu memang mencari versi itu.
@@ -60,9 +61,6 @@ Semua yang bisa dilakukan RythMe. Nama yang *miring* adalah sebutannya di menu b
 ## YouTube Music
 
 - Mencari dan memutar lagu tidak perlu akun, dan RythMe tidak punya halaman masuk. Pemutarannya memakai pemutar sematan milik YouTube sendiri.
-- Bagian yang membaca YouTube Music memperbarui dirinya sendiri: sekali sehari RythMe mencari versi yang lebih baru, mencobanya, dan memakainya sejak RythMe dibuka lagi. Versi besar yang baru juga ikut dicoba. Kalau kemampuannya kurang dari versi lama, versi lama tetap dipakai.
-- **Pengaturan → Modul** berisi bagian-bagian penyusun RythMe: gunanya, versinya, dan halaman sumbernya, yang terbuka dengan satu klik. *Cek pembaruan* mencari versi yang lebih baru. YouTube.js, yt-dlp, dan FFmpeg memperbarui diri, sekali sehari atau saat tombolnya ditekan; yang lain ikut RythMe versi baru.
-- RythMe juga memperbarui dirinya. Sekali sehari ia mencari versi baru, mengunduhnya, lalu memasangnya saat kamu menutup aplikasi, sekitar satu menit. Pustaka, pengaturan, dan bahasamu tetap. Sebuah kartu memberi tahu apa yang baru, dengan **Pasang sekarang** untuk langsung memasangnya. Kalau *Perbarui RythMe sendiri* (Pengaturan → Modul) dimatikan, kartu itu hanya memberi tahu, lalu mengunduh dan memasangnya di tempat kalau kamu mau, tanpa membuka browser. Saat jendelanya tersembunyi, Windows menampilkan notifikasi.
 - Kalau YouTube Music tidak bisa dibaca, yt-dlp menggantikannya: pencarian, album, playlist, artis, radio, podcast, dan info lagu. Tiap permintaan butuh 5 sampai 12 detik, dan pencarian lagu menemukan videonya, bukan versi albumnya. Beranda lalu menampilkan playlist populer, bukan rekomendasi untukmu, dan saran pencarian diambil dari kotak pencarian YouTube.
 
 ## Unduhan dan tanpa internet
@@ -136,6 +134,8 @@ Dibuka dengan tombol ⋯ atau klik kanan.
 
 Lagu dan videonya jadi satu: tombol kamera di bilah pemutar mencari video resmi lagu yang sedang diputar, juga untuk lagu di PC-mu, lalu melanjutkan di tempat yang sama. Suka, antrean, dan riwayatnya tetap milik lagunya. Kalau tidak ada videonya, RythMe memberi tahu.
 
+![Video musik di layar penuh, dengan baris yang sedang dinyanyikan](images/video-full.jpg)
+
 - Video utuh di kartu yang mengikuti bentuk gambarnya, tanpa pita hitam, dengan warna video memancar di sekelilingnya dan lirik atau antrean di sampingnya. Judul dan tombolnya tetap di bilah pemutar.
 - *Video layar penuh* (tombol berpanah di bilah pemutar, atau klik dua kali) hanya menampilkan video dan satu baris lirik, per kata, per baris, atau tanpa lirik. Kontrolnya menghilang setelah beberapa detik tanpa gerakan.
 - Arahkan kursor ke videonya untuk memilih kualitas dari yang disediakan YouTube, atau biarkan *Otomatis*. Video saran dari YouTube tidak ditampilkan.
@@ -154,6 +154,24 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 | *Lirik* | tampil atau tersembunyi, dalam semua gaya yang muat, dengan ukuran font sendiri |
 | *Latar* | warna dari sampul atau polos; mengalir, tenang, atau diam |
 | *Jam* | delapan bentuk angka, tujuh posisi, dua ukuran, atau tanpa jam |
+
+## Mode panggung
+
+![Mode panggung dengan gaya Blok: satu baris dalam huruf besar yang terisi saat dinyanyikan, di bawah lampu panggung dan di atas penonton](images/stage-letters.jpg)
+
+Sisi yang lebih meriah dari layar penuh: lirik besar yang terbang huruf demi huruf di panggung tiga dimensi, dengan cahaya di tepi layar yang mengikuti kerasnya musik. Panggungnya bergeser mengikuti kursor, yang dekat bergeser lebih jauh daripada yang di belakang, juga saat lagu dijeda. Tekan **P**, atau pindah dari mode ambient dengan tombol kecil bergambar lampu panggung. Tombol-tombolnya hilang saat kamu diam.
+
+- **Gulir di atas sampul** untuk melihat lagu lain di antrean tanpa mengganti lagu. Klik sampulnya untuk memutar. Kalau dibiarkan, sampul lagu yang diputar kembali dalam lima detik. Berlaku juga di mode ambient.
+- ***Sutradara*** mengatur panggungnya sendiri: judul besar di awal, gaya tenang di bait, gaya meriah di setiap reff, dan sampul saat musik tanpa vokal. Tiap lagu mendapat pertunjukan yang berbeda, dan lagu yang sama selalu mendapat yang sama.
+- Atau pilih sendiri satu dari sembilan gaya: *Cincin*, *Lorong*, *Roda*, *Sorot*, *Blok*, *Kaca*, *Tetes*, *Hentak*, dan *Tumpuk*. Tombol *Aa* berpindah ke gaya berikutnya.
+- ***Suasana konser*:** lampu panggung dan penonton bergerak mengikuti lagunya, seperti visualizer. Tiap kelompok orang meloncat menurut nadanya sendiri: bass di tengah, nada tinggi di samping. Di bagian pelan mereka diam, dan saat musiknya ramai mereka mengangkat tangan dan ponsel. Yang menentukan suara lagunya, bukan liriknya, jadi lagu tanpa lirik pun bisa. Bisa dimatikan.
+- **Seek bar yang hidup:** deretan batang halus yang tingginya mengikuti isi lagunya. Di sekitar posisi lagu, batangnya menari mengikuti yang sedang terdengar. Deretannya bergetar kena bass dan bisa kamu tarik dengan kursor. Arahkan kursor ke sana untuk melihat waktu dan lirik di titik itu. Bentuk awalnya dibaca dari lirik, lalu diganti kerasnya suara yang sungguh terdengar.
+- ***Lirik hidup*:** panggung ikut memahami kata yang dinyanyikan. Hujan mulai turun sesaat sebelum kata hujan dinyanyikan, lalu ada api, salju, bintang, bunga, laut, dan cahaya, semuanya dalam warna sampul. Mengenali kata Indonesia, Inggris, dan sebagian Jepang serta Korea. Lagu tanpa kata-kata itu tampil seperti biasa, dan bisa dimatikan.
+- Tampilan *Sampul* menjajarkan sampul antrean sebagai *Cermin*, sampul besar di atas lantai yang memantul, atau *Kartu kaca*, dengan judul dan artisnya. Jamnya dari kaca cair yang membengkokkan apa pun di belakangnya.
+- *Latar* berupa videonya, foto artis, atau sampulnya. *Otomatis* memilih sendiri dan melembutkannya di balik huruf besar. *Buramkan latar* dan *Gelapkan latar* mengatur seberapa jelas video atau gambarnya terlihat, supaya liriknya terbaca sesuai seleramu. Gaya *Tetes* memakai latarnya sendiri.
+- *Cahaya tepi* berupa *Bara*, *Aurora*, atau *Garis*, atau tanpa cahaya, dengan warna dari sampul. Bas menyala dari tengah bawah lalu naik ke kedua sisi, vokal menyalakan sisi, dan nada tinggi menyalakan bagian atas.
+
+![Tampilan Sampul di mode panggung: sampul antrean berjajar di bawah jam dari kaca, dengan antrean di kiri dan lirik di kanan](images/stage-covers.jpg)
 
 ## Jalan sendiri
 
@@ -178,7 +196,7 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 
 ## Berbagi
 
-![Editor poster, dengan lima kartu lagu dari kaca](images/poster.jpg)
+![Editor poster: tokoh dari sebuah foto di antara kartu lagu dari kaca, dan daftar lapisannya](images/poster.jpg)
 
 - ***Bagikan lirik*:** sampai delapan baris sebagai gambar, teks, atau video hingga 30 detik yang kata-katanya menyala bersama lagu.
   - enam tampilan: *Sorot*, *Kutipan*, *Selotip*, *Pemutar*, *Piringan*, dan *Kata besar*
@@ -212,26 +230,20 @@ Sampul, jam, dan lirik di layar penuh, di atas latar berputar yang dibuat dari s
 - Tes 3 detik mencari mode yang cocok untuk PC ini.
 - Saat tidak ada yang diputar, RythMe beristirahat: mesin suaranya tidur dan tidak ada yang digambar ulang tanpa perlu. Memori yang menganggur dikembalikan ke Windows, juga saat musik diputar: selama kamu memakai aplikasi lain, dan di jeda singkat saat kamu memakai RythMe. Pemakaiannya umumnya sekitar 300 MB atau kurang; karaoke butuh lebih selama memisahkan vokal.
 
-## Mode panggung
-
-Sisi yang lebih meriah dari layar penuh: lirik besar yang terbang huruf demi huruf di panggung tiga dimensi, dengan cahaya di tepi layar yang mengikuti kerasnya musik. Panggungnya bergeser mengikuti kursor, yang dekat bergeser lebih jauh daripada yang di belakang, juga saat lagu dijeda. Tekan **P**, atau pindah dari mode ambient dengan tombol kecil bergambar lampu panggung. Tombol-tombolnya hilang saat kamu diam.
-
-- **Gulir di atas sampul** untuk melihat lagu lain di antrean tanpa mengganti lagu. Klik sampulnya untuk memutar. Kalau dibiarkan, sampul lagu yang diputar kembali dalam lima detik. Berlaku juga di mode ambient.
-- ***Sutradara*** mengatur panggungnya sendiri: judul besar di awal, gaya tenang di bait, gaya meriah di setiap reff, dan sampul saat musik tanpa vokal. Tiap lagu mendapat pertunjukan yang berbeda, dan lagu yang sama selalu mendapat yang sama.
-- Atau pilih sendiri satu dari sembilan gaya: *Cincin*, *Lorong*, *Roda*, *Sorot*, *Blok*, *Kaca*, *Tetes*, *Hentak*, dan *Tumpuk*. Tombol *Aa* berpindah ke gaya berikutnya.
-- ***Suasana konser*:** lampu panggung dan penonton bergerak mengikuti lagunya, seperti visualizer. Tiap kelompok orang meloncat menurut nadanya sendiri: bass di tengah, nada tinggi di samping. Di bagian pelan mereka diam, dan saat musiknya ramai mereka mengangkat tangan dan ponsel. Yang menentukan suara lagunya, bukan liriknya, jadi lagu tanpa lirik pun bisa. Bisa dimatikan.
-- **Seek bar yang hidup:** deretan batang halus yang tingginya mengikuti isi lagunya. Di sekitar posisi lagu, batangnya menari mengikuti yang sedang terdengar. Deretannya bergetar kena bass dan bisa kamu tarik dengan kursor. Arahkan kursor ke sana untuk melihat waktu dan lirik di titik itu. Bentuk awalnya dibaca dari lirik, lalu diganti kerasnya suara yang sungguh terdengar.
-- ***Lirik hidup*:** panggung ikut memahami kata yang dinyanyikan. Hujan mulai turun sesaat sebelum kata hujan dinyanyikan, lalu ada api, salju, bintang, bunga, laut, dan cahaya, semuanya dalam warna sampul. Mengenali kata Indonesia, Inggris, dan sebagian Jepang serta Korea. Lagu tanpa kata-kata itu tampil seperti biasa, dan bisa dimatikan.
-- Tampilan *Sampul* menjajarkan sampul antrean sebagai *Cermin*, sampul besar di atas lantai yang memantul, atau *Kartu kaca*, dengan judul dan artisnya. Jamnya dari kaca cair yang membengkokkan apa pun di belakangnya.
-- *Latar* berupa videonya, foto artis, atau sampulnya. *Otomatis* memilih sendiri dan melembutkannya di balik huruf besar. *Buramkan latar* dan *Gelapkan latar* mengatur seberapa jelas video atau gambarnya terlihat, supaya liriknya terbaca sesuai seleramu. Gaya *Tetes* memakai latarnya sendiri.
-- *Cahaya tepi* berupa *Bara*, *Aurora*, atau *Garis*, atau tanpa cahaya, dengan warna dari sampul. Bas menyala dari tengah bawah lalu naik ke kedua sisi, vokal menyalakan sisi, dan nada tinggi menyalakan bagian atas.
-
 ## HP, Windows, dan data
 
 - ***Kontrol dari HP*:** pindai kode QR di jaringan yang sama, lalu putar, cari, sukai, lihat antrean, ubah volume, dan baca liriknya. Mati sampai kamu menyalakannya.
 - **Windows:** tombol media, kontrol media dan layar kunci, serta ikon tray dengan tombol yang paling sering dipakai.
 - **Datamu:** cadangkan dan pulihkan pustaka sebagai satu berkas, hapus riwayat dengar, atau atur ulang preferensi. Pustaka yang rusak diganti dengan salinan baik terakhirnya.
 - *Cari di pengaturan* menemukan setelan dari namanya.
+
+## Pembaruan
+
+![Pengaturan, Modul: tiap bagian dengan versi dan halaman sumbernya](images/modules.jpg)
+
+- **RythMe memperbarui dirinya.** Sekali sehari ia mencari versi baru, mengunduhnya, lalu memasangnya saat kamu menutup aplikasi, sekitar satu menit. Pustaka, pengaturan, dan bahasamu tetap. Sebuah kartu memberi tahu apa yang baru, dengan **Pasang sekarang** untuk langsung memasangnya. Kalau *Perbarui RythMe sendiri* (Pengaturan → Modul) dimatikan, kartu itu hanya memberi tahu, lalu mengunduh dan memasangnya di tempat kalau kamu mau, tanpa membuka browser. Saat jendelanya tersembunyi, Windows menampilkan notifikasi.
+- **Pengaturan → Modul** berisi bagian-bagian penyusun RythMe: gunanya, versinya, dan halaman sumbernya, yang terbuka dengan satu klik. *Cek pembaruan* mencari versi yang lebih baru. YouTube.js, yt-dlp, dan FFmpeg memperbarui diri, sekali sehari atau saat tombolnya ditekan; yang lain ikut RythMe versi baru.
+- Bagian yang membaca YouTube Music memperbarui dirinya sendiri: sekali sehari RythMe mencari versi yang lebih baru, mencobanya, dan memakainya sejak RythMe dibuka lagi. Versi besar yang baru juga ikut dicoba. Kalau kemampuannya kurang dari versi lama, versi lama tetap dipakai.
 
 ## Tombol
 

@@ -10,13 +10,14 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 | [Search](#search) | [Lyrics](#lyrics) | [Statistics and look back](#statistics-and-look-back) |
 | [Library and playlists](#library-and-playlists) | [Sound](#sound) | [Sharing](#sharing) |
 | [Music on this PC](#music-on-this-pc) | [Video mode](#video-mode) | [Look](#look) |
-| [YouTube Music](#youtube-music) | [Ambient](#ambient-mode) and [stage mode](#stage-mode) | [Performance](#performance) |
-| [Downloads and offline](#downloads-and-offline) | [Playing by itself](#playing-by-itself) | [Phone, Windows and data](#phone-windows-and-data) |
-| [The menu of a song](#the-menu-of-a-song) | [Keys](#keys) | [Services it talks to](PRIVACY.md#services-it-talks-to) |
+| [YouTube Music](#youtube-music) | [Ambient mode](#ambient-mode) | [Performance](#performance) |
+| [Downloads and offline](#downloads-and-offline) | [Stage mode](#stage-mode) | [Phone, Windows and data](#phone-windows-and-data) |
+| [The menu of a song](#the-menu-of-a-song) | [Playing by itself](#playing-by-itself) | [Updates](#updates) |
+| | [Keys](#keys) | [Services it talks to](PRIVACY.md#services-it-talks-to) |
 
 ## Home
 
-![Home, with the mixes of the day and the lyrics on the right](images/home.jpg)
+![Home, with the songs for this hour over the cover of the song that plays, and the top picks below](images/home.jpg)
 
 - **At the top**, a greeting with *Songs for this hour*: what you usually play around this time of day. The picture behind it is the cover of the song that plays. Play them, shuffle them, add them to the queue or keep them as a playlist. The shuffle button can also take all your songs, or only those you like.
 - ***Top picks for you*:** up to twelve mixes of 20 to 40 songs, made on this PC from your library and what you play, new every day: favourites, genres, artists, decades, a year, new, forgotten and never played songs. Albums and playlists stand between them. It takes a library of at least 30 songs, and a mix you like can be kept as a playlist.
@@ -29,7 +30,7 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 
 ## Search
 
-![Search, with the last searches and eight moods](images/search.jpg)
+![Search, with the last searches and tiles for charts, new releases and moods](images/search.jpg)
 
 - Finds songs, videos, albums, artists, playlists and podcasts on YouTube Music, with suggestions while you type. *All* shows the best answer with its songs and some of every kind; the tabs show one kind.
 - The song itself comes first. Karaoke, sped-up copies, remixes and covers stand below it under *Covers, remixes and songs of the same name*, unless you ask for such a version by name.
@@ -60,9 +61,6 @@ Everything RythMe can do. Names in *italics* are what the English interface call
 ## YouTube Music
 
 - Searching and playing need no account, and RythMe has no sign-in. Playback uses YouTube's own embedded player.
-- The part that reads YouTube Music renews itself: once a day RythMe looks for a newer version, tries it out, and uses it from the next start. That includes major new versions. When one can do less than the old one, the old one stays.
-- **Settings → Modules** lists the parts RythMe is made of: what each does, its version and its page, which a click opens. *Check for updates* looks for newer ones. YouTube.js, yt-dlp and FFmpeg renew themselves, once a day or when you press the button; the others come with a new RythMe.
-- RythMe renews itself too. Once a day it looks for a new version, downloads it, and installs it when you close the app, in about a minute. Your library, settings and language stay. A card says what is new, with **Install now** to do it at once. When *Keep RythMe up to date by itself* (Settings → Modules) is off, the card only tells you, and downloads and installs it right there when you choose so; no browser needed. While the window is hidden, Windows shows a notification.
 - When YouTube Music can't be read, yt-dlp takes over: search, albums, playlists, artists, radio, podcasts and song details. That takes 5 to 12 seconds each time, and a song search finds videos in place of the album versions. Home then shows popular playlists instead of recommendations made for you, and search suggestions come from YouTube's own search box.
 
 ## Downloads and offline
@@ -136,6 +134,8 @@ The ⋯ button or a right-click opens it.
 
 A song and its video are one: the camera button in the player bar looks for the official video of the song that plays, also for songs on your PC, and goes on at the same place. Likes, queue and history stay with the song. If there is no video, RythMe says so.
 
+![A music video over the full screen, with the line being sung](images/video-full.jpg)
+
 - The whole video on a card in its own shape, without black bars, with its colours glowing around it and the lyrics or the queue beside it. Its name and its buttons stay in the player bar.
 - *Full-screen video* (the button with the arrows in the player bar, or a double-click) shows only the video and one line of the lyrics, by word, by line or not at all. The controls leave after a few seconds without movement.
 - Point at the video to choose the quality from those YouTube has for it, or leave it on *Automatic*. Videos suggested by YouTube are not shown.
@@ -154,6 +154,24 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 | *Lyrics* | shown or hidden, in every style that fits, with a font size of their own |
 | *Backdrop* | colours from the cover or plain; flowing, calm or still |
 | *Clock* | eight faces, seven positions, two sizes, or none |
+
+## Stage mode
+
+![Stage mode in the Block style: a line in large letters that fill as it is sung, under stage lamps and above an audience](images/stage-letters.jpg)
+
+The livelier side of the full screen: large lyrics that fly in letter by letter on a stage in three dimensions, with light at the edge of the screen that follows how loud the music is. The stage glides after the pointer, what is near further than what stands behind, also while the song is paused. Press **P**, or go over from ambient mode with the small button showing a stage lamp. The buttons disappear when you leave them alone.
+
+- **Turn the wheel over the covers** to look at the other songs in the queue while the music goes on. Click a cover to play it. Left alone, the playing song's cover is back in five seconds. Works in ambient mode as well.
+- The ***Director*** runs the stage by itself: a large title at the start, a calm style in the verses, a loud one in every chorus, and the covers where nobody sings. Each song gets a show of its own, and the same song always the same one.
+- Or choose one of nine styles yourself: *Ring*, *Tunnel*, *Wheel*, *Spotlight*, *Block*, *Glass*, *Drops*, *Beat* and *Stack*. The *Aa* button goes to the next one.
+- ***Concert hall*:** stage lamps and an audience move with the song, like a visualizer. Each group of people hops with its own tones: the bass in the middle, the high tones at the sides. They stand still in a quiet passage, and raise their hands and phones when the music gets full. The sound decides, not the lyrics, so it works for songs without lyrics as well. You can turn it off.
+- **A seek bar that lives:** a row of fine bars, as high as the song is full. Around the position in the song they dance with what you hear. The row trembles with the bass, and you can pull it with the pointer. Point at it to see the time and the line sung there. Their shape is first read from the lyrics, then replaced by the loudness that was really heard.
+- ***Living lyrics*:** the stage understands the words. Rain begins a moment before the word rain is sung, and there is fire, snow, stars, flowers, the sea and light, all in the colour of the cover. It knows English and Indonesian words and some Japanese and Korean ones. Songs without such words look as usual, and you can turn it off.
+- The *Covers* view lines up the covers of the queue as a *Mirror*, large covers on a floor that shines, or as *Glass cards* with title and artist, under a clock of liquid glass that bends whatever is behind it.
+- *Backdrop*: the video, a photo of the artist, or the cover. *Automatic* chooses by itself and softens the picture behind large letters. *Blur the background* and *Darken the background* set how clearly the video or picture shows, so the lyrics read the way you like. The *Drops* style has a backdrop of its own.
+- The *Edge light* is *Embers*, *Aurora* or *Line*, or none, in the colour of the cover. The bass lights the middle of the lower edge and runs up both sides, voices light the sides and high tones the top.
+
+![The Covers view of stage mode: the covers of the queue in a row under a clock of glass, with the queue on the left and the lyrics on the right](images/stage-covers.jpg)
 
 ## Playing by itself
 
@@ -178,7 +196,7 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 
 ## Sharing
 
-![The poster editor, with five song cards of glass](images/poster.jpg)
+![The poster editor: a figure from a photo between glass song cards, and the list of layers](images/poster.jpg)
 
 - ***Share lyrics*:** up to eight lines as a picture, as text, or as a video of up to 30 seconds whose words light up with the song.
   - six looks: *Spotlight*, *Quote*, *Tape*, *Player*, *Record* and *Big words*
@@ -212,26 +230,20 @@ Cover, clock and lyrics on the whole screen, over a swirling background made of 
 - A 3-second test finds the mode for this PC.
 - When nothing plays, RythMe rests: the sound engine sleeps and nothing is redrawn without need. Idle memory goes back to Windows, also with music on: while you use another app, and in short pauses while you use RythMe. It mostly stays around 300 MB or less; karaoke needs more while it takes the voices out.
 
-## Stage mode
-
-The livelier side of the full screen: large lyrics that fly in letter by letter on a stage in three dimensions, with light at the edge of the screen that follows how loud the music is. The stage glides after the pointer, what is near further than what stands behind, also while the song is paused. Press **P**, or go over from ambient mode with the small button showing a stage lamp. The buttons disappear when you leave them alone.
-
-- **Turn the wheel over the covers** to look at the other songs in the queue while the music goes on. Click a cover to play it. Left alone, the playing song's cover is back in five seconds. Works in ambient mode as well.
-- The ***Director*** runs the stage by itself: a large title at the start, a calm style in the verses, a loud one in every chorus, and the covers where nobody sings. Each song gets a show of its own, and the same song always the same one.
-- Or choose one of nine styles yourself: *Ring*, *Tunnel*, *Wheel*, *Spotlight*, *Block*, *Glass*, *Drops*, *Beat* and *Stack*. The *Aa* button goes to the next one.
-- ***Concert hall*:** stage lamps and an audience move with the song, like a visualizer. Each group of people hops with its own tones: the bass in the middle, the high tones at the sides. They stand still in a quiet passage, and raise their hands and phones when the music gets full. The sound decides, not the lyrics, so it works for songs without lyrics as well. You can turn it off.
-- **A seek bar that lives:** a row of fine bars, as high as the song is full. Around the position in the song they dance with what you hear. The row trembles with the bass, and you can pull it with the pointer. Point at it to see the time and the line sung there. Their shape is first read from the lyrics, then replaced by the loudness that was really heard.
-- ***Living lyrics*:** the stage understands the words. Rain begins a moment before the word rain is sung, and there is fire, snow, stars, flowers, the sea and light, all in the colour of the cover. It knows English and Indonesian words and some Japanese and Korean ones. Songs without such words look as usual, and you can turn it off.
-- The *Covers* view lines up the covers of the queue as a *Mirror*, large covers on a floor that shines, or as *Glass cards* with title and artist, under a clock of liquid glass that bends whatever is behind it.
-- *Backdrop*: the video, a photo of the artist, or the cover. *Automatic* chooses by itself and softens the picture behind large letters. *Blur the background* and *Darken the background* set how clearly the video or picture shows, so the lyrics read the way you like. The *Drops* style has a backdrop of its own.
-- The *Edge light* is *Embers*, *Aurora* or *Line*, or none, in the colour of the cover. The bass lights the middle of the lower edge and runs up both sides, voices light the sides and high tones the top.
-
 ## Phone, Windows and data
 
 - ***Control from your phone*:** scan a QR code on the same network, then play, search, like, see the queue, change the volume and read along. Off until you turn it on.
 - **Windows:** media keys, the media controls and lock screen, and a tray icon with the most used buttons.
 - **Your data:** back up and restore the library as one file, clear the listening history, or reset the preferences. A damaged library is replaced by its last good copy.
 - *Find a setting* searches all settings by name.
+
+## Updates
+
+![Settings, Modules: each part with its version and its page](images/modules.jpg)
+
+- **RythMe renews itself.** Once a day it looks for a new version, downloads it, and installs it when you close the app, in about a minute. Your library, settings and language stay. A card says what is new, with **Install now** to do it at once. When *Keep RythMe up to date by itself* (Settings → Modules) is off, the card only tells you, and downloads and installs it right there when you choose so; no browser needed. While the window is hidden, Windows shows a notification.
+- **Settings → Modules** lists the parts RythMe is made of: what each does, its version and its page, which a click opens. *Check for updates* looks for newer ones. YouTube.js, yt-dlp and FFmpeg renew themselves, once a day or when you press the button; the others come with a new RythMe.
+- The part that reads YouTube Music renews itself: once a day RythMe looks for a newer version, tries it out, and uses it from the next start. That includes major new versions. When one can do less than the old one, the old one stays.
 
 ## Keys
 
