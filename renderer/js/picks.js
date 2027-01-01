@@ -4,8 +4,8 @@
 import { state, save, newPlaylist, onceATurn } from './state.js';
 import { playList, playable } from './player.js';
 import { offline, checkNet } from './net.js';
-import { el, icon, iconBtn, cover, fmt, fill, toast, loadBitmap, large } from './ui.js';
-import { registerPage, head, hero, section, seeAll, go, openItem, playItem, playButtons, trackList, trackMenu } from './views.js';
+import { el, icon, iconBtn, fmt, fill, toast, loadBitmap, large, blank } from './ui.js';
+import { registerPage, head, hero, section, seeAll, go, openItem, playItem, playButtons, trackList } from './views.js';
 import { songsOf, albumsOf } from './groups.js';
 import { downloadAll, canDownload } from './download-ui.js';
 import { buildMixes, quickPlay, albumsOfDay, chance, dayOf, once, seedsOf, blend, ENOUGH } from './mixes.mjs';
@@ -141,10 +141,6 @@ function cards(more) {
   return out;
 }
 
-/** Songs side by side. One tap plays from there on. */
-const songCards = (list, source, away = false) => el('div.row-scroll', {}, ...list.map((t, i) => el('button.card', { on: { click: () => playList(list, i, source), contextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t); } } },
-  el('div.card-art', {}, cover(t.thumb), away ? el('span.away-mark', {}, icon('play', { size: 11 })) : null, el('span.card-play', {}, icon('play', { size: 18 }))), el('div.t', { textContent: t.title }), el('div.s', { textContent: t.artist }))));
-
 /** Draws now what this PC knows and again when YouTube Music has answered. */
 function shelf(draw) {
   const box = el('div'), show = more => fill(box, ...draw(more));
@@ -158,25 +154,25 @@ export const topPicks = () => shelf(more => {
   return list.length ? [section(say('Pilihan teratas untukmu'), say('Diperbarui setiap hari'), seeAll(say('Lihat semua pilihan'), () => go('picks'))), el('div.picks.row-scroll', {}, ...list.map(pick))] : [];
 });
 
-export function songShelves() {
-  const all = library(), fresh = once(playable(state.localTracks).map(t => all.get(t.id)).filter(t => t?.added).sort((a, b) => b.added - a.added)).slice(0, 12);
-  const quick = all.size >= ENOUGH ? quickPlay({ songs: [...all.values()], plays: state.plays, at: Date.now() }) : [];
-  return [
-    quick.length ? [section(say('Putar cepat'), say('Yang sering kamu putar dan pilihan hari ini')), songCards(quick, say('Putar cepat'))] : null,
-    fresh.length ? [section(say('Baru ditambahkan'), say('Musik di PC')), songCards(fresh, say('Baru ditambahkan'))] : null,
-    offline() ? null : shelf(more => (more?.songs?.length ? [section(say('Rekomendasi untukmu'), say('Belum ada di koleksimu'), seeAll(say('Lihat semua rekomendasi'), () => go('recommended'))), songCards(more.songs.slice(0, 12), say('Rekomendasi untukmu'), true)] : [])),
-  ].flat();
+/** The songs for the shelves of Beranda that are picked here; what YouTube Music found last is there at once, `asked()` waits for today's. */
+export function pickedSongs() {
+  const all = library();
+  return {
+    quick: all.size >= ENOUGH ? quickPlay({ songs: [...all.values()], plays: state.plays, at: Date.now() }, 24) : [],
+    fresh: once(playable(state.localTracks).map(t => all.get(t.id)).filter(t => t?.added).sort((a, b) => b.added - a.added)).slice(0, 30),
+  };
 }
+export const asked = () => outside();
 
 // ---- Pages ---------------------------------------------------------------------------------------------
 registerPage('picks', () => [head(say('Pilihan teratas untukmu'), null, say('Diperbarui setiap hari')), el('div.picks.all', {}, ...cards(state.picks).map(pick))]);
 registerPage('recommended', async () => {
   const songs = (await outside())?.songs ?? [], title = say('Rekomendasi untukmu');
-  return [head(title, songs.length ? playButtons(songs, title) : null), songs.length ? trackList(songs, { source: title }) : el('p.empty', { textContent: say('Putar beberapa lagu dulu. Rekomendasi muncul dari lagu yang kamu dengar.') })];
+  return [head(title, songs.length ? playButtons(songs, title) : null), songs.length ? trackList(songs, { source: title }) : blank('music', say('Putar beberapa lagu dulu. Rekomendasi muncul dari lagu yang kamu dengar.'))];
 });
 registerPage('mix', ({ kind, key }) => {
   const m = mixes().find(x => x.kind === kind && x.key === key), songs = m ? songsIn(m) : [];
-  if (!songs.length) return [head('Mix'), el('p.empty', { textContent: say('Mix ini sudah berganti. Mix baru ada di Beranda.') })];
+  if (!songs.length) return [head('Mix'), blank('music', say('Mix ini sudah berganti. Mix baru ada di Beranda.'))];
   const title = nameOf(m), art = el('canvas', { width: 1120, height: 640 });
   paintMix(art, artOf(m, songs));
   const top = hero({

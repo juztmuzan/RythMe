@@ -7,6 +7,7 @@ import { toast } from './ui.js';
 import { offline, checkNet } from './net.js';
 import { smartOrder, withoutWaiting, levelGain, MAX_BOOST } from './timing.js';
 import { say, relabel } from './i18n.js';
+import { fourChannels, mixLag, mixSink } from './kara-mix.js';
 
 const api = window.api;
 
@@ -16,7 +17,12 @@ const PRIME_AHEAD = 12; // seconds before it is needed, the next song gets ready
 class Deck {
   constructor(id, audio) {
     this.id = id;
-    this.audio = audio;
+    this.audio = this.own = audio;
+    this.four = null;      // for karaoke files, made when first needed (kara-mix.js)
+    this.plain = null;     // address of the song without its voice, when that is what plays
+    this.silent = false;   // runs along unheard, until it takes over from the other deck
+    this.turn = 0;         // counts what was put on and taken off
+    this.going = false;    // asked to play; player.playing follows once sound comes out
     this.yt = null;        // YouTube player, made when first needed
     this.ready = false;
     this.track = null;
@@ -27,11 +33,23 @@ class Deck {
     this.startAt = 0;
     this.pending = null;   // what to load once YouTube's player is ready
     this.fade = 0;
-    audio.addEventListener('play', () => this.isLocal() && this === cur && setPlaying(true));
-    audio.addEventListener('pause', () => this.isLocal() && this === cur && setPlaying(false));
-    audio.addEventListener('ended', () => this.isLocal() && this === cur && ended());
+    this.hear(audio);
+  }
+  hear(audio) {
+    const mine = () => this.audio === audio && this.isLocal() && this === cur;
+    audio.addEventListener('play', () => mine() && setPlaying(true));
+    audio.addEventListener('pause', () => { if (!mine()) return; if (audio.paused) this.going = false; setPlaying(false); });
+    audio.addEventListener('ended', () => mine() && ended());
     audio.addEventListener('playing', () => { if (this === cur) failures = 0; });
-    audio.addEventListener('error', () => this.audioFailed());
+    audio.addEventListener('error', () => this.audio === audio && this.audioFailed());
+    return audio;
+  }
+  /** Files with two channels and with four each have an element of their own. */
+  useAudio(audio) {
+    if (audio === this.audio) return;
+    const old = this.audio;
+    this.audio = audio;
+    old.pause(); old.removeAttribute('src'); old.load();
   }
   /** Plays from a file here. Settled when the song is put on: a download that ends (or is removed) meanwhile must not switch it. */
   isLocal() { return this.file; }
@@ -42,9 +60,12 @@ class Deck {
   duration() { return this.isLocal() ? this.audio.duration : this.ready ? this.yt.getDuration?.() : 0; }
 
   /** Puts a song on this deck. With `hold` it waits, paused, for play(). */
-  load(t, at = 0, { hold = false } = {}) {
+  load(t, at = 0, { hold = false, silent = false } = {}) {
     this.cancelFade();
-    this.track = t; this.file = onDisk(t); this.startAt = at; this.fresh = hold; this.gain = 1;
+    this.turn++; this.silent = silent; this.going = !hold;
+    this.track = t; this.played = clipFor(t) ?? t; this.plain = plainFor(t, at); this.file = !!this.plain || (this.played === t && onDisk(t));
+    this.useAudio(this.plain ? this.four ??= this.hear(fourChannels()) : this.own);
+    this.startAt = at; this.fresh = hold; this.gain = 1;
     this.setLevel();
     if (!hold) this.wakeEngine();
     if (this.isLocal()) {
@@ -53,8 +74,8 @@ class Deck {
       this.loadFile(at, hold);
     } else {
       this.audio.pause(); this.audio.removeAttribute('src'); this.audio.load();
-      if (this.ready) { if (hold) this.yt.cueVideoById(t.id, at); else this.yt.loadVideoById(t.id, at); }
-      else { this.pending = { id: t.id, at, hold }; this.makeYt(); }
+      if (this.ready) { if (hold) this.yt.cueVideoById(this.played.id, at); else this.yt.loadVideoById(this.played.id, at); }
+      else { this.pending = { id: this.played.id, at, hold }; this.makeYt(); }
     }
     this.applyVolume();
     this.applyRate();
@@ -62,7 +83,7 @@ class Deck {
   /** The sound engine sleeps while nothing plays (engine.js); it has to be up before the first sound. */
   wakeEngine() { if (state.engineOk) api.engine.set({ play: true }); }
   loadFile(at, hold) {
-    this.audio.src = localSrc(this.track);
+    this.audio.src = this.plain ?? localSrc(this.track);
     this.audio.currentTime = at;
     this.applyRate(); // loading a new source resets the speed
     if (!hold) this.audio.play().catch(() => {});
@@ -70,6 +91,14 @@ class Deck {
   audioFailed() {
     const t = this.track;
     if (!this.isLocal() || !this.audio.error) return;
+    if (this.plain) { // the song itself goes on
+      const at = this.audio.currentTime || this.startAt;
+      emit('plainFailed', t);
+      if (this !== cur) { this.stop(); return; }
+      this.load(t, at, { hold: !this.going });
+      emit('version', player.version());
+      return;
+    }
     if (!needsDecode.has(t.id)) { needsDecode.add(t.id); this.loadFile(this.audio.currentTime || this.startAt, this.fresh); return; }
     if (this !== cur) { this.stop(); return; }
     if (this.fresh) return; // the queue from last time, still waiting: nobody asked for music yet. play() tries again
@@ -77,23 +106,26 @@ class Deck {
     passOver();
   }
   play() {
+    this.going = true;
     this.wakeEngine();
     this.fresh = this.fresh && !this.isLocal(); // YouTube tells when it really starts
     if (this.isLocal()) { if (this.audio.error) this.loadFile(this.startAt); else this.audio.play().catch(() => {}); } else if (this.ready) this.yt.playVideo(); else if (this.pending) this.pending.hold = false;
   }
-  pause() { if (this.isLocal()) this.audio.pause(); else if (this.ready) this.yt.pauseVideo(); else if (this.pending) this.pending.hold = true; }
+  pause() { this.going = false; if (this.isLocal()) this.audio.pause(); else if (this.ready) this.yt.pauseVideo(); else if (this.pending) this.pending.hold = true; }
   stop() {
     this.cancelFade();
-    this.track = null; this.file = false; this.primed = false; this.fresh = false; this.pending = null;
+    this.turn++; this.silent = this.going = false;
+    this.track = this.played = this.plain = null; this.file = false; this.primed = false; this.fresh = false; this.pending = null;
     this.audio.pause(); this.audio.removeAttribute('src'); this.audio.load();
     if (this.ready) this.yt.stopVideo();
   }
   seek(s) {
-    if (this.isLocal()) { this.audio.currentTime = s; if (this.fresh) this.startAt = s; }
-    else if (this.fresh) { this.startAt = s; if (this.ready) this.yt.cueVideoById(this.track.id, s); else if (this.pending) this.pending.at = s; }
+    if (this.plain && !plainFor(this.track, s)) { this.load(this.track, s, { hold: !this.going }); emit('version', player.version()); } // not ready there yet
+    else if (this.isLocal()) { this.audio.currentTime = s; if (this.fresh) this.startAt = s; }
+    else if (this.fresh) { this.startAt = s; if (this.ready) this.yt.cueVideoById(this.played.id, s); else if (this.pending) this.pending.at = s; }
     else if (this.ready) this.yt.seekTo(s, true);
   }
-  volume() { return this.gain * this.level * (state.engineOk ? 1 : master()); }
+  volume() { return this.silent ? 0.0001 : this.gain * this.level * (state.engineOk ? 1 : master()); } // silent is not quite 0: at 0 the clock of a four-channel element goes wrong
   applyVolume() {
     const v = Math.min(1, Math.max(0, this.volume()));
     this.audio.volume = v;
@@ -129,16 +161,16 @@ class Deck {
   cancelFade() { clearInterval(this.fade); this.fade = 0; }
   /** Evens out this song's loudness (Kenyaringan lagu), gliding when it becomes known mid-song. */
   async setLevel() {
-    const t = this.track, now = levelFor(t, null);
+    const t = this.played, now = levelFor(t, null);
     this.level = now;
     if (!t || loudnessTarget() == null) return;
     const facts = await factsFor(t), to = levelFor(t, facts);
-    if (this.track !== t) return;
+    if (this.played !== t) return;
     clearInterval(this.glide);
-    if (this.primed || this.time() < 0.3) { this.level = to; this.applyVolume(); return; }
+    if (this.primed || this.silent || this.time() < 0.3) { this.level = to; this.applyVolume(); return; }
     let i = 0;
     const from = this.level;
-    this.glide = setInterval(() => { this.level = from + (to - from) * (++i / 30); this.applyVolume(); if (i === 30 || this.track !== t) clearInterval(this.glide); }, 50);
+    this.glide = setInterval(() => { this.level = from + (to - from) * (++i / 30); this.applyVolume(); if (i === 30 || this.played !== t) clearInterval(this.glide); }, 50);
   }
 
   makeYt() {
@@ -179,9 +211,9 @@ class Deck {
       this.fresh = false;
       this.applyVolume();
       this.applyRate();
-      if (this === cur) setPlaying(true);
+      if (this === cur) { this.going = true; setPlaying(true); }
     } else if (this !== cur) return;
-    else if (s === YT.PlayerState.PAUSED) setPlaying(false);
+    else if (s === YT.PlayerState.PAUSED) { this.going = false; setPlaying(false); }
     else if (s === YT.PlayerState.ENDED) { setPlaying(false); ended(); }
   }
   // YouTube can draw its own (often auto-generated) subtitle track over the video. Unload the
@@ -247,7 +279,7 @@ on('net', ok => {
 // The download that is playing was removed: go on from YouTube at the same place.
 on('downloads', () => {
   for (const d of [cur, other]) {
-    if (!d?.track || !d.isLocal() || onDisk(d.track)) continue;
+    if (!d?.track || !d.isLocal() || d.plain || onDisk(d.track)) continue;
     if (d === cur) d.load(d.track, d.time(), { hold: !player.playing }); else d.stop();
   }
 });
@@ -262,6 +294,10 @@ export const player = {
   stopAtEnd: null, // set by the sleep timer: called instead of going on when this song ends
   current() { return this.queue[this.index]; },
   isLocal() { return cur.track ? cur.isLocal() : onDisk(this.current()); },
+  /** Whether the song plays without its voice. */
+  plain() { return !!cur.plain; },
+  /** What sounds for the current song: the song itself, or its video. */
+  version() { return cur?.track?.id === this.current()?.id && cur.played || this.current(); },
   time() { return cur.track ? cur.time() : 0; },
   duration() {
     const t = this.current(), d = cur.track ? cur.duration() : 0;
@@ -298,6 +334,8 @@ function levelFor(t, f) {
   if (db > 0) db = state.engineOk && f?.peak != null ? Math.min(db, Math.max(0, -f.peak)) : 0;
   return 10 ** ((db - (state.engineOk ? MAX_BOOST : 0)) / 20);
 }
+/** How loud the playing song reaches the engine, in LUFS. */
+export const loudnessHeard = () => { const t = player.version(), f = known(t); return (f?.lufs ?? (t?.kind === 'local' ? -11 : -14)) + 20 * Math.log10(levelFor(t, f)); };
 export const engineBoost = () => (loudnessTarget() == null ? 1 : 10 ** (MAX_BOOST / 20));
 /** After a change to Kenyaringan lagu or to where the sound comes out. */
 export function applyLoudness() { for (const d of [cur, other]) if (d?.track) d.setLevel(); applyVolume(); }
@@ -317,6 +355,12 @@ async function playAlternative(e) {
   await checkNet();
   if (player.current() !== t) return;
   if (offline()) { noInternet(t, Math.floor(player.time())); return; } // not the song's fault
+  if (cur.played !== t) { // the video may not be shown here: the song itself goes on
+    clips.set(t.id, null);
+    toast(say('Video lagu ini tidak bisa diputar di sini. Lagunya tetap diputar.'));
+    change();
+    return;
+  }
   if (fallback.track !== t) {
     fallback = { track: t, ids: [] };
     fallback.ids = await api.yt.alternatives(t).catch(() => []);
@@ -341,7 +385,103 @@ function passOver() {
 }
 
 /** The upload that is heard for `t`: another one than its own when YouTube refused that. */
-export const heardId = t => (fallback.id && fallback.track?.id === t.id ? fallback.id : t.id);
+export const heardId = t => (fallback.id && fallback.track?.id === t.id ? fallback.id : player.current()?.id === t.id ? player.version().id : t.id);
+
+// ---- A song and its video --------------------------------------------------------
+// They are one entry here: likes, history and the queue only know the song. In video mode its video sounds in its place.
+let wantClip = false;
+const clips = new Map(); // song id -> its video, null when it has none, or a promise of that
+/** The song's own video, or null. A video from the search is its own. */
+export async function clipOf(t) {
+  if (!t || t.kind === 'episode') return null;
+  if (t.kind === 'video') return t;
+  if (!clips.has(t.id)) {
+    const looking = api.yt.video(t).then(v => (v ? slim(v) : null));
+    clips.set(t.id, looking);
+    looking.then(v => { if (clips.get(t.id) === looking) clips.set(t.id, v); }, () => clips.delete(t.id)); // asked again next time
+  }
+  return clips.get(t.id);
+}
+const clipFor = t => { const v = wantClip ? clips.get(t.id) : null; return v instanceof Promise ? null : v; };
+/** Whether a deck holds this song, in the version that is wanted now. */
+const holdsRight = (d, t) => d.track.id === t.id && d.played.id === (clipFor(t) ?? t).id && !!d.plain === !!plainFor(t, d.startAt);
+/** Puts on the other version of the current song, at the same place. */
+function change() {
+  const t = player.current();
+  if (!t || !cur.track || cur.track.id !== t.id) return;
+  const next = clipFor(t) ?? t, at = cur.time(), playing = player.playing;
+  if (next === cur.played && !(wantClip && cur.plain)) return;
+  if (other?.track) other.stop(); // it may hold the next song in the version from before
+  cur.load(t, next.duration ? Math.max(0, Math.min(at, next.duration - 10)) : at, { hold: !playing && !cur.going });
+  emit('version', player.version());
+}
+/** Video mode opened or closed. A video that plays is not interrupted when it closes: the next song is a song again. */
+export async function wantVideo(on) {
+  wantClip = on;
+  const t = player.current();
+  if (!on || !t) return;
+  await clipOf(t).catch(() => null);
+  if (wantClip && player.current() === t) change();
+}
+
+// ---- Karaoke ------------------------------------------------------------------------
+// karaoke.js knows which songs there are without their voice. Here they are only another version of the same song.
+let voiceless = () => null;
+/** `of(track, seconds)` gives the address of the song without its voice, or null when it can't be played from there on. */
+export const useVoiceless = of => { voiceless = of; };
+const plainFor = (t, at) => (wantClip ? null : voiceless(t, at));
+export const inVideo = () => wantClip;
+/** The sound of its video gives way to the song itself: only that can lose its voice. */
+export const songItself = () => { if (!wantClip && cur?.played !== cur?.track) change(); };
+/** The song after this one, if the queue goes on. */
+export const upNext = () => player.queue[nextIndex()];
+
+let sliding = false;
+/** Goes over to the version of the current song that is wanted now, with or without its voice. True when it plays that one. */
+export async function refit() {
+  const t = player.current();
+  if (!t || !cur.track || cur.track.id !== t.id || cur.played !== cur.track) return false;
+  const at = cur.time();
+  if (!!plainFor(t, at) === !!cur.plain) return true;
+  if (sliding) return false;
+  if (!player.playing && cur.going) return false; // just starting
+  if (!player.playing) { cur.load(t, at, { hold: true }); emit('version', player.version()); return true; }
+  if (cur.fade || other?.fade || other?.primed) return false; // busy with the next song: asked again
+  sliding = true;
+  try { return await slide(t); } finally { sliding = false; }
+}
+/** Without a break: the other version starts unheard on the spare deck, is brought in step, and takes over. */
+async function slide(t) {
+  const old = cur, nw = spare(), wait = ms => new Promise(r => setTimeout(r, ms));
+  const heard = d => d.time() - (d.plain ? mixLag() : 0);
+  const apart = async () => { const all = []; for (let i = 0; i < 9; i++) { all.push(heard(nw) - heard(old)); await wait(8); } return all.sort((a, b) => a - b)[4]; }; // these clocks tremble a little
+  let lead = 0.15; // seconds it takes to start at a given place
+  nw.load(t, old.time() + lead, { silent: true });
+  const turn = nw.turn, still = () => cur === old && nw.turn === turn && player.current() === t && player.playing && !old.fade;
+  const running = async () => { // until its clock moves
+    for (let i = 0, was = nw.time(); i < 160 && still(); i++) { await wait(50); const now = nw.time(); if (now > was && now - was < 0.3) return true; was = now; }
+    return false;
+  };
+  for (let tries = 0; ; tries++) {
+    if (!await running()) break;
+    let off = await apart();
+    for (let i = 0, was; i < 12 && still(); i++) { was = off; await wait(200); off = await apart(); if (Math.abs(off - was) < 0.006) break; } // just after starting they are still wrong
+    if (!still()) break;
+    if (Math.abs(off) < (tries < 5 ? 0.012 : 0.25)) {
+      nw.silent = false;
+      swap(nw);
+      nw.gain = 0;
+      nw.fadeTo(1, 0.12); old.fadeTo(0, 0.12, () => old.stop());
+      emit('version', player.version());
+      return true;
+    }
+    if (tries === 7) break;
+    lead = Math.min(2, Math.max(0, lead - off));
+    if (nw.isLocal()) nw.audio.currentTime = old.time() + lead; else nw.yt.seekTo(old.time() + lead, true);
+  }
+  if (nw.turn === turn) nw.stop();
+  return false;
+}
 
 // ---- Volume and speed ----------------------------------------------------------
 // What you hear is your volume times whatever else turns it down for a while.
@@ -385,7 +525,7 @@ let lastTick = performance.now();
 
 function logPlay() {
   const t = player.current();
-  if (t && listened >= 15) {
+  if (t && listened >= 15 && state.settings.keepHistory) {
     state.plays.push({ id: t.id, title: t.title, artist: t.artist, thumb: t.thumb, ts: Date.now(), sec: Math.round(listened) });
     if (state.plays.length > 20000) state.plays.splice(0, state.plays.length - 20000);
     save('plays', 1500); // together with the history and the queue: one write per song
@@ -430,7 +570,7 @@ function start(resumeAt, { hold = false } = {}) {
   fallback = { track: null, ids: [] };
   const saved = state.positions[t.id];
   const at = resumeAt ?? (saved && saved > 30 && (!t.duration || saved < t.duration - 30) ? saved : 0);
-  const ready = other?.primed && other.track.id === t.id && resumeAt == null && !saved && !hold;
+  const ready = other?.primed && holdsRight(other, t) && resumeAt == null && !saved && !hold;
   const old = cur;
   if (ready || (state.settings.between === 'blend' && player.playing && !hold)) {
     const nw = spare();
@@ -442,8 +582,14 @@ function start(resumeAt, { hold = false } = {}) {
     if (other?.track) other.stop();
     cur.load(t, at, { hold });
   }
-  if (!hold) { state.history = [slim(t), ...state.history.filter(h => h.id !== t.id)].slice(0, 200); save('history', 1500); }
+  if (!hold) remember(t);
   announce(t, { restored: hold });
+}
+/** Puts a song at the head of the history, unless the listener wants none kept. */
+function remember(t) {
+  if (!state.settings.keepHistory) return;
+  state.history = [slim(t), ...state.history.filter(h => h.id !== t.id)].slice(0, 200);
+  save('history', 1500);
 }
 function swap(nw) {
   other = cur;
@@ -460,9 +606,11 @@ function announce(t, how = {}) {
   emit('queue');
   const upcoming = player.queue[nextIndex()];
   if (unmatched(upcoming)) findSpotifySong(upcoming).catch(() => {}); // ready before it's needed
+  else if (wantClip) clipOf(upcoming).catch(() => {});
+  if (wantClip) wantVideo(true);
   if (onDisk(upcoming)) prepareLocal(upcoming);
   if (upcoming && !unmatched(upcoming) && loudnessTarget() != null) factsFor(upcoming);
-  if (state.settings.between === 'tight' && onDisk(t)) factsFor(t);
+  if (state.settings.between === 'tight' && player.isLocal()) factsFor(t);
 }
 
 // ---- Between songs (Di antara lagu) -----------------------------------------------
@@ -485,10 +633,10 @@ setInterval(() => {
   const n = nextIndex(), up = player.queue[n];
   if (unmatched(up)) { findSpotifySong(up).then(hit => { if (hit && player.queue[n] === up) player.queue[n] = hit; }, () => {}); return; }
   if (up.kind === 'episode' || left > blend + PRIME_AHEAD) return;
-  if (!(other?.primed && other.track.id === up.id)) prime(up);
+  if (!(other?.primed && holdsRight(other, up))) prime(up);
   if (!other.primed) return;
   if (mode === 'blend') { if (blend >= 1 && left <= blend) meet(n, blend); return; }
-  const f = onDisk(t) ? known(t) : null;
+  const f = cur.isLocal() ? known(t) : null;
   listenForQuiet(!f && left < 10);
   if ((f?.tail && now >= f.tail - 0.05) || (!f && quietNow) || left < 0.12) meet(n, 0);
 }, 100);
@@ -512,8 +660,7 @@ function meet(n, seconds) {
   if (seconds) { nw.gain = 0; nw.fadeTo(1, seconds); old.fadeTo(0, seconds, () => old.stop()); } else old.fadeTo(0, 0.03, () => old.stop());
   nw.play();
   const t = player.current();
-  state.history = [slim(t), ...state.history.filter(h => h.id !== t.id)].slice(0, 200);
-  save('history', 1500);
+  remember(t);
   announce(t);
 }
 /** Ends a crossing early: only the current song is left. */
@@ -744,7 +891,7 @@ export async function applyOutput() {
   const dac = prefer && real.find(d => isUsb(d) && d.deviceId !== passedDac);
   sink = dac ? dac.deviceId : real.some(d => d.deviceId === chosen) ? chosen : '';
   if (state.engineOk) api.engine.set({ sinkId: sink, gone: before.some(d => !outputs.some(o => o.deviceId === d.deviceId)) }); // one was unplugged: start afresh
-  else for (const d of [cur, other]) d?.audio.setSinkId?.(sink).catch(() => {});
+  else { for (const d of [cur, other]) d?.own.setSinkId?.(sink).catch(() => {}); mixSink(sink); }
   const wasOn = onSpeaker;
   onSpeaker = /speaker|pengeras/i.test(outputNow()?.label ?? '') && !isBluetooth(outputNow());
   if (wasOn !== onSpeaker) applyLoudness();
@@ -753,7 +900,8 @@ export async function applyOutput() {
 }
 let lastOutputs = null;
 navigator.mediaDevices.addEventListener('devicechange', async () => {
-  const before = lastOutputs ?? outputs, now = lastOutputs = await applyOutput();
+  const was = outputNow(), before = lastOutputs ?? outputs, now = lastOutputs = await applyOutput();
+  if (was && (isHeadset(was) || isUsb(was)) && now.length && !now.some(d => d.deviceId === was.deviceId)) emit('outputGone', was);
   const added = now.filter(d => !['default', 'communications'].includes(d.deviceId) && !before.some(b => b.deviceId === d.deviceId));
   if (added.length) emit('outputAdded', added);
 });

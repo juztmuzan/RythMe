@@ -112,9 +112,9 @@ test('Home puts the playlists of YouTube Music first, and leaves out a row that 
 
 test('the sound of a song is the stream YouTube plays, or not told', async () => {
   let asked = 0, formats = [{ format_id: '140', acodec: 'mp4a.40.2', vcodec: 'none', abr: 129, asr: 44100 }];
-  const b = createBackup(async () => { asked++; return { description: 'Provided to YouTube', formats }; });
+  const b = createBackup(async () => { asked++; return { description: 'Provided to YouTube', view_count: 5, duration: 199.6, upload_date: '20260731', channel: 'Adele - Topic', formats }; });
   assert.equal(await b.quality('a'), null);
-  assert.equal(await b.description('a'), 'Provided to YouTube');
+  assert.deepEqual(await b.about('a'), { description: 'Provided to YouTube', views: 5, seconds: 200, uploaded: '2026-07-31', channel: 'Adele' });
   assert.equal(asked, 1); // one page tells both
   formats = [...formats, { format_id: '251-drc', ext: 'webm', acodec: 'opus', vcodec: 'none', abr: 140, asr: 48000 }, { format_id: '250', ext: 'webm', acodec: 'opus', vcodec: 'none', abr: 68, asr: 48000 }, { format_id: '251', ext: 'webm', acodec: 'opus', vcodec: 'none', abr: 132.5, asr: 48000, audio_channels: 2 }];
   assert.deepEqual(await b.quality('b'), { codec: 'audio/webm; codecs="opus"', bitrate: 132500, sampleRate: 48000, channels: 2, loudness: null });

@@ -1,11 +1,11 @@
 // Song lists of the library (PC music, liked, history, all songs) with grouping by artist, album,
 // genre, year or folder.
 import { state, save, emit, onceATurn, clearHistory } from './state.js';
-import { player, playable } from './player.js';
+import { player, playable, playList, shuffled } from './player.js';
 import { offline } from './net.js';
-import { el, icon, blank, cover, fmt, fill, debounce, toast } from './ui.js';
-import { registerPage, head, hero, go, rerender, undoToast, playButtons, trackList } from './views.js';
-import { slideLens } from './glasstabs.js';
+import { el, icon, iconBtn, blank, cover, fmt, fill, debounce, toast, segmented } from './ui.js';
+import { registerPage, head, hero, go, rerender, undoToast, playButtons, playToggle, trackList } from './views.js';
+import { artOfNow } from './home.js';
 import { group, rowEl } from './rows.js';
 import { songsIn, countIn } from './folders.js';
 import { say, locale } from './i18n.js';
@@ -90,8 +90,13 @@ function groupSongs(songs, kind) {
   return out.sort((a, b) => (!a.key) - (!b.key) || (kind === 'year' ? Number(b.key) - Number(a.key) : byText(a.name, b.name)));
 }
 
-/** The albums of the whole library. */
-export const albumsOf = onceATurn(() => groupSongs(songsOf('all'), 'album'));
+/** The albums, artists and so on of a source. */
+export const groupsOf = onceATurn((source, kind) => groupSongs(songsOf(source), kind));
+export const albumsOf = () => groupsOf('all', 'album');
+
+export const groupCard = (g, source, kind) => el('button.card' + (KINDS[kind].round ? '.round' : ''), { on: { click: () => go('group', { source, kind, key: g.key, name: g.name }) } },
+  el('div.card-art', {}, cover(g.thumb), el('span.card-play', { title: say`Putar ${g.name}`, on: { click: e => { e.stopPropagation(); playList(g.tracks, 0, g.name); } } }, icon('play', { size: 18 }))),
+  el('div.t', { textContent: g.name }), el('div.s', { textContent: [g.artist, say`${g.tracks.length} lagu`].filter(Boolean).join(' · ') }));
 
 export const matches = (t, q) => [t.title, t.artist, t.album, ...(t.genre ?? [])].some(s => (s || '').toLowerCase().includes(q));
 
@@ -173,25 +178,11 @@ function groupedSongs(source) {
   if (!kinds.some(([k]) => k === v.kind)) v.kind = 'song';
 
   const body = el('div');
-  const tabs = el('div.chips');
+  const tabs = segmented(kinds, v.kind, k => { v.kind = k; draw(); }, { cls: 'bright' });
   const sortSel = el('select.input.lib-sort', { attrs: { 'aria-label': say('Urutkan lagu') }, on: { change: e => { v.sort = e.target.value; draw(); } } },
     ...SORTS.map(([k, label]) => el('option', { value: k, textContent: label, selected: v.sort === k })));
-  const search = el('input.input.lib-filter', { type: 'search', value: v.q, placeholder: say('Saring…'), attrs: { 'aria-label': say('Saring lagu') },
+  const search = el('input', { type: 'search', value: v.q, placeholder: say('Saring…'), attrs: { 'aria-label': say('Saring lagu') },
     on: { input: debounce(e => { v.q = e.target.value; draw(); }, 150) } });
-
-  let tabLens = null;
-  // Build once, flip .on in place so the glass lens can slide to the chosen tab.
-  const tbtns = kinds.map(([k, label], i) => el('button.chip' + (v.kind === k ? '.on' : ''), {
-    textContent: label, attrs: { 'aria-pressed': String(v.kind === k) },
-    on: { click: () => {
-      if (v.kind === k) return;
-      v.kind = k;
-      tbtns.forEach((b, j) => { const on = j === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      tabLens?.to(tbtns[i], true);
-      draw();
-    } },
-  }));
-  tabs.append(...tbtns);
 
   function draw() {
     sortSel.hidden = v.kind !== 'song';
@@ -202,7 +193,7 @@ function groupedSongs(source) {
       const by = { title: (a, b) => byText(a.title, b.title), artist: (a, b) => byText(a.artist || '', b.artist || '') || byText(a.album || '', b.album || '') || inAlbumOrder(a, b),
         album: (a, b) => byText(a.album || '', b.album || '') || inAlbumOrder(a, b), duration: (a, b) => (b.duration || 0) - (a.duration || 0) }[v.sort];
       const sorted = by ? [...list].sort(by) : list;
-      fill(body, trackList(sorted, { source: SOURCES[source].title }));
+      fill(body, trackList(sorted, { source: SOURCES[source].title, album: true }));
       return;
     }
     const spec = KINDS[v.kind];
@@ -212,49 +203,56 @@ function groupedSongs(source) {
       missing ? el('div.lib-note.surface', {}, el('span', { textContent: say`${spec.label} dibaca dari tag file lagu. Pindai ulang Musik di PC untuk membacanya.` }),
         state.localFolders.length ? el('button.pill', { textContent: say('Pindai ulang'), on: { click: e => { e.currentTarget.disabled = true; rescanLocal(); } } }) : null) : null,
       el('p.muted.lib-count', { textContent: `${spec.count(groups.length)} · ${say`${list.length} lagu`}` }),
-      el('div.grid-cards', {}, groups.map(g => el('button.card' + (spec.round ? '.round' : ''), {
-        on: { click: () => go('group', { source, kind: v.kind, key: g.key, name: g.name }) } },
-        cover(g.thumb), el('div.t', { textContent: g.name }),
-        el('div.s', { textContent: [g.artist, say`${g.tracks.length} lagu`].filter(Boolean).join(' · ') })))));
+      el('div.grid-cards' + (groups.length > 100 ? '.many' : ''), {}, groups.map(g => groupCard(g, source, v.kind))));
   }
-  tabLens = slideLens(tabs, 'x');
   draw();
-  return [el('div.lib-tools', {}, tabs, search, sortSel), body];
+  return [el('div.lib-bar', {}, tabs, el('div.searchbox', {}, icon('search', { size: 17 }), search), sortSel), body];
 }
 
 // ---- Pages -------------------------------------------------------------------------------------------
+const round = (ic, label, run, attrs) => { const b = iconBtn(ic, label, run, { cls: 'round' }); for (const [k, v] of Object.entries(attrs ?? {})) b.setAttribute(k, v); return b; };
+export const lengthOf = sec => { const m = Math.round(sec / 60); return m < 60 ? say`${m} menit` : say`${Math.floor(m / 60).toLocaleString(locale)} jam ${m % 60} menit`; };
+
+/** The top of a list: how many songs it has, as large as a title, over the cover of the song that plays. `line`: more about it, `more`: further buttons. */
+function listTop(source, songs, line, ...more) {
+  const { title } = SOURCES[source], seconds = songs.reduce((s, t) => s + (t.duration || 0), 0);
+  return hero({
+    kind: songs.length ? title : say('Pustaka'), title: songs.length ? say`${songs.length.toLocaleString(locale)} lagu` : title, sub: [seconds ? lengthOf(seconds) : '', line].filter(Boolean).join(' · '), art: artOfNow(songs.find(t => t.thumb)), cls: 'now-art.lib-list',
+    actions: el('div.play-pair', {}, ...songs.length ? [playToggle(songs, title), round('shuffle', say('Acak'), () => playList(shuffled(songs), 0, title))] : [], ...more),
+  });
+}
+const listOr = (source, songs, ic, hint) => (songs.length ? groupedSongs(source) : [blank(ic, hint)]);
+
 registerPage('songs', () => {
   const songs = songsOf('all');
-  return [head(say('Semua lagu'), songs.length ? playButtons(songs, say('Semua lagu')) : null),
-    el('p.muted', { style: 'margin:-6px 0 14px', textContent: offline() ? say('Lagu di PC dan lagu yang sudah diunduh.') : say('Lagu di PC, lagu yang disukai, dan lagu di playlist kamu.') }),
-    ...(songs.length ? groupedSongs('all') : [blank('music', say('Belum ada lagu. Sukai lagu, buat playlist, atau tambahkan folder musik di PC.'))])];
+  return [listTop('all', songs, offline() ? say('Lagu di PC dan lagu yang sudah diunduh.') : say('Lagu di PC, lagu yang disukai, dan lagu di playlist kamu.')),
+    ...listOr('all', songs, 'music', say('Belum ada lagu. Sukai lagu, buat playlist, atau tambahkan folder musik di PC.'))];
 });
 
-registerPage('liked', () => [head(say('Lagu yang disukai'), songsOf('liked').length ? playButtons(songsOf('liked'), say('Lagu yang disukai')) : null),
+registerPage('liked', () => [listTop('liked', songsOf('liked')),
   ...(state.liked.length ? groupedSongs('liked') : [blank('heart', say('Ketuk ♡ di lagu mana pun untuk menyimpannya di sini.'))])]);
 
-registerPage('history', () => [head(say('Riwayat'), state.history.length ? el('button.pill', { textContent: say('Hapus riwayat'), on: { click: () => { const undo = clearHistory(); rerender(); undoToast(say('Riwayat dihapus.'), undo, ['history']); } } }) : null),
+registerPage('history', () => [listTop('history', songsOf('history'), '', state.history.length ? round('trash', say('Hapus riwayat'), () => { const undo = clearHistory(); rerender(); undoToast(say('Riwayat dihapus.'), undo, ['history']); }) : null),
   ...(state.history.length ? groupedSongs('history') : [blank('clock', say('Lagu yang kamu putar akan muncul di sini.'))])]);
 
+let foldersOpen = false; // stays while folders are taken out one after another
 registerPage('local', () => {
-  const status = el('span.muted');
+  const songs = songsOf('local'), any = state.localFolders.length > 0, status = el('span.muted.lib-status', { attrs: { role: 'status' } }), told = s => { status.textContent = s; };
   const addFolder = async () => {
     const picked = await api.local.pickFolder();
     if (!picked.length) return;
     state.localFolders = [...new Set([...state.localFolders, ...picked])]; save('localFolders');
-    rescanLocal(s => { status.textContent = s; });
+    rescanLocal(told);
   };
+  const add = cls => el('button.pill' + cls, { on: { click: addFolder } }, icon('folder', { size: 16 }), say('Tambah folder'));
+  const folders = any ? el('div.lib-folders', { hidden: !foldersOpen }, folderList(), el('div.row-center', {}, add(''),
+    otherFolders().length ? el('button.pill', { on: { click: resetFolders } }, icon('trash', { size: 16 }), say('Reset folder')) : null)) : null;
   return [
-    head(say('Musik di PC'), state.localTracks.length ? playButtons(state.localTracks, say('Musik di PC')) : null),
-    el('div.row-center', { style: 'margin-bottom:14px' },
-      state.localFolders.length ? null : el('span.muted', { textContent: say('Belum ada folder musik.') }),
-      el('button.pill', { on: { click: addFolder } }, icon('folder', { size: 16 }), say('Tambah folder')),
-      state.localFolders.length ? el('button.pill', { textContent: say('Pindai ulang'), on: { click: () => rescanLocal(s => { status.textContent = s; }) } }) : null,
-      otherFolders().length ? el('button.pill', { on: { click: resetFolders } }, icon('trash', { size: 16 }), say('Reset folder')) : null,
-      status),
-    state.localFolders.length ? folderList() : null,
-    ...(state.localTracks.length ? groupedSongs('local')
-      : [blank('folder', say('Tambahkan folder musikmu. Hampir semua format audio didukung, dari MP3 dan FLAC sampai ALAC, Dolby, WMA, APE, dan DSD. Lagu di PC bisa diputar tanpa internet.'))]),
+    listTop('local', songs, any ? say`${state.localFolders.length} folder` : say('Belum ada folder musik.'), any ? null : add('.primary'),
+      any ? round('refresh', say('Pindai ulang'), () => rescanLocal(told)) : null,
+      any ? round('folder', say('Folder lagu'), e => { foldersOpen = !foldersOpen; folders.hidden = !foldersOpen; e.currentTarget.setAttribute('aria-expanded', String(foldersOpen)); }, { 'aria-expanded': String(foldersOpen) }) : null, status),
+    folders,
+    ...listOr('local', songs, 'folder', say('Tambahkan folder musikmu. Hampir semua format audio didukung, dari MP3 dan FLAC sampai ALAC, Dolby, WMA, APE, dan DSD. Lagu di PC bisa diputar tanpa internet.')),
   ];
 });
 

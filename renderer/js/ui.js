@@ -51,6 +51,7 @@ const P = {
   queue: 'M4 6h12M4 12h12M4 18h8M18 15v6l4-3z',
   save: 'M12 3v12M7 10l5 5 5-5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
   share: 'M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
+  mic: 'M12 3a3 3 0 0 0-3 3v5.5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
   headphones: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z',
@@ -69,6 +70,7 @@ const P = {
   drop: 'M12 3s6.5 6.4 6.5 11a6.5 6.5 0 0 1-13 0C5.5 9.4 12 3 12 3zM9 14.5a3 3 0 0 0 2.5 2.7',
   sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
   radio: 'M4 10h16v10H4zM7 10l10-6M8 15h.01M14 13h3M14 17h3',
+  open: 'M8 16L17 7M9.5 7H17v7.5',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
   artist: 'M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18V5l11-2v12M20 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
@@ -83,6 +85,7 @@ const P = {
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   folder: 'M3 6h6l2 2h10v11H3z',
+  sort: 'M4 7h16M7 12h10M10.5 17h3',
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z',
   flame: 'M12 22c4 0 7-2.7 7-6.7 0-3.6-2.4-5.8-4-7.8-.6 1.6-1.6 2.6-2.8 3C12.7 7.8 11.5 4.8 9 2c-.3 3.6-4 6.4-4 11.5C5 18.7 8 22 12 22z',
@@ -100,9 +103,8 @@ const P = {
   resize: 'M8 3h8v18H8zM3 8v8M21 8v8',
   expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   shrink: 'M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7',
+  stage: 'M12 3v3M9.5 6h5l4.8 11.5H4.7zM4 21h16', // a lamp over the boards
   ambient: 'M6.5 14a5.5 5.5 0 0 1 11 0M12 3.5v2.2M4.4 7L6 8.4M19.6 7L18 8.4M3 18.5c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0', // the sun over water
-  full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
-  unfull: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   phone: 'M7 2h10v20H7zM11 18h2',
   disc: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   podcast: 'M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 15v6M7.5 15.5a6 6 0 1 1 9 0M4.6 18.4a10 10 0 1 1 14.8 0',
@@ -127,8 +129,11 @@ const P = {
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11.9v.2',
   car: 'M4 16.5v-4l2-5.2A2 2 0 0 1 7.9 6h8.2A2 2 0 0 1 18 7.3l2 5.2v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4.5 12h15M7 17.5V19M17 17.5V19M7.5 14.7h.01M16.5 14.7h.01',
   lock: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 15v2',
+  tiktok: 'M21 7.9v4a9.9 9.9 0 0 1-5-1.9v4.5a6.5 6.5 0 1 1-8-6.3v4.3a2.5 2.5 0 1 0 4 2V3h4.1A6 6 0 0 0 21 7.9z',
+  instagram: 'M8 3.5h8A4.5 4.5 0 0 1 20.500 8v8a4.500 4.500 0 0 1-4.500 4.500H8A4.500 4.500 0 0 1 3.500 16V8A4.500 4.500 0 0 1 8 3.500zM12 8.300a3.700 3.700 0 1 1 0 7.400 3.700 3.700 0 0 1 0-7.400zM16.800 7.200h.01',
+  github: 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3',
 };
-const FILLED = new Set(['play', 'pause', 'next', 'prev']);
+const FILLED = new Set(['play', 'pause', 'next', 'prev', 'github']);
 const STROKE = { play: 1.8, pause: 1.8, more: 3.4 }; // round corners on play and pause, dots big enough to see
 /** An icon for drawing on a canvas (24 x 24). */
 export const iconPath = name => new Path2D(P[name]);
@@ -270,18 +275,19 @@ export function menu(anchor, items, head) {
   m.querySelector('.menu-item')?.focus();
 }
 
-/** Places a floating panel beside its button (clear of `edge`; left of `beside` when it fits there) and lets it grow out of it (unfold.js). */
-function growFrom(m, inner, anchor, edge = anchor, beside) {
+/** Places a floating panel beside its button (clear of `edge`; left of `beside` when it fits there) and lets it grow out of it (unfold.js).
+ *  `grows`: rows may still come to it, so it opens to the side with more room. */
+function growFrom(m, inner, anchor, { edge = anchor, beside, grows } = {}) {
   const r = anchor.getBoundingClientRect(), e = edge.getBoundingClientRect();
   const mw = m.offsetWidth, mh = m.offsetHeight;
   let left = clamp(r.right - mw, 8, innerWidth - mw - 8);
-  const up = e.bottom + mh + 8 > innerHeight;
-  if (up && edge !== anchor) m.style.bottom = innerHeight - e.top + 6 + 'px'; // stays clear of the edge when it grows
-  else if (up && e.top - mh - 6 < 8) { // too tall for above and below: next to the button, which has to stay free
+  const up = e.bottom + mh + 8 > innerHeight || (grows && e.top > innerHeight - e.bottom);
+  if (up && (edge !== anchor || e.top - mh - 6 >= 8)) m.style.bottom = innerHeight - e.top + 6 + 'px'; // stays clear of the edge when it grows
+  else if (up) { // too tall for above and below: next to the button, which has to stay free
     if (r.left - mw - 6 >= 8) left = r.left - mw - 6;
     else if (r.right + mw + 6 <= innerWidth - 8) left = r.right + 6;
     m.style.top = clamp(r.top + r.height / 2 - mh / 2, 8, Math.max(8, innerHeight - mh - 8)) + 'px';
-  } else m.style.top = (up ? e.top - mh - 6 : e.bottom + 6) + 'px';
+  } else m.style.top = e.bottom + 6 + 'px';
   const gap = beside ? beside.getBoundingClientRect().left - mw - 10 : 0;
   if (gap >= 8) {
     left = gap;
@@ -312,7 +318,7 @@ export function popover(anchor, label, body, { edge, beside } = {}) {
   const inner = el('div.pop-body', {}, ...body(close)); // scrolls inside, so the glass behind it stays put
   p.append(inner);
   document.body.append(p);
-  const glass = growFrom(p, inner, anchor, edge, beside);
+  const glass = growFrom(p, inner, anchor, { edge, beside, grows: true });
   anchor.setAttribute('aria-expanded', 'true');
   document.addEventListener('mousedown', off, true);
   document.addEventListener('keydown', esc);
@@ -464,7 +470,8 @@ export function artColors(url) {
         for (let i = 0; i < d.length; i += 4) {
           const [r, gg, b] = [d[i], d[i + 1], d[i + 2]];
           const max = Math.max(r, gg, b), min = Math.min(r, gg, b);
-          buckets.push({ r, g: gg, b, sat: max ? (max - min) / max : 0, lum: (max + min) / 510 });
+          buckets.push({ r, g: gg, b, sat: (max - min) / 255, // how much colour one sees; by the share of it a pixel that is nearly black would win
+            lum: (max + min) / 510 });
         }
         const vivid = [...buckets].sort((a, b) => (b.sat * (1 - Math.abs(b.lum - 0.5))) - (a.sat * (1 - Math.abs(a.lum - 0.5))));
         const avg = buckets.reduce((a, p) => ({ r: a.r + p.r / buckets.length, g: a.g + p.g / buckets.length, b: a.b + p.b / buckets.length }), { r: 0, g: 0, b: 0 });
@@ -505,6 +512,19 @@ export async function loadBitmap(url) {
 }
 
 /** `full`: shown large, so a song on this PC gives its whole cover and not the small copy for lists. */
+/** A large cover that fills its frame: a picture from a film has black bars of its own, which are measured and left outside. */
+export function filled(url) {
+  const box = cover(large(url), '', { full: true }), img = box.querySelector('img');
+  if (img && img.src.includes('ytimg.com/')) loadImage(img.src).then(pic => {
+    const H = 90, c = el('canvas', { width: 16, height: H }), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(pic, 0, 0, 16, H);
+    const d = g.getImageData(0, 0, 16, H).data, dark = y => { for (let i = y * 64; i < y * 64 + 64; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) > 16) return false; return true; };
+    let bar = 0;
+    while (bar < H * .3 && dark(bar) && dark(H - 1 - bar)) bar++;
+    if (bar > 2 && bar < H * .3) img.style.scale = (H / (H - 2 * bar - 2)).toFixed(3); // darker still: a dark picture, not bars
+  }).catch(() => {});
+  return box;
+}
 export function cover(url, cls = '', { full = false } = {}) {
   if (!url) return el('div.cover' + (cls ? '.' + cls : ''), {}, icon('disc', { size: 22 }));
   if (!fx.pictures) url = url.replace('=w544-h544', '=w226-h226');

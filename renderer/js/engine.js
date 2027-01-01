@@ -2,6 +2,7 @@
 // main window itself keeps muted, and plays it through our own effects chain:
 //   capture -> pitch -> headphone correction -> ten bands -> effects, loudness match and limiter -> volume -> speakers
 import { BANDS, headroomDb } from './tone.js';
+import { ears } from './hear.mjs';
 
 const api = window.api;
 const FIXES = 21; // filters kept ready: Treble and a headphone correction
@@ -108,6 +109,23 @@ function apply() {
   if (sent !== (sent = JSON.stringify(fx))) nodes.effects.port.postMessage(fx);
   nodes.master.gain.setTargetAtTime(cfg.volume, t, 0.03);
   listenForQuiet(cfg.listen);
+  tellLevel(cfg.hear);
+}
+
+/** For the stage: what ears() hears, thirty times a second. */
+let levelTimer = null, said = '';
+function tellLevel(on) {
+  if (!!on === !!levelTimer) return;
+  clearInterval(levelTimer);
+  levelTimer = null; said = '';
+  if (!on) return;
+  const full = new Float32Array(nodes.ear.fftSize), hear = ears(ctx.sampleRate), from = full.length - Math.min(full.length, Math.round(ctx.sampleRate / 30));
+  levelTimer = setInterval(() => {
+    if (!awake) return;
+    nodes.ear.getFloatTimeDomainData(full);
+    const out = hear(full, from);
+    if (String(out) !== said) { said = String(out); api.engine.level(out); }
+  }, 33);
 }
 
 /** "Rapat": near the end of a song the player asks to be told when it has gone silent for a moment. */

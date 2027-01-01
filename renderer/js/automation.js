@@ -207,6 +207,11 @@ export function startAutomation() {
     if (key === 'usbDac') applyOutput();
   });
   on('playing', v => { if (v) { yielded = false; checkNight(); } });
+  on('outputGone', d => { // or the song would go on aloud from the PC's own speaker
+    if (state.settings.onUnplug !== 'pause' || !player.playing) return;
+    pause();
+    toast(say`${outputName(d)} terlepas. Musik dijeda.`);
+  });
   on('outputAdded', list => {
     if (state.settings.onBluetooth === 'play' && list.some(isBluetooth) && !player.playing && player.current()) {
       play();

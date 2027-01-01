@@ -11,9 +11,12 @@
 
 ; RythMe reads this when it starts (installedLang in main.mjs): 1033 is English, 1057 is Indonesian.
 !macro customInstall
-  FileOpen $0 "$INSTDIR\resources\language.txt" w
-  FileWrite $0 "$LANGUAGE"
-  FileClose $0
+  ; When RythMe renews itself (lib/app-update.mjs) nobody is asked for a language: without the file the app keeps its own.
+  ${ifNot} ${isUpdated}
+    FileOpen $0 "$INSTDIR\resources\language.txt" w
+    FileWrite $0 "$LANGUAGE"
+    FileClose $0
+  ${endIf}
   ; An update keeps the shortcuts it finds, and Windows sees no difference between "rythMe" (up to 1.3.1) and "RythMe":
   ; moving each onto itself gives it the new capital.
   Rename "$newDesktopLink" "$newDesktopLink"
@@ -24,7 +27,7 @@
   DetailPrint "Compressing files..."
   nsExec::Exec '"$SYSDIR\compact.exe" /c /s:"$INSTDIR" /a /i /q /exe:lzx'
   Pop $0
-  ; electron-builder keeps a copy of the whole installer for automatic updates, which RythMe doesn't have: 185 MB for nothing.
+  ; electron-builder keeps a copy of the whole installer for its own kind of automatic updates, which RythMe doesn't use: 185 MB for nothing.
   ; This also clears the copy an earlier version left. The folder is only removed when it is empty.
   SetShellVarContext current
   Delete "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"
@@ -52,4 +55,13 @@
   Function newFolderName
     !insertmacro useNewFolderName
   FunctionEnd
+!macroend
+
+; "Open with Windows" (app:autostart in main.mjs) is an entry of the user's own in the registry. An update removes the old version too: then it stays.
+!macro customUnInstall
+  ${ifNot} ${isUpdated}
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "RythMe"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "RythMe"
+    ClearErrors
+  ${endIf}
 !macroend

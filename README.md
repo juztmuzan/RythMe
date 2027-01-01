@@ -2,7 +2,7 @@
   <p><img src="docs/images/banner.webp" alt="RythMe. Your music, word by word. Your own files and YouTube Music, side by side on Windows."></p>
   <p>A free music player for Windows that lights up every word as it is sung,<br>plays your own files next to YouTube Music, and keeps your library on your PC.</p>
   <p><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe"><img src="docs/images/download.webp" width="300" alt="Download for Windows"></a></p>
-  <p><sub>227 MB · Windows 10 and 11, 64-bit · no account · no ads of its own · no tracking</sub></p>
+  <p><sub>228 MB · Windows 10 and 11, 64-bit · no account · no ads of its own · no tracking</sub></p>
   <p>
     <a href="docs/FEATURES.md">Features</a> ·
     <a href="docs/GUIDE.md">User guide</a> ·
@@ -54,7 +54,7 @@ https://github.com/user-attachments/assets/dcbe0971-2dda-41ed-85eb-575f9b213a54
 
 ## Your files and YouTube Music together
 
-MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby and more play from your own folders. YouTube Music adds search, albums, artists, podcasts and radio, and its songs can be downloaded for later. Playlists come in from Spotify, Apple Music, CSV and M3U.
+MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby and more play from your own folders. YouTube Music adds search, albums, artists, podcasts and radio, and its songs can be downloaded for later. Playlists come in from YouTube, Spotify, Apple Music, CSV and M3U.
 
 <p align="center"><img src="docs/images/show-library.webp" alt="The Library page with favourites, songs, music folders and playlists, in the dark and in the light theme"><br><sub>Your library, dark or light</sub></p>
 
@@ -66,7 +66,7 @@ Watch the whole music video beside its lyrics, or over the full screen with the 
 
 ## Your kind of sound
 
-Ten sound styles from Bass boost to Nightcore, a ten-band tone curve, corrections for your headphones from AutoEq, room, speed and pitch. Loud and quiet songs can be evened out, and songs can blend into each other.
+Karaoke for the song that plays, ten sound styles from Bass boost to Nightcore, a ten-band tone curve, corrections for your headphones from AutoEq, room, speed and pitch. Loud and quiet songs can be evened out, and songs can blend into each other.
 
 <p align="center"><img src="docs/images/show-sound.webp" alt="The Sound shape page with its ten styles, and the control panel with speed, pitch and room"><br><sub>The Sound shape page, and the control panel for quick changes</sub></p>
 
@@ -98,13 +98,14 @@ There is more: see [all features](docs/FEATURES.md).
 
 <sub>The songs, artists, covers, lyrics, the video and the person on the poster in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video is <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" by Vök</a>, directed by Geoff McAuliffe and Sean McLean, shown in part under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution licence</a>. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
 
-## New in 1.8
+## New in 1.9
 
-- **Opens faster** (1.8.1). About a quarter less waiting until Home shows, and less memory with a large library.
-- **People cut out much better.** Cleaner edges and hair, and drawn characters keep their arms and clothes. It all happens on your PC.
-- **Choose by hand.** Circle, tap or brush what should stand out of the photo.
-- **Every layer forward and back.** The two arrows on the poster now work for cards too.
-- **Sparkles where light would be.** On lamps in your photo and on the rims of cards, and hidden by what lies in front.
+- **A new layout.** The page has the whole window; the menu, the song panel and the player bar float over it in clearer glass. Home, Search, the Library, artist pages and Settings are new.
+- **Stage mode.** Press P: large lyrics fly in letter by letter, with lamps and an audience that follow the music.
+- **Karaoke.** The voice disappears from the song that plays, or stays as softly as you like. Your PC does the work; nothing is sent anywhere.
+- **Renews itself.** RythMe fetches new versions and installs them when you close it. Coming from 1.8.1 or older, install this one yourself once.
+- **Less memory.** Mostly around 300 MB or less while you use it, and far less while you don't.
+- **YouTube playlists.** Paste the link of a public or unlisted playlist or an album. No account needed.
 
 Everything that changed is in the [changelog](CHANGELOG.md).
 
@@ -112,14 +113,14 @@ Everything that changed is in the [changelog](CHANGELOG.md).
 
 For 64-bit Windows 10 and 11; tested on Windows 11 ([compatibility](docs/COMPATIBILITY.md)).
 
-1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 227 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
+1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 228 MB). Older versions are on the [Releases page](https://github.com/juztmuzan/RythMe/releases).
 2. Run it and choose a language. You can change it later in **Settings → Appearance**.
 3. Open **Library → Music on this PC** and add a folder, or search for a song and press play.
 
 > [!NOTE]
 > The installer is not signed, so Windows may say *Windows protected your PC*: choose **More info → Run anyway**. If your browser holds the file back, or Windows blocks it without that button, see [Installing RythMe](docs/INSTALL.md#why-windows-warns-you).
 
-**Coming from Lumewave?** That was this app's earlier name. Installing RythMe replaces it and takes your library along. To be safe, save a backup first in **Settings → Data**.
+**Coming from Lumewave?** That was this app's earlier name. Installing RythMe replaces it and takes your library along. To be safe, save a backup first in **Settings → Backup and reset**.
 
 The [user guide](docs/GUIDE.md) covers the rest, with a section for [when something doesn't work](docs/GUIDE.md#when-something-doesnt-work). Still stuck? See [Getting help](docs/SUPPORT.md).
 

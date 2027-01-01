@@ -55,6 +55,8 @@ export function chance(text) {
   return () => { s = (s + 0x6d2b79f5) >>> 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 }
 export const dayOf = at => { const d = new Date(at); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** The part of the day an hour belongs to, as one greets in it. */
+export const partOfDay = hour => (hour < 4 || hour >= 18 ? 'night' : hour < 11 ? 'morning' : hour < 15 ? 'noon' : 'afternoon');
 
 const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
 const push = (map, key, t) => { const l = map.get(key); if (l) l.push(t); else map.set(key, [t]); };
@@ -114,7 +116,7 @@ export function buildMixes({ songs, plays, liked = [], at }) {
     }
     if (out.length < LEAST) return null;
     const heads = [...count.keys()].sort((a, b) => (b === star) - (a === star) || count.get(b) * 2 + sum(out.filter(s => s.who === b), n) - count.get(a) * 2 - sum(out.filter(s => s.who === a), n));
-    return { kind, key: String(key), label: String(label), artists: heads.slice(0, 3).map(a => names.get(a)), ids: out.map(s => s.id) };
+    return { kind, key: String(key), label: String(label), artists: heads.filter(Boolean).slice(0, 3).map(a => names.get(a)), ids: out.map(s => s.id) };
   }
 
   const finds = new Set(['fresh', 'again', 'discover', 'hidden']); // these cut across the others and may share songs with them

@@ -2,7 +2,7 @@
   <p><img src="docs/images/banner.id.webp" alt="RythMe. Musikmu, kata demi kata. File sendiri dan YouTube Music, berdampingan di Windows."></p>
   <p>Pemutar musik gratis untuk Windows yang menyalakan tiap kata saat dinyanyikan,<br>memutar file sendiri berdampingan dengan YouTube Music, dan menyimpan pustakamu di PC-mu.</p>
   <p><a href="https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe"><img src="docs/images/download.id.webp" width="300" alt="Unduh untuk Windows"></a></p>
-  <p><sub>227 MB · Windows 10 dan 11, 64-bit · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
+  <p><sub>228 MB · Windows 10 dan 11, 64-bit · tanpa akun · tanpa iklan sendiri · tanpa pelacak</sub></p>
   <p>
     <a href="docs/FEATURES.id.md">Fitur</a> ·
     <a href="docs/GUIDE.id.md">Panduan</a> ·
@@ -54,7 +54,7 @@ https://github.com/user-attachments/assets/61f854c2-ca28-4a71-9749-968751e6a7de
 
 ## File sendiri dan YouTube Music jadi satu
 
-MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby, dan lainnya diputar dari foldermu. YouTube Music menambahkan pencarian, album, artis, podcast, dan radio, dan lagunya bisa diunduh untuk nanti. Playlist bisa diimpor dari Spotify, Apple Music, CSV, dan M3U.
+MP3, FLAC, M4A, Opus, WMA, APE, DSD, Dolby, dan lainnya diputar dari foldermu. YouTube Music menambahkan pencarian, album, artis, podcast, dan radio, dan lagunya bisa diunduh untuk nanti. Playlist bisa diimpor dari YouTube, Spotify, Apple Music, CSV, dan M3U.
 
 <p align="center"><img src="docs/images/show-library.webp" alt="Halaman Pustaka dengan favorit, lagu, folder musik, dan playlist, dalam tema gelap dan terang"><br><sub>Pustakamu, gelap atau terang</sub></p>
 
@@ -66,7 +66,7 @@ Tonton video musiknya secara utuh di samping liriknya, atau di layar penuh denga
 
 ## Suara sesuai selera
 
-Sepuluh gaya suara dari Bass tebal sampai Nightcore, kurva nada sepuluh pita, koreksi untuk headphone-mu dari AutoEq, ruang, kecepatan, dan nada. Lagu yang keras dan pelan bisa disamakan, dan lagu bisa saling berbaur.
+Karaoke untuk lagu yang sedang diputar, sepuluh gaya suara dari Bass tebal sampai Nightcore, kurva nada sepuluh pita, koreksi untuk headphone-mu dari AutoEq, ruang, kecepatan, dan nada. Lagu yang keras dan pelan bisa disamakan, dan lagu bisa saling berbaur.
 
 <p align="center"><img src="docs/images/show-sound.webp" alt="Halaman Bentuk suara dengan sepuluh gayanya, dan panel kontrol dengan kecepatan, nada, dan ruang"><br><sub>Halaman Bentuk suara, dan panel kontrol untuk mengubah dengan cepat</sub></p>
 
@@ -98,13 +98,14 @@ Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
 <sub>Lagu, artis, sampul, lirik, video, dan orang di poster pada gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
 
-## Baru di 1.8
+## Baru di 1.9
 
-- **Lebih cepat terbuka** (1.8.1). Menunggu Beranda sekitar seperempat lebih singkat, dan pustaka besar memakai lebih sedikit memori.
-- **Orang terpotong jauh lebih rapi.** Tepi dan rambutnya lebih bersih, dan tokoh gambar tidak lagi kehilangan lengan atau bajunya. Semuanya di PC-mu sendiri.
-- **Pilih sendiri.** Lingkari, ketuk, atau kuas bagian foto yang mau ditonjolkan.
-- **Semua lapisan bisa maju mundur.** Dua panah di poster kini berlaku untuk kartu juga.
-- **Kilau di tempat cahayanya.** Di lampu pada fotomu dan di tepi kartu, dan tertutup oleh yang ada di depannya.
+- **Tata letak baru.** Halamannya memakai seluruh jendela; menu, panel lagu, dan bilah pemutar melayang di atasnya dengan kaca yang lebih bening. Beranda, Cari, Pustaka, halaman artis, dan Pengaturan juga baru.
+- **Mode panggung.** Tekan P: lirik besar terbang masuk huruf demi huruf, dengan lampu dan penonton yang mengikuti musiknya.
+- **Karaoke.** Vokal hilang dari lagu yang diputar, atau tetap terdengar sepelan yang kamu mau. PC-mu yang mengerjakannya; tidak ada yang dikirim ke mana pun.
+- **Memperbarui diri.** RythMe mengambil versi baru dan memasangnya saat kamu menutupnya. Dari 1.8.1 atau yang lebih lama, pasang versi ini sendiri sekali.
+- **Lebih hemat memori.** Umumnya sekitar 300 MB atau kurang saat dipakai, dan jauh lebih sedikit saat ditinggal.
+- **Playlist YouTube.** Tempel tautan playlist publik atau tidak publik, atau album. Tanpa akun.
 
 Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 
@@ -112,14 +113,14 @@ Semua perubahannya ada di [changelog](CHANGELOG.md) (berbahasa Inggris).
 
 Untuk Windows 10 dan 11 64-bit; sudah diuji di Windows 11 ([kompatibilitas](docs/COMPATIBILITY.id.md)).
 
-1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 227 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
+1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 228 MB). Versi lama ada di [halaman Releases](https://github.com/juztmuzan/RythMe/releases).
 2. Jalankan dan pilih bahasa. Bisa diganti nanti di **Pengaturan → Tampilan**.
 3. Buka **Pustaka → Musik di PC** dan tambahkan folder, atau cari lagu lalu putar.
 
 > [!NOTE]
 > Installer-nya belum ditandatangani, jadi Windows bisa menampilkan *Windows protected your PC*: pilih **More info → Run anyway**. Kalau browser menahan file-nya, atau Windows memblokir tanpa tombol itu, baca [Memasang RythMe](docs/INSTALL.id.md#kenapa-windows-memberi-peringatan).
 
-**Dulu memakai Lumewave?** Itu nama lama aplikasi ini. Memasang RythMe menggantikannya dan membawa pustakamu. Supaya aman, simpan cadangan dulu di **Pengaturan → Data**.
+**Dulu memakai Lumewave?** Itu nama lama aplikasi ini. Memasang RythMe menggantikannya dan membawa pustakamu. Supaya aman, simpan cadangan dulu di **Pengaturan → Cadangan dan reset**.
 
 Selebihnya ada di [panduan](docs/GUIDE.id.md), termasuk bagian [kalau ada yang tidak berfungsi](docs/GUIDE.id.md#kalau-ada-yang-tidak-berfungsi). Masih macet? Lihat [Mendapatkan bantuan](docs/SUPPORT.id.md).
 

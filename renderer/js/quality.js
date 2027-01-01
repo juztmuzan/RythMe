@@ -9,8 +9,8 @@ import { say, point } from './i18n.js';
 const api = window.api;
 
 export const kHz = hz => { const v = hz / 1000; return (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', point)) + ' kHz'; };
-const kbps = bps => Math.round(bps / 1000) + ' kbps';
-const channelsLabel = n => ({ 1: 'Mono', 2: 'Stereo', 6: '5.1', 8: '7.1' })[n] ?? say`${n} kanal`;
+export const kbps = bps => Math.round(bps / 1000) + ' kbps';
+export const channelsLabel = n => ({ 1: 'Mono', 2: 'Stereo', 6: '5.1', 8: '7.1' })[n] ?? say`${n} kanal`;
 
 // Codec names as the tag reader or ffmpeg spells them, most specific first.
 const CODECS = [[/e-?ac-?3/, 'Dolby Digital Plus (E-AC-3)'], [/\bac-?3/, 'Dolby Digital (AC-3)'], [/truehd|mlp/, 'Dolby TrueHD'], [/dts|dca/, 'DTS'],

@@ -10,6 +10,7 @@ The limits a release has to stay within, and how to measure them. They come from
 |---|---|---|---|
 | Memory, just opened | 600 MB | 479–566 MB | 613–736 MB |
 | Memory while browsing | 650 MB | 567–616 MB | 682–890 MB |
+| Memory in use, 30 seconds after opening and with short pauses | 350 MB | not measured | not measured |
 | Memory, left alone with music on | 250 MB | 117–138 MB, once 508 | 577–617 MB |
 | Gaps in the sound, after the first 2 seconds | none in 20 s | 0 | 8, just before the repair |
 | From opening to the first picture | 3 s | 1.9–2.6 s | not measured |
@@ -18,7 +19,7 @@ The limits a release has to stay within, and how to measure them. They come from
 
 **Raised with 1.8.0:** the last two limits, from 200 and 250 MB. The models that cut people out made the installer 228 MB and the installed app 287 MB. The other rows were not measured again for 1.8.0. 1.8.1 stays within both, with 227 and 287 MB, and is compared with 1.8.0 in the [optimisation results](OPTIMIZATION_RESULTS.md).
 
-**Not within a limit yet:** music videos. While one is being watched, memory has reached about 900 MB, mostly pictures held for the graphics card.
+**Music videos** have no limit of their own yet. With idle memory handed back in use (after 1.8.1), one at 720p took 135–179 MB, and 475–493 MB before that.
 
 A release that is more than 10 % worse than the previous one in any row needs a reason in its pull request or changelog.
 

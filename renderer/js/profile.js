@@ -1,8 +1,9 @@
 // "Kamu": who you are as a listener. Name and photo (kept on this PC only), your character, streak, week, artists and songs.
 import { state, save, emit, streak } from './state.js';
 import { playTrack } from './player.js';
-import { el, icon, iconBtn, sheet, toast, cover } from './ui.js';
-import { registerPage, go, rerender } from './views.js';
+import { el, icon, sheet, toast, cover, large } from './ui.js';
+import { registerPage, section, rerender } from './views.js';
+import { artOfNow } from './home.js';
 import { openStreak } from './streak.js';
 import { flame, FLAME_COLORS } from './flame.js';
 import { say, locale, point } from './i18n.js';
@@ -49,42 +50,46 @@ function weekCard() {
 
 function streakCard() {
   const st = streak(), lit = st.today ? st.level : 0;
-  return el('button.surface.you-streak', { style: `--c:${FLAME_COLORS[lit].glow}`, on: { click: openStreak } }, flame(lit, 66),
-    el('span.you-count', {}, el('b', { textContent: st.days.toLocaleString(locale) }), el('strong', { textContent: say('hari beruntun') }),
-      el('small', { textContent: st.today ? say`Terbaik ${st.best} hari` : say`${st.todayMin}/${st.goal} menit hari ini` })),
-    icon('chevron-right', { size: 18, cls: 'go' }));
+  return el('button.surface.you-streak', { style: `--done:${Math.min(100, st.todayMin / st.goal * 100)}%`, on: { click: openStreak } }, title('Streak'), flame(lit, 104),
+    el('b', { textContent: st.days.toLocaleString(locale) }), el('strong', { textContent: say('hari beruntun') }),
+    st.today ? null : el('i.you-goal'), el('small', { textContent: st.today ? say`Terbaik ${st.best} hari` : say`${st.todayMin}/${st.goal} menit hari ini` }));
 }
 
+/** The character beside its emblem, with the habits it was read from. */
+const charCard = (c, mark, open) => el('button.surface.you-char', { on: { click: open } }, title(say('Karakter kamu')), mark,
+  el('span.you-who', {}, el('strong', { textContent: c.name }), el('span', { textContent: c.desc }), c.traits[0] ? el('small', { textContent: c.traits[0].why(c.traits[0]) }) : null,
+    c.traits.length ? el('span.you-habits', {}, ...c.traits.map(h => el('i', { textContent: h.label, title: h.why(h) }))) : null));
+
 registerPage('you', async () => {
-  const [{ stats, characterFor, emblem, picture, minutesOf, openKilas }, { openPageOf }] = await Promise.all([import('./recap.js'), import('./song.js')]);
+  const [{ stats, characterFor, emblem, minutesOf, openKilas }, { openPageOf }] = await Promise.all([import('./recap.js'), import('./song.js')]);
   const p = state.profile ?? {}, name = profileName(), s = stats(0, Infinity), c = characterFor({ from: 0, to: Infinity });
-  const artists = s.topArtists.filter(a => a.name).slice(0, 5), songs = s.topSongs.slice(0, 5), best = c.traits[0];
+  const artists = s.topArtists.filter(a => a.name).slice(0, 5), [first, ...songs] = s.topSongs.slice(0, 6);
   const number = (big, label) => el('div', {}, el('b', { textContent: big }), el('small', { textContent: label }));
+  const play = t => playTrack(mine(t), say('Lagu andalan##many'));
 
   return [
-    el('header.you-hero', { style: `--pic:${picture(songs[0]?.thumb)}` },
-      avatar(108),
-      el('div.you-name', {}, el('h1', { textContent: name || say('Pendengar RythMe'), title: name }), p.bio ? el('p', { textContent: p.bio }) : null,
-        s.plays.length ? el('small', { textContent: say`Mendengarkan sejak ${dateOf(s.plays[0].ts)}` }) : null),
-      el('div.you-tools', {}, iconBtn('edit', name ? say('Edit profil') : say('Buat profil'), editProfile), iconBtn('settings', say('Pengaturan'), () => go('settings'))),
-      el('div.you-numbers', {}, number(hours(s.plays.reduce((a, x) => a + x.sec, 0)), say('Waktu mendengarkan')), number(s.plays.length.toLocaleString(locale), say('Lagu diputar')),
-        number(s.topArtists.length.toLocaleString(locale), say('Artis diputar')), number(state.liked.length.toLocaleString(locale), say('Disukai')))),
+    el('section.hero.now-art.you-top', {}, artOfNow(first), avatar(148),
+      el('div.hero-text', {}, el('div.eyebrow', { textContent: s.plays.length ? say`Mendengarkan sejak ${dateOf(s.plays[0].ts)}` : say('Kamu') }),
+        el('h1', { textContent: name || say('Pendengar RythMe'), title: name }), p.bio ? el('p.hero-sub', { textContent: p.bio }) : null,
+        el('div.play-pair', {}, el('button.pill.primary', { on: { click: editProfile } }, icon('edit', { size: 16 }), name ? say('Edit profil') : say('Buat profil'))))),
 
-    el('div.you-grid', {},
-      el('button.surface.you-char', { style: `--c:${c.color}`, on: { click: () => openKilas('semua') } }, title(say('Karakter kamu')), emblem(s, c, 150),
-        el('strong', { textContent: c.name }), el('span', { textContent: c.desc }), best ? el('small', { textContent: best.why(best) }) : null),
-      streakCard(), weekCard()),
+    el('div.you-numbers', {}, number(hours(s.plays.reduce((a, x) => a + x.sec, 0)), say('Waktu mendengarkan')), number(s.plays.length.toLocaleString(locale), say('Lagu diputar')),
+      number(s.topArtists.length.toLocaleString(locale), say('Artis diputar')), number(state.liked.length.toLocaleString(locale), say('Disukai'))),
 
-    artists.length ? el('section', {}, el('div.sec-head', {}, el('h2', { textContent: say('Artis andalan##many') })),
-      el('div.surface.you-artists', {}, ...artists.map(a => {
-        const song = s.topSongs.find(t => t.artist === a.name);
-        return el('button', { title: a.name, on: { click: () => openPageOf(mine(song), 'artist') } }, cover(a.thumb, '', { full: true }), el('strong', { textContent: a.name }), el('small', { textContent: minutesOf(a.sec) }));
-      }))) : null,
+    el('div.you-grid', {}, charCard(c, emblem(s, c, 184), () => openKilas('semua')), weekCard(), streakCard()),
 
-    songs.length ? el('section', {}, el('div.sec-head', {}, el('h2', { textContent: say('Lagu andalan##many') })),
-      el('div.surface.st-card', {}, el('ol.st-list', {}, ...songs.map((t, i) => el('li', {}, el('button.st-row', { style: `--w:${t.count / songs[0].count * 100}%`, on: { click: () => playTrack(mine(t), say('Lagu andalan##many')) } },
-        el('span.st-rank', { textContent: String(i + 1) }), cover(t.thumb), el('span.st-who', {}, el('strong', { textContent: t.title }), el('small', { textContent: t.artist })), el('span.st-time', { textContent: `${t.count}×` }))))))) : null,
-  ].filter(Boolean);
+    ...artists.length ? [section(say('Artis andalan##many')), el('div.you-artists', {}, ...artists.map((a, i) => {
+      const song = s.topSongs.find(t => t.artist === a.name);
+      return el('button.you-pic', { title: a.name, on: { click: () => openPageOf(mine(song), 'artist') } }, cover(large(a.thumb), '', { full: true }),
+        el('b', { textContent: String(i + 1) }), el('strong', { textContent: a.name }), el('small', { textContent: minutesOf(a.sec) }));
+    }))] : [],
+
+    ...first ? [section(say('Lagu andalan##many')), el('div.you-songs' + (songs.length ? '' : '.one'), {},
+      el('button.you-pic', { title: say`Putar ${first.title}`, on: { click: () => play(first) } }, cover(large(first.thumb), '', { full: true }),
+        el('b', { textContent: '1' }), el('strong', { textContent: first.title }), el('small', { textContent: `${first.artist} · ${first.count}×` }), el('span.you-play', {}, icon('play', { size: 22 }))),
+      songs.length ? el('ol.st-list', {}, ...songs.map((t, i) => el('li', {}, el('button.st-row', { on: { click: () => play(t) } },
+        el('span.st-rank', { textContent: String(i + 2) }), cover(t.thumb), el('span.st-who', {}, el('strong', { textContent: t.title }), el('small', { textContent: t.artist })), el('span.st-time', { textContent: `${t.count}×` }))))) : null)] : [],
+  ];
 });
 
 // ---- Edit -----------------------------------------------------------------------------------------

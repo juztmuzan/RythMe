@@ -12,19 +12,20 @@ How to do things in RythMe. For a complete list of what it can do, see [Features
 | [Sharing](#sharing) | [Music by itself](#music-by-itself) | [Keyboard shortcuts](FEATURES.md#keys) |
 
 > [!TIP]
-> New here? Add a folder under **Library → Music on this PC**, or search for a song. Then press the **Lyrics** tab on the right.
+> New here? Add a folder under **Library → Music on this PC**, or search for a song. Then press the lyrics button in the player bar.
 
 ## Finding your way
 
 ![The Library page, with the song panel on the right and the player bar below](images/library.jpg)
 
-- **On the left:** Home, Search, Library and You. **Settings** opens from the gear on the You page. The search box at the top of Settings finds a setting by name.
-- **On Home:** the coloured cards are mixes RythMe makes for you every day. Click one to see its songs, or its play button to hear it. The **+** on its page keeps it as a playlist. Below them are songs for this hour, songs you know or don't know yet, and what you didn't finish. Move the pointer over a row to get the arrows that scroll it.
-- **In Search:** type, or pick one of your last searches or a mood.
-- **In the Library:** your favourites, all your songs, the files on this PC, history, podcasts and playlists. The field at the top searches all of it. In a list of songs, the tabs above it group them by artist, album, genre, year or folder.
+- **On the left:** the menu, a capsule of icons: Home, Search, Library, You and **Settings**, then your first three playlists and a **+** for a new one. It widens under the pointer and shows the names. In Settings the list at the left opens a part beside it, and the box above it finds a setting by name.
+- **At the top right:** search, your streak and your profile, from every page.
+- **On Home:** the button at the top plays songs for this hour. The coloured cards are mixes RythMe makes for you every day. Click one to see its songs, or its play button to hear it. The **+** on its page keeps it as a playlist. Below them are the shelves: press a name to see that shelf, point at a cover to open it, and click it to play. **All shelves** shows them together. Move the pointer over a row to get the arrows that scroll it.
+- **In Search:** type, or pick one of your last searches, the charts, new releases, a mood or a genre. The tabs under the line show one kind of result.
+- **In the Library:** the songs you like, all your songs, the files on this PC, history, podcasts and playlists, with tabs for all playlists, albums and artists. The field beside the tabs searches all of it, and the buttons next to it sort, import and make a playlist. In a list of songs, the tabs above it group them by artist, album, genre, year or folder.
 - **On the You page:** your profile, streak and character. A click on them opens the streak, **Statistics** and **Look back**. The pencil changes your photo and name.
-- **On the right:** the song panel, with the tabs **Cover**, **Lyrics** and **Queue**.
-- **Below:** the player bar. The button with the sliders opens the **Control panel** (sound, sleep timer, video mode); the one with the sun over water opens **Ambient mode**, and the one with the arrows fills the screen with RythMe, or goes back.
+- **Below:** the player bar. The buttons for the lyrics and the queue open the **song panel**, which floats over the page at the right; the cover in the bar opens it with the large cover and the next song. Press the same button again, or the cross, to close it.
+- **Also in the bar:** the button with the sliders opens the **Control panel** (sound, sleep timer, morning music); the camera opens **Video mode**; the one with the sun over water opens **Ambient mode** or **Stage mode**, the one you used last, and the one with the arrows fills the screen with RythMe, or goes back.
 - **On any song:** the ⋯ button or a right-click opens its menu, to queue it, add it to a playlist, start a radio, download it, see its details and cover, or go to its album or artist. The same button closes the menu again.
 - **Several songs:** pick **Select songs** in that menu, or hold Ctrl and click a song. Click more songs, or hold Shift to take everything in between, then use the bar at the bottom: **Queue**, **Playlist** or **Download**. Escape ends it.
 
@@ -36,7 +37,7 @@ The keyboard shortcuts are in [Features](FEATURES.md#keys).
 
 1. Open **Library → Music on this PC**.
 2. Choose **Add folder**. Folders inside it are read too.
-3. After you add or change files, choose **Rescan**.
+3. After you add or change files, press the **Rescan** button. The folder button beside it shows your folders, to add or remove one.
 
 Removing a folder from the list, or **Reset folders**, never deletes files. The folder where RythMe keeps downloads always stays in the list.
 
@@ -46,23 +47,24 @@ Removing a folder from the list, or **Reset folders**, never deletes files. The 
 2. The song now says **PC** in every list, and plays from the file from then on.
 3. The **Download** card on Home opens all downloads, with their folder.
 
-The files land in `Music\RythMe`. To use another folder, choose **Settings → Data → Download folder → Change…**; downloaded songs move along, and the folder takes the place of the old one in your Library. The old one stays in the list only while other songs are in it. **Remove download** in the song's menu deletes only the file: the song stays in your likes and playlists.
+The files land in `Music\RythMe`. To use another folder, choose **Settings → Music and downloads → Download folder → Change…**; downloaded songs move along, and the folder takes the place of the old one in your Library. The old one stays in the list only while other songs are in it. **Remove download** in the song's menu deletes only the file: the song stays in your likes and playlists.
 
 > [!NOTE]
 > Download only what you have the right to keep. YouTube's terms do not allow every download.
 
 ### Your own playlists
 
-Choose **Library → New playlist**, or **Add to playlist…** in a song's menu. Any album, mix or online playlist can become one too, with the **+** on its page. The ⋯ button of a playlist renames or deletes it, or adds all of it to the queue.
+Press **+** (*New playlist*) in the **Library**, or **Add to playlist…** in a song's menu. Any album, mix or online playlist can become one too, with the **+** on its page. The ⋯ button of a playlist renames or deletes it, or adds all of it to the queue.
 
 Deleted one by mistake? Choose **Undo** in the message that appears, within eight seconds. The same goes for **Clear history** on the History page.
 
 ### Playlists from elsewhere
 
-Choose **Library → Import**, then paste a link or pick a file.
+Press **Import playlists** (the arrow up) in the **Library**, then paste a link or pick a file.
 
 | From | What works |
 |---|---|
+| YouTube or YouTube Music link | public and unlisted playlists, and albums |
 | Spotify link | public playlists, albums and songs |
 | Apple Music link | playlists and albums |
 | CSV file | a column for the title and one for the artist; a duration column makes the match more reliable |
@@ -70,9 +72,11 @@ Choose **Library → Import**, then paste a link or pick a file.
 
 RythMe tells you how many songs it could not find.
 
+**Your liked songs on YouTube Music** have no link that others can open. Select them there, add them to a new playlist, set that to *Unlisted*, and paste its link here. What you import is a copy: later changes on YouTube don't come along.
+
 ## Lyrics
 
-Open the **Lyrics** tab of the song panel. The **Aa** button above it opens a small menu with what you change while reading: style, text size, Latin letters, translation and timing. **All lyrics settings** at its end holds the rest.
+Press the lyrics button in the player bar. The magnifying glass above the lyrics finds a line by its words, and a press on it plays from there. The **Aa** button opens a small menu with what you change while reading: style, text size, Latin letters, translation and timing. **All lyrics settings** at its end holds the rest.
 
 | You want to | Go to |
 |---|---|
@@ -94,9 +98,10 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 ![The Control panel above the player bar, with sleep timer, sound style, speed, pitch and room](images/control-panel.jpg)
 
 - **For now:** the **Control panel** changes the style, speed, pitch and room while a song plays. **Reset** puts it back.
+- **To sing along:** switch on **Karaoke** in the Control panel, or with the microphone in Stage mode. The first time RythMe asks to download a model of 56 MB. Your song goes on while its voice is taken out, which takes from about ten seconds, and some more for a song from YouTube. **Voice** brings back as much of the singer as you like. It stays on for the next songs until you switch it off. **Settings → Music and downloads** shows how much room these songs take, and deletes them.
 - **To your taste:** **Sound shape**, at the bottom of the Control panel, has the styles, a *Feel* pad where you drag a point or pick a ready-made tone, bass and treble, and a ten-band *Tone curve*. Hold **Hold: hear original** to compare. **Save** keeps the sound under a name.
 - **For your headphones:** in Sound shape, open the row under **Listening on**, then search for your model. RythMe remembers the correction for that output device.
-- **Between songs:** **Settings → Playback → Between songs** keeps gaps, removes silence, or blends songs into each other. **Song loudness** in the same place evens out loud and quiet songs.
+- **Between songs:** **Settings → Playback → Between songs** keeps gaps, removes silence, or blends songs into each other. **Song loudness** under **Sound** evens out loud and quiet songs.
 - **How good a file is:** **Show audio quality** in a song's menu checks it and says in one line what it found, with the numbers and a spectrogram below.
 - **Where it plays:** **Output** in the menu of the song that plays chooses the device. With **Prefer a USB DAC** on, RythMe moves to one as soon as you plug it in.
 
@@ -104,9 +109,11 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 
 ![Video mode, with the lyrics next to the video](images/video.jpg)
 
-**Video mode** is in the Control panel while a song from YouTube Music plays. Click the video to pause it and double-click it for full screen. *Esc* goes back one step. The button with the quality, **1080p** for example, is at the top right of the video: choose a lower one if your internet is slow. In full screen one line of the lyrics stands above the player bar; the lyrics button in the bar sets it **By word**, **By line** or **Off**.
+**Video mode** opens with the camera button in the player bar. RythMe looks for the song's official video and plays it in place of the song; the songs after it use theirs too, where there is one. When you close it the sound goes on without a break, and the next song is the song itself again. A video can be longer than its song, so you may land at a slightly different part. Click the video to pause it and double-click it for full screen. *Esc* goes back one step. The button with the quality, **1080p** for example, appears in the top right corner of the video while you point at it: choose a lower one if your internet is slow. In full screen one line of the lyrics stands above the player bar; the lyrics button in the bar sets it **By word**, **By line** or **Off**.
 
 **Ambient mode** opens from the player bar. Its look (layout, cover, background, clock) can also be changed in **Settings → Appearance → Ambient mode**. Under **Cover** the song controls can be hidden; the space bar and the arrow keys still work then.
+
+**Stage mode** is its lively side: press **P**, or use the small button with the stage lamp in ambient mode. The **Director** picks the style of the lyrics by itself, along the verses and the chorus. The *Aa* button at the bottom right goes to the next style, and the one with the sliders beside it sets the **Lyric timing** when the lyrics come too early or late (the same one as in the lyrics menu), changes the style, the backdrop, the edge light, the clock and the look of the covers, and turns off **Concert hall**, the lamps and the audience that move with the beat, and **Living lyrics**, which lets rain fall when the word rain is sung. In the view with the covers, turn the wheel to see the next songs and click a cover to play it. A song without timed lyrics shows the covers and the clock. *Esc* or **P** leaves it.
 
 ## On a slow laptop
 
@@ -117,13 +124,13 @@ A shift in time, a chosen version and lyrics you wrote are kept for that song. I
 | | What it does | Where |
 |---|---|---|
 | **Sleep timer** | stops the music once, after a time or at the end of the song | Control panel |
-| **Bedtime** | starts the sleep timer by itself at night | Settings → Playback |
-| **Morning music** | wakes you with a playlist that grows louder over 30 seconds | Control panel, or Settings → Playback |
-| **Routines** | play, stop or change the volume at a time, when a headset connects or when charging starts | Settings → Playback |
+| **Bedtime** | starts the sleep timer by itself at night | Settings → Schedule and timer |
+| **Morning music** | wakes you with a playlist that grows louder over 30 seconds | Control panel, or Settings → Schedule and timer |
+| **Routines** | play, stop or change the volume at a time, when a headset connects or when charging starts | Settings → Schedule and timer |
 
 A routine can be written as a sentence, such as *every day at 10 pm play calm songs, stop after 30 minutes*. RythMe shows what it understood before you save it.
 
-More in **Settings → Playback**: what happens **When the queue ends**, **When another app plays sound**, **In full screen**, **When Bluetooth connects** and **When the app opens** or is closed. If you don't want tonight's bedtime, choose **Not tonight** there.
+More in **Settings → Playback**: what happens **When the queue ends**, **When headphones are unplugged**, **When another app plays sound**, **In full screen**, **When Bluetooth connects** and **When the app opens** or is closed. If you don't want tonight's bedtime, choose **Not tonight** under **Schedule and timer**.
 
 > [!IMPORTANT]
 > Morning music and routines need a PC that is on and awake, with RythMe running. It may be hidden in the tray. If the PC was asleep at that moment, anything more than five minutes late is skipped.
@@ -137,7 +144,7 @@ More in **Settings → Playback**: what happens **When the queue ends**, **When 
 - **Layers:** in the poster, **Layers** lists the cards, stickers, texts and the person in your photo, the front one at the top. Drag a row, or press the up and down arrows, to put something in front or behind. Clicking any of them in the picture and choosing **To front** or **To back** does the same.
 - **Stickers:** in the poster, choose **Stickers** → **Add sticker** and pick one or more photos. RythMe removes the background; the faded parts are what goes. Put it right with **Circle**, **Tap** or **Brush**, then **Save sticker**. On the poster, drag the blue dot to turn and resize it. All of this happens on your PC.
 - **Moving photo:** under **Output** in the poster, choose **Save moving photo**. You get a JPG and a MOV with the same name. An Android phone needs only the JPG; an iPhone needs both, added to Photos together. The easiest way to an Android phone is **Send moving photo to phone**: scan the code with a phone on the same Wi-Fi, choose **Save photo** and open it in the gallery; keep the window open until then. Or copy the files with a cable or a cloud drive, or send them in WhatsApp as a *document*: sent as a photo, the picture is made anew and the movement is gone. Whether Instagram or TikTok plays the movement is up to the app and your phone; a video from **Save video** always plays.
-- **Streak:** open it from Home and choose **Send a streak picture**.
+- **Streak:** press the flame at the top right and choose **Send a streak picture**.
 
 Videos are recorded while the song plays, so leave it playing until the video is done.
 
@@ -159,7 +166,7 @@ The page in **Settings** says when a phone is connected. You can play, skip, cha
 
 Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Explorer to open it.
 
-**Back up:** **Settings → Data → Save backup** writes one file; **Restore…** replaces what is there now with that file. Backups made when the app was called Lumewave work too.
+**Back up:** **Settings → Backup and reset → Save backup** writes one file; **Restore…** replaces what is there now with that file. Backups made when the app was called Lumewave work too.
 
 | In the backup | Not in the backup |
 |---|---|
@@ -171,7 +178,7 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 
 **Accounts:** RythMe has none. Up to version 1.3.1 you could connect a YouTube Music and a Spotify account; a newer version deletes those sessions from this PC the first time it opens. Playlists and songs you had copied into RythMe stay, and still play. To end the sessions on the other side too, sign out other devices on Google's and Spotify's account pages.
 
-**Start over:** **Settings → Data** can clear your listening history, or put all preferences back to default without touching your library. Uninstalling RythMe leaves your library folder in place.
+**Start over:** **Settings → History and privacy** can clear your listening history; **Backup and reset** puts all preferences back to default without touching your library. Uninstalling RythMe leaves your library folder in place.
 
 ## When something doesn't work
 
@@ -182,6 +189,7 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 | *Windows protected your PC* | Choose **More info → Run anyway**. The installer isn't signed. |
 | Windows blocks it without that button | Smart App Control is on. It allows no exceptions for a single app; [your options](INSTALL.md#windows-blocks-it-and-there-is-no-run-anyway). |
 | The window closes but RythMe keeps running | It hides in the tray while music plays or an alarm is waiting. Quit from the tray icon. To stop music on closing, change **Settings → Playback → When the app is closed**. |
+| A card says a new RythMe is ready, but after closing it is still the old one | Windows may have blocked the installer, as it is not signed. Choose **Install now** in Settings → Modules, or install it by hand as described under [installing](INSTALL.md#updating-and-removing). |
 
 ### Playing
 
@@ -192,9 +200,11 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 | *can't be read* | The file is damaged, open in another program, or in an unknown format. |
 | When running from source, some formats stay silent | ffmpeg is missing: see [Building](BUILDING.md#ffmpeg). |
 | *YouTube doesn't allow this song to be downloaded*, or *Download failed* | Choose **Try again** in the song's menu. If it keeps failing, try the next day: RythMe renews its download program once a day. |
-| *The download folder can't be used* | The folder is gone, or on a drive that isn't connected. Connect it, or choose another folder in **Settings → Data**. |
+| *The download folder can't be used* | The folder is gone, or on a drive that isn't connected. Connect it, or choose another folder in **Settings → Music and downloads**. |
 | Styles, pitch or Sound shape do nothing | If it says the audio engine isn't running, quit RythMe from the tray and open it again. |
 | Songs sound thin or wrong | Open **Sound shape** and choose **All original**. Then check whether a headphone correction is on. |
+| **Karaoke** says *This PC's graphics card isn't supported* | It needs a graphics card that Chromium can compute with (WebGPU). Renewing its driver sometimes helps. |
+| Karaoke leaves some of the voice, or the music sounds a little dull | That differs per song: choirs, echo and instruments that sound like a voice are hard to tell apart. A little **Voice** hides it. |
 
 ### Lyrics
 
@@ -208,6 +218,7 @@ Everything is in `%APPDATA%\RythMe`. Paste that into the address bar of File Exp
 
 | What happens | What to do |
 |---|---|
+| A YouTube link won't import | The playlist must be public or unlisted. Mixes, *Liked music* and *Watch later* can't come in; put their songs in a playlist first. |
 | A Spotify link won't import | The playlist must be public. A private one, or your liked songs, can come in as a CSV file. |
 
 ### Phone remote

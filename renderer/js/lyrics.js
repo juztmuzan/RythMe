@@ -49,7 +49,10 @@ export function moveLyrics(container) {
 
 const offsetFor = id => (state.lyricOffset[id] ?? 0);
 /** Song time as heard (the audio engine adds a little delay). */
-export const heardTime = () => player.time() - (state.engineOk ? state.settings.lyricLatency : 0) + offsetFor(player.current()?.id);
+export const heardTime = () => player.time() - (state.engineOk ? state.settings.lyricLatency : 0) + offsetFor(lyr.track?.id);
+
+/** Plays from this line on. */
+export const playLine = l => seek(l.time + (state.engineOk ? state.settings.lyricLatency : 0) - offsetFor(lyr.track.id));
 
 // Some lyric sources tag every line with its section ("v1:", "Chorus:",
 // "Reff:"). That marker is structure, not words — strip it from the text and
@@ -76,6 +79,13 @@ function stripSection(line) {
   }
   return { ...line, text, words };
 }
+
+/** Whose lyrics to show: a video longer or shorter than its song has times, and a Waktu lirik, of its own. */
+export function lyricsOf() {
+  const t = player.current(), v = player.version();
+  return !t || v === t || !v.duration || !t.duration || Math.abs(v.duration - t.duration) <= 3 ? t : { ...t, id: v.id, kind: 'video', duration: v.duration, path: undefined };
+}
+on('version', () => { const t = lyricsOf(); if (t && t.id !== lyr.track?.id) loadLyrics(t); });
 
 export async function loadLyrics(t) {
   const my = ++token;
@@ -210,7 +220,7 @@ function duetSides(lines) {
 }
 
 export const LYRIC_STYLES = [['lines', say('Baris')], ['chat', 'Chat'], ['story', say('Dinamis')], ['type', say('Mesin tik')]];
-export const LYRIC_LOOK = ['lyricStyle', 'lyricFont', 'lyricWeight', 'lyricGlow', 'lyricGlowForce', 'lyricPast', 'lyricTypeFont', 'lyricTyping', 'lyricTypePace', 'lyricCaret', 'lyricDuet', 'lyricMode', 'lyricSize', 'lyricAlign', 'lyricFollow', 'lyricBlur'];
+export const LYRIC_LOOK = ['lyricStyle', 'lyricFont', 'lyricWeight', 'lyricGlow', 'lyricGlowForce', 'lyricPast', 'lyricTypeFont', 'lyricTyping', 'lyricTypePace', 'lyricCaret', 'lyricDuet', 'lyricMode', 'lyricSize', 'lyricGap', 'lyricAlign', 'lyricFollow', 'lyricBlur'];
 /** The typefaces: [name, font, normal, bold]. */
 const FACES = { modern: ['Modern', 'Plus Jakarta Sans', 500, 760], serif: [say('Elegan'), 'Playfair Display', 500, 800], minimal: [say('Minimalis'), 'Outfit', 300, 600], round: [say('Bulat'), 'Nunito', 600, 900], future: [say('Futuristik'), 'Sora', 400, 750] };
 const TYPE_FACES = { courier: [say('Klasik'), 'Courier New', 400, 700], mono: ['Modern', 'Red Hat Mono', 400, 700], terminal: ['Terminal', 'Consolas', 400, 700] };
@@ -278,6 +288,7 @@ export function render() {
   const same = (a, b) => String(a).toLowerCase().replace(/\s+/g, ' ').trim() === String(b).toLowerCase().replace(/\s+/g, ' ').trim();
   root.classList.toggle('word-mode', state.settings.lyricMode === 'word');
   root.style.setProperty('--lyric-pick', state.settings.lyricSize + 'px');
+  root.style.setProperty('--line-room', { tight: '3px', wide: '14px' }[state.settings.lyricGap] ?? '7px');
   const al = state.settings.lyricAlign || 'left';
   root.classList.toggle('al-center', al === 'center');
   root.classList.toggle('al-right', al === 'right');
@@ -297,7 +308,7 @@ export function render() {
     view = stage(root, style, {
       lines: d.synced.map((l, i) => ({ ...l, end: Math.max(l.time + 0.3, l.end ?? sungEnd(d.synced, i)) })),
       under: i => { const text = d.synced[i].text; return [rom?.[i] && !same(rom[i], text) ? el('p.rom', { textContent: rom[i] }) : null, tr?.[i] ? el('p.tr', { textContent: tr[i] }) : null].filter(Boolean); },
-      go: i => seek(d.synced[i].time + (state.engineOk ? state.settings.lyricLatency : 0) - offsetFor(lyr.track.id)),
+      go: i => playLine(d.synced[i]),
       // Dynamic is exactly as tall as the cover beside it; without one it fills the lyrics, all but a little.
       span: () => { const H = root.clientHeight; if (!beside) return [H * .04, H * .96]; const from = beside(0), to = beside(1); return [from < TOP ? TOP : Math.ceil(from), to > H - TOP ? H - TOP : Math.floor(to)]; },
       look: () => { const s = state.settings; return { perWord: s.lyricMode === 'word', past: s.lyricPast, oneRow: under, scale: root.closest('#ambient') ? s.ambientTextSize / 100 : 1, typing: s.lyricTyping, pace: s.lyricTypePace, dots: s.lyricDots !== false }; },
@@ -319,7 +330,7 @@ export function render() {
       });
       const filler = !l.text || /^[\s.．。…·♪♫〜~・ー\-—_]+$/u.test(l.text); // "..."/"♪"/empty instrumental markers
       const line = el('div.line' + (marks.lines[i].length ? '.has-chord' : '') + (l.text ? '' : '.gap') + (filler ? '.filler' : ''), {
-        on: { click: () => seek(l.time + (state.engineOk ? state.settings.lyricLatency : 0) - offsetFor(lyr.track.id)) },
+        on: { click: () => playLine(l) },
       }, el('p.txt', {}, ...wEls),
         rom?.[i] && l.text && !same(rom[i], l.text) ? el('p.rom', { textContent: rom[i] }) : null,
         tr?.[i] && l.text ? el('p.tr', { textContent: tr[i] }) : null);
@@ -348,11 +359,13 @@ function sourceNote() {
   return lyr.data.source ? el('p.lyr-note', {}, say`Sumber: ${lyr.data.source.replace(' (luas)', say(' (luas)'))}`, el('button.link', { textContent: say('Ganti'), on: { click: pickSource } })) : null;
 }
 
+/** Nobody sees a window that is put away, and a glide there has all of it drawn again. */
+const gliding = () => (document.body.classList.contains('away') ? 'instant' : 'smooth');
 const rerenderSoon = debounce(() => { const keep = root?.scrollTop; render(); if (root) root.scrollTop = keep; }, 1200);
 on('chords', id => { if (id === lyr.track?.id) rerenderSoon(); });
 on('chordView', () => render());
 on('settings', k => {
-  if (k === 'lyricAlign' || k === 'lyricBlur' || k === 'lyricStyle' || k === 'lyricDuet') render();
+  if (k === 'lyricAlign' || k === 'lyricBlur' || k === 'lyricStyle' || k === 'lyricDuet' || k === 'lyricGap') render();
   else if (/^lyric(Font|Weight|Glow|GlowForce|Past|TypeFont|Caret)$/.test(k)) dress();
 });
 
@@ -403,7 +416,7 @@ export function syncLyrics() {
     lyr.currentText = L[i]?.text ?? '';
     const at = followed();
     if (state.settings.lyricFollow !== false && performance.now() - userScrollAt > 3000) {
-      root.scrollTo({ top: at ? lineTop(at) : 0, behavior: 'smooth' });
+      root.scrollTo({ top: at ? lineTop(at) : 0, behavior: gliding() });
       reSnapped = true;
     }
   }
@@ -411,7 +424,7 @@ export function syncLyrics() {
   // Re-follow once the user has stopped scrolling for a moment, even without a line change.
   if (!reSnapped && state.settings.lyricFollow !== false && lyr.active >= 0 && performance.now() - userScrollAt > 3000) {
     const at = followed();
-    if (at) root.scrollTo({ top: lineTop(at), behavior: 'smooth' });
+    if (at) root.scrollTo({ top: lineTop(at), behavior: gliding() });
     reSnapped = true;
   }
   if (state.settings.lyricMode === 'word' && i >= 0) {
@@ -441,7 +454,7 @@ function chatLines(lines, tr, rom, same) {
     const wEls = words.map((w, k) => el('span.w', { textContent: (back ? w.text.replace(/^\s*[(\[（]|[)\]）]\s*$/g, '') : w.text) + (k < words.length - 1 ? ' ' : '') }));
     const ticks = el('span.ticks', { attrs: { 'aria-hidden': 'true' } }, el('i'), el('i'), el('i'));
     const node = el('div.line.unsung' + (side ? '.other' : '') + ((side === 1) !== mainRight ? '.right' : ''), {
-      on: { click: () => { userScrollAt = 0; reSnapped = true; seek(l.time + (state.engineOk ? state.settings.lyricLatency : 0) - offsetFor(lyr.track.id)); } },
+      on: { click: () => { userScrollAt = 0; reSnapped = true; playLine(l); } },
     }, el('p.txt', {}, ...wEls),
       rom?.[i] && l.text && !same(rom[i], l.text) ? el('p.rom', { textContent: rom[i] }) : null,
       tr?.[i] && l.text ? el('p.tr', { textContent: tr[i] }) : null, ticks);
@@ -566,19 +579,14 @@ export function lyricOptions(e) {
       draw();
       return b;
     };
-    const out = el('output'), step = (ic, label, by) => el('button.ibtn.lm-step', { title: label, attrs: { 'aria-label': label }, on: { click: () => shift(offsetFor(lyr.track.id) + by) } }, icon(ic, { size: 16 }));
-    const showTime = () => { const v = offsetFor(lyr.track?.id); out.textContent = fmtOff(v); out.classList.toggle('set', !!v); };
-    const shift = v => { state.lyricOffset[lyr.track.id] = Math.round(v * 100) / 100; save('lyricOffset'); showTime(); };
-    const time = el('div.lm-time', {}, el('span', { textContent: say('Waktu lirik') }), step('minus', say('Lirik lebih lambat 0,5 detik'), -.5), out, step('plus', say('Lirik lebih cepat 0,5 detik'), .5));
+    const time = lyricTime();
     const from = el('button.lm-from', { title: say('Ganti versi lirik'), on: { click: () => more('versi') } });
     const none = el('p.lm-none', { textContent: say('Lagu ini belum punya lirik. Cari dengan kata lain, atau tulis sendiri.') });
     const drawSong = () => { // the song can change while the menu is open
       const d = lyr.data, some = d.synced.length || d.plain;
       from.replaceChildren(some ? d.source || say('Versi') : say('Cari lirik'), icon('chevron-right', { size: 14 }));
       from.hidden = !lyr.track;
-      time.hidden = !d.synced.length;
       none.hidden = !!some || lyr.loading || !lyr.track;
-      showTime();
     };
     drawStyles(); drawSong();
     whileShown(time, ['lyrics'], drawSong);
@@ -592,6 +600,17 @@ export function lyricOptions(e) {
       el('button.cp-link', { on: { click: () => more('tampilan') } }, el('span', { textContent: say('Semua pengaturan lirik') }), icon('chevron-right', { size: 16 })),
     ];
   }, { beside: document.querySelector('#np') });
+}
+
+/** "Waktu lirik": earlier or later, for the playing song. The menu of the lyrics and the stage use this same one, and all lyrics follow it. */
+export function lyricTime() {
+  const out = el('output'), step = (ic, label, by) => el('button.ibtn.lm-step', { title: label, attrs: { 'aria-label': label }, on: { click: () => shift(offsetFor(lyr.track.id) + by) } }, icon(ic, { size: 16 }));
+  const row = el('div.lm-time', {}, el('span', { textContent: say('Waktu lirik') }), step('minus', say('Lirik lebih lambat 0,5 detik'), -.5), out, step('plus', say('Lirik lebih cepat 0,5 detik'), .5));
+  const draw = () => { const v = offsetFor(lyr.track?.id); row.hidden = !lyr.data.synced.length; out.textContent = fmtOff(v); out.classList.toggle('set', !!v); };
+  const shift = v => { state.lyricOffset[lyr.track.id] = Math.round(v * 100) / 100; save('lyricOffset'); draw(); };
+  draw();
+  whileShown(row, ['lyrics'], draw); // the song can change while it is open
+  return row;
 }
 
 const LANGS = [['id', say('Indonesia')], ['en', say('Inggris')], ['jv', say('Jawa')], ['su', say('Sunda')], ['ms', say('Melayu')], ['ja', say('Jepang')], ['ko', say('Korea')], ['zh', say('Mandarin')], ['ar', say('Arab')], ['es', say('Spanyol')]];
@@ -703,6 +722,7 @@ export function lyricLook({ ambient = false, below = false } = {}) {
     [flip(say('Duet di dua sisi'), 'lyricDuet', say('Penyanyi kedua dan suara latar (dalam kurung) muncul di sisi seberang.')), () => is('chat')],
     [pick(say('Cara baca'), 'lyricMode', [['word', say('Per kata')], ['line', say('Per baris')]]), () => !is('type')],
     [slider(say('Ukuran teks'), { min: 18, max: 40, value: s.lyricSize, format: v => `${v}px`, onInput: v => setSetting('lyricSize', v) }), () => !ambient && !is('story')],
+    [pick(say('Jarak baris'), 'lyricGap', [['tight', say('Rapat')], ['normal', say('Sedang')], ['wide', say('Lega')]]), lines],
     [pick(say('Susunan baris'), 'lyricAlign', [['left', say('Kiri')], ['center', say('Tengah')], ['right', say('Kanan')]]), () => !is('story') && !below],
     [flip(say('Ikuti baris yang dinyanyikan'), 'lyricFollow', say('Mati: lirik diam di tempat kamu menggulirnya.')), () => lines() || is('chat')],
     [flip(say('Blur baris lirik'), 'lyricBlur', say('Baris yang tidak sedang dinyanyikan sedikit diburamkan.')), lines],
@@ -839,7 +859,7 @@ const lrcStamp = s => { const v = Math.max(0, s || 0); const m = Math.floor(v / 
 function syncEditor() {
   const t = lyr.track;
   if (!t) { toast(say('Putar lagu dulu.')); return; }
-  if (player.current()?.id !== t.id) { toast(say('Putar lagu ini dulu untuk menyinkronkan.')); return; }
+  if (lyricsOf()?.id !== t.id) { toast(say('Putar lagu ini dulu untuk menyinkronkan.')); return; }
   const wasSynced = (lyr.data.synced?.length || 0) > 0;
   const lines = wasSynced
     ? lyr.data.synced.filter(l => l.text).map(l => ({ text: l.text, time: l.time }))

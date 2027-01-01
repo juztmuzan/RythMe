@@ -16,12 +16,12 @@ const view = () => $('#view');
 const stack = [];
 let currentRoute = null;
 const pages = {};
-const TABS = ['home', 'search', 'library', 'you']; // the sidebar's pages: siblings, with nothing to go back to
+const TABS = ['home', 'search', 'library', 'you', 'settings']; // the pages of the menu: siblings, with nothing to go back to
 
 export function go(name, params = {}, { replace = false } = {}) {
   const v = view(), tab = TABS.includes(name);
   // The tab you are already on: glide back to its top.
-  if (tab && currentRoute?.name === name && v.scrollTop > 0) { v.scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'instant' }); return; }
+  if (tab && currentRoute?.name === name && (!params.part || params.part === currentRoute.params.part) && v.scrollTop > 0) { v.scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'instant' }); return; }
   if (currentRoute) currentRoute.scroll = v.scrollTop;
   if (tab) stack.length = 0;
   else if (currentRoute && !replace) stack.push(currentRoute);
@@ -50,14 +50,14 @@ function render(dir) {
   emit('route', name);
   const failed = e => [head(params.title ?? params.item?.title ?? ''), el('p.empty', { textContent: say('Gagal memuat: ') + e.message })];
   const page = () => { try { return pages[name]?.(params); } catch (e) { console.error('page', name, e); return failed(e); } }; // else a click would seem to do nothing
-  const out = offline() && NEEDS_NET(currentRoute) ? [head(params.label ?? params.title ?? params.item?.title ?? { podcasts: say('Podcast##many') }[name] ?? ''), waitForNet()] : page();
+  const out = offline() && NEEDS_NET(currentRoute) ? [head(params.label ?? params.title ?? params.item?.title ?? { podcasts: say('Podcast##many'), charts: say('Tangga lagu'), releases: say('Rilis baru') }[name] ?? ''), waitForNet()] : page();
   const show = (nodes, how) => {
     if (how) leavePage(v, how);
     v.replaceChildren(...present(nodes));
     if (offline() && SHOWS_LESS.includes(name)) v.querySelector('.page-head, .hero')?.after(offlineNote());
     v.scrollTop = top;
     if (how) enterPage(v, how);
-    updateMini();
+    drawVeil();
   };
   if (!(out instanceof Promise)) { show(out ?? [backHead(), skeleton()], dir); return; }
   // A page that is ready almost at once goes straight in; only a slower one shows grey shapes first.
@@ -71,29 +71,32 @@ function render(dir) {
 // ---- Without internet ------------------------------------------------------------------
 // Pages with songs show the ones on this PC (playable in player.js); pages that come from the internet wait for it.
 const SHOWS_LESS = ['home', 'search', 'library', 'songs', 'liked', 'history', 'group', 'collection', 'mix', 'picks'];
-const NEEDS_NET = r => ['artist', 'recommended', 'mood', 'podcasts'].includes(r.name) || (r.name === 'collection' && r.params.item.type !== 'local-playlist');
+const NEEDS_NET = r => ['artist', 'artist-list', 'artist-songs', 'recommended', 'mood', 'podcasts', 'charts', 'releases'].includes(r.name) || (r.name === 'collection' && r.params.item.type !== 'local-playlist');
 const offlineNote = () => el('div.net-note.surface', { attrs: { role: 'status' } }, icon('offline', { size: 20 }), el('span', {}, el('strong', { textContent: say('Tidak ada internet') }), el('small', { textContent: say('Yang ditampilkan hanya lagu yang ada di PC ini.') })));
 const waitForNet = () => el('div.net-wait', { attrs: { role: 'status' } }, icon('offline', { size: 40 }), el('strong', { textContent: say('Halaman ini perlu internet') }), el('p.muted', { textContent: say('Halaman terbuka sendiri begitu internet kembali.') }),
   el('button.pill.primary', { textContent: say('Lihat lagu di PC'), on: { click: () => go('songs') } }));
 on('net', () => { if (currentRoute && (SHOWS_LESS.includes(currentRoute.name) || NEEDS_NET(currentRoute))) rerender(); });
 
-// ---- Small title bar --------------------------------------------------------------------
-// Once a page's big title has scrolled away, a small one stays on top with the back button.
-const miniTitle = el('strong');
-const mini = el('div#miniHead', { inert: true }, iconBtn('back', say('Kembali'), () => back(), { cls: 'round' }), miniTitle);
-document.body.append(mini);
-view().addEventListener('scroll', updateMini, { passive: true });
-function updateMini() {
+// ---- What scrolls away --------------------------------------------------------------------
+// Once a page's big title has left, a veil keeps the page's own text from running through the name and the buttons at the top.
+const veil = el('div#topVeil', { attrs: { 'aria-hidden': 'true' } });
+document.body.append(veil);
+view().addEventListener('scroll', drawVeil, { passive: true });
+function drawVeil() {
   const v = view(), h1 = v.querySelector('h1');
   // A page that got shorter while scrolled no longer scrolls, and its faded title would stay faded.
   const title = v.querySelector('.page-title');
   if (title && !v.scrollTop && v.scrollHeight <= v.clientHeight) { title.style.animation = 'none'; title.offsetWidth; title.style.animation = ''; }
-  const show = !!h1 && v.scrollTop > 0 && h1.getBoundingClientRect().bottom < v.getBoundingClientRect().top + 30;
-  if (show && miniTitle.textContent !== h1.textContent) miniTitle.textContent = h1.textContent;
-  mini.classList.toggle('show', show);
-  mini.classList.toggle('deep', stack.length > 0);
-  mini.inert = !show;
+  veil.classList.toggle('show', !!h1 && v.scrollTop > 0 && h1.getBoundingClientRect().bottom < v.getBoundingClientRect().top + 30);
 }
+// The page's back button scrolls away with it; the mouse's own and Alt+Left work from anywhere on the page.
+const covered = () => document.querySelector('.overlay, body.video-mode, #ambient, #stage');
+addEventListener('mouseup', e => { if (e.button === 3 && !covered()) { e.preventDefault(); back(); } });
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' || !e.altKey || covered() || e.target.closest?.('input, textarea, select')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); // without Alt it goes back in the song
+  back();
+}, true);
 
 const backBtn = () => (stack.length ? iconBtn('back', say('Kembali'), back, { cls: 'round' }) : null);
 function head(title, extra, eyebrow) {
@@ -181,11 +184,12 @@ export function trackRow(t, i, list, ctx = {}) {
   const liked = isLiked(t.id);
   const main = el('div.main', { on: { click: () => playList(list, i, ctx.source ?? '') } },
     el('div.tt', {}, t.title, t.kind === 'video' ? el('span.badge', { textContent: 'VIDEO' }) : null, el('span.badge.on-pc', { textContent: 'PC' }), t.kind === 'episode' ? el('span.badge', { textContent: 'EPISODE' }) : null),
-    el('div.ta', { textContent: [t.artist, t.album].filter(Boolean).join(' · ') }));
+    el('div.ta', {}, ctx.line ? ctx.line(t) : t.artist || '', t.album ? el('span.in-ta', { textContent: ((ctx.line ? ctx.line(t) : t.artist) ? ' · ' : '') + t.album }) : null));
   const row = el('div.trow', { dataset: { id: t.id }, on: { dblclick: () => playList(list, i, ctx.source ?? ''), contextmenu: e => { e.preventDefault(); trackMenu(e.currentTarget, t, ctx); } } },
     el('span.no', {}, el('span', { textContent: String(i + 1) }), el('i.eqb', {}, el('b'), el('b'), el('b'))),
     cover(t.thumb),
     main,
+    ctx.album ? el('button.tal', { textContent: t.album || '', disabled: !t.album, on: { click: () => import('./song.js').then(m => m.openPageOf(t, 'album')) } }) : null, // in a column of its own while there is room (glass.css)
     el('span.td', { textContent: t.duration ? fmt(t.duration) : '' }),
     iconBtn('heart', liked ? say('Hapus dari Disukai') : say('Suka'), () => toggleLike(t), { cls: 'row-like' + (liked ? ' liked' : ''), fill: liked }),
     iconBtn('more', say('Pilihan lain'), e => trackMenu(e.currentTarget, t, ctx)));
@@ -207,11 +211,11 @@ on('liked', (id, liked) => {
 });
 
 export function trackList(list, ctx = {}) {
-  const rows = (from, to) => list.slice(from, to).map((t, i) => trackRow(t, from + i, list, ctx));
-  if (list.length <= PART * 3) return listed(el('div.tracks', {}, ...rows(0)), list);
+  const rows = (from, to) => list.slice(from, to).map((t, i) => trackRow(t, from + i, list, ctx)), box = 'div.tracks' + (ctx.album ? '.with-album' : '');
+  if (ctx.from || ctx.to || list.length <= PART * 3) return listed(el(box, {}, ...rows(ctx.from ?? 0, ctx.to)), list); // a piece of the list: all of it is played
   // A long list is made of parts; one far from the screen is empty and only keeps its height (glass.css).
   // Over a thousand rows at once made the page take a second to open and the whole window stutter.
-  return listed(el('div.tracks', {}, ...Array.from({ length: Math.ceil(list.length / PART) }, (_, k) => {
+  return listed(el(box, {}, ...Array.from({ length: Math.ceil(list.length / PART) }, (_, k) => {
     const from = k * PART, to = Math.min(list.length, from + PART), part = el('div.part');
     part.style.setProperty('--rows', to - from);
     if (!k) part.append(...rows(from, to));
@@ -231,12 +235,12 @@ const nearScreen = new IntersectionObserver(seen => {
 }, { root: view(), rootMargin: '1200px 0px' });
 
 export function card(item) {
-  const kind = { album: 'Album', playlist: 'Playlist', 'ext-album': 'Album', 'ext-playlist': 'Playlist' }[item.type] ?? '';
+  const kind = item.form ?? { album: 'Album', playlist: 'Playlist', 'ext-album': 'Album', 'ext-playlist': 'Playlist' }[item.type] ?? '';
   const sub = item.type === 'artist' ? say('Artis') : item.type === 'podcast' ? 'Podcast' : [kind, item.artist].filter(Boolean).join(' · ');
   // Hovering a list offers to play it straight away; keyboard users open it and press Putar there.
   const fab = LISTS[item.type] ? el('span.card-play', { title: say`Putar ${item.title}`, on: { click: e => { e.stopPropagation(); playItem(item); } } }, icon('play', { size: 18 })) : null;
   return el('button.card' + (item.type === 'artist' ? '.round' : ''), { on: { click: () => openItem(item) } },
-    el('div.card-art', {}, cover(item.thumb), fab), el('div.t', { textContent: item.title }), el('div.s', { textContent: sub || item.subtitle || '' }));
+    el('div.card-art', {}, cover(item.thumb), fab), el('div.t', { textContent: item.title }), el('div.s', { textContent: item.about ?? (sub || item.subtitle || '') }));
 }
 // Where each kind of list gets its songs. Lists from extensions play from YouTube Music.
 const LISTS = {
@@ -245,6 +249,7 @@ const LISTS = {
   podcast: id => api.yt.playlist(id),
   'local-playlist': async id => ({ tracks: playable(state.playlists.find(p => p.id === id)?.tracks ?? []) }),
 };
+export const canPlay = item => item.type in LISTS;
 export async function playItem(item) {
   try {
     const { tracks } = await LISTS[item.type](item.id);
@@ -255,7 +260,6 @@ export async function playItem(item) {
 const row = items => el('div.row-scroll', {}, ...items.map(card));
 
 // ---- Library ---------------------------------------------------------------------------
-pages.podcasts = () => [head(say('Podcast##many')), state.podcasts.length ? el('div.grid-cards', {}, ...state.podcasts.map(card)) : blank('podcast', say('Cari podcast di halaman Cari, lalu simpan di sini.'))];
 
 /** A Putar button that turns into Jeda while its own list is playing. */
 function playToggle(list, source) {
@@ -278,8 +282,8 @@ function playButtons(list, source, extra = []) {
 }
 
 /** The top of an album, playlist or artist: its picture edge to edge, melting into the page. */
-function hero({ kind, title, sub, thumb, actions }) {
-  return el('section.hero', {}, el('div.hero-art', {}, cover(large(thumb), '', { full: true })), backBtn(),
+function hero({ kind, title, sub, thumb, actions, art = el('div.hero-art', {}, cover(large(thumb), '', { full: true })), cls }) {
+  return el('section.hero' + (cls ? '.' + cls : ''), {}, art, backBtn(),
     el('div.hero-text', {}, el('div.eyebrow', { textContent: kind }), el('h1', { textContent: title }), sub ? el('p.hero-sub', { textContent: sub }) : null, actions));
 }
 
@@ -352,30 +356,13 @@ function localPlaylistPage(id) {
   ];
 }
 on('playlists', () => {
-  const side = $('#sidePlaylists');
-  if (side) side.replaceChildren(...state.playlists.map(p => el('button.side-item', { on: { click: () => go('collection', { item: { type: 'local-playlist', id: p.id, title: p.title } }) } }, cover(p.thumb || p.tracks[0]?.thumb), el('span', { textContent: p.title }))));
+  // The first three and a way to make one; the library has them all.
+  const open = p => go('collection', { item: { type: 'local-playlist', id: p.id, title: p.title } });
+  $('#sidePlaylists').replaceChildren(...state.playlists.slice(0, 3).map(p => el('button.side-item', { on: { click: () => open(p) } }, cover(p.thumb || p.tracks[0]?.thumb), el('span', { textContent: p.title }))),
+    el('button.nav-btn', { on: { click: async () => { const n = await prompt2(say('Nama playlist baru')); if (n) open(newPlaylist(n)); } } }, icon('plus'), el('span', { textContent: say('Playlist baru') })));
 });
-
-// ---- Artist --------------------------------------------------------------------------
-/** The headings YouTube Music gives, in the language of the app; one it does not know stays as it came. */
-const ARTIST_PARTS = {
-  'Top songs': say('Lagu teratas'), Songs: say('Lagu'), Albums: say('Album##many'), 'Singles & EPs': say('Singel & EP'), Videos: say('Video##many'), 'Live performances': say('Penampilan langsung'),
-  'Featured on': say('Muncul di'), 'Fans might also like': say('Penggemar juga suka'), Podcasts: say('Podcast##many'), 'Latest episodes': say('Episode terbaru'),
-};
-pages.artist = async ({ item }) => {
-  const a = await api.yt.artist(item.id);
-  const top = a.sections.find(s => s.items[0]?.type === 'track');
-  return [
-    hero({
-      kind: say('Artis'), title: a.title || item.title, thumb: a.thumb || item.thumb, sub: a.description.split('\n')[0],
-      actions: top ? el('div.play-pair', {}, playToggle(top.items, a.title),
-        el('button.pill', { on: { click: () => startRadio(top.items[0]) } }, icon('radio', { size: 16 }), say('Radio artis'))) : null,
-    }),
-    ...a.sections.flatMap(s => [section(ARTIST_PARTS[s.title] ?? s.title), s.items[0].type === 'track' ? trackList(s.items, { source: a.title }) : row(s.items)]),
-  ];
-};
 
 setUp(route, addToPlaylistSheet);
 export function registerPage(name, fn) { pages[name] = fn; }
 const backHead = () => (stack.length ? el('div.page-head', {}, backBtn()) : null);
-export { head, backHead, playButtons, row, hero };
+export { head, backHead, playToggle, playButtons, row, hero };

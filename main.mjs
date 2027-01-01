@@ -3,7 +3,7 @@ import {
   app, BrowserWindow, ipcMain, shell, session, Tray, Menu,
   dialog, screen, nativeImage, net, powerMonitor,
 } from 'electron';
-import { cpus, totalmem } from 'node:os';
+import { cpus, totalmem, release, version } from 'node:os';
 import { createServer } from 'node:http';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -20,10 +20,15 @@ import * as Send from './lib/send.mjs';
 import * as Stickers from './lib/stickers.mjs';
 import { look, QUALITY } from './lib/yt-frame.mjs';
 import { createDownloads } from './lib/downloads.mjs';
+import { createKaraoke } from './lib/karaoke.mjs';
+import { cardOf, createEngine as createKaraEngine, openProgram } from './lib/kara-engine.mjs';
 import * as Ytdlp from './lib/ytdlp.mjs';
+import * as Ffmpeg from './lib/ffmpeg.mjs';
+import * as AppUpdate from './lib/app-update.mjs';
 import { createBackup } from './lib/yt-backup.mjs';
 import * as YtModule from './lib/yt-module.mjs';
-import { findTags, tagFile } from './lib/song-tags.mjs';
+import * as Modules from './lib/modules.mjs';
+import { songFacts, tagFile } from './lib/song-tags.mjs';
 import * as SongFile from './lib/song-file.mjs';
 import { createStore } from './lib/store.mjs';
 import { createImageCache } from './lib/image-cache.mjs';
@@ -31,6 +36,7 @@ import { picture } from './lib/net.mjs';
 import { smallCover, tidyCovers, SMALL } from './lib/covers.mjs';
 import { homeFor, forgetAccounts } from './lib/home.mjs';
 import { createFacts } from './lib/facts.mjs';
+import { createTileArt } from './lib/tile-art.mjs';
 import { inspect, stopInspect } from './lib/inspect.mjs';
 import { createWatch } from './lib/watch.mjs';
 import { createSteady, createSpare } from './lib/steady.mjs';
@@ -128,6 +134,7 @@ function startServer() {
     let url, urlPath;
     try { url = new URL(req.url, 'http://x'); urlPath = decodeURIComponent(url.pathname); } catch { res.writeHead(400).end(); return; }
     if (urlPath.startsWith('/local/')) return Local.serve(urlPath.slice(7), req, res, url.searchParams.has('decode') ? path.join(app.getPath('userData'), 'decoded') : null);
+    if (urlPath.startsWith('/karaoke/')) return karaoke.serve(urlPath.slice(9), req, res);
     if (urlPath.startsWith('/covers/')) {
       const name = urlPath.slice(8);
       if (!url.searchParams.has('small')) return serveFile(res, coverDir(), name);
@@ -162,30 +169,47 @@ function iconPath(name) {
   return existsSync(p) ? p : path.join(iconsDir, 'default.ico');
 }
 
+const HIDDEN = '--hidden'; // how Windows opens the app when it starts with it: no window, only the icon beside the clock
+const zoomOf = s => ([0.9, 1.1, 1.25].includes(s?.zoom) ? s.zoom : 1); // "Ukuran tampilan"
+const TOP_ROW = 56; // px, as high as the row at the top of the page (--top in glass.css): the window's own buttons are level with it
+const symbols = (theme, zoom) => ({ color: '#00000000', symbolColor: theme === 'light' ? '#1d1d1f' : '#f5f5f7', height: Math.round(TOP_ROW * zoom) });
+/** Everything larger or smaller. The page never gets less room than it was made for, unless the screen itself is too small. */
+function fitZoom(zoom) {
+  const { width, height } = screen.getDisplayMatching(mainWin.getBounds()).workAreaSize, least = [980, 640].map(n => Math.round(n * Math.max(1, zoom)));
+  mainWin.webContents.setZoomFactor(zoom);
+  mainWin.setMinimumSize(Math.min(least[0], width), Math.min(least[1], height));
+  const [w, h] = mainWin.getSize();
+  if (!mainWin.isMaximized() && !mainWin.isFullScreen() && (w < least[0] || h < least[1])) mainWin.setSize(Math.min(width, Math.max(w, least[0])), Math.min(height, Math.max(h, least[1])));
+}
 function createMain() {
-  const settings = store.get('settings') ?? {};
+  const settings = store.get('settings') ?? {}, zoom = zoomOf(settings);
   mainWin = new BrowserWindow({
-    width: 1320, height: 860, minWidth: 980, minHeight: 640,
+    width: 1320, height: 860, minWidth: 980, minHeight: 640, show: !process.argv.includes(HIDDEN),
     title: APP_NAME,
     icon: iconPath(settings.appIcon ?? 'default'),
     backgroundColor: '#00000000',
     backgroundMaterial: 'acrylic',
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#00000000', symbolColor: settings.theme === 'light' ? '#1d1d1f' : '#f5f5f7', height: 44 },
-    webPreferences: webPreferences({ backgroundThrottling: false }),
+    titleBarOverlay: symbols(settings.theme, zoom),
+    webPreferences: webPreferences({ backgroundThrottling: false, zoomFactor: zoom }),
   });
   nameTaskbarButton(settings.appIcon ?? 'default');
   guard(mainWin);
   mainWin.loadURL(origin + '/index.html');
   mainWin.on('close', onClose);
+  mainWin.webContents.on('did-navigate', () => fitZoom(zoomOf(store.get('settings')))); // Chromium remembers a zoom of its own for the address
   const seen = () => mainWin?.webContents.send('app:away', !mainWin.isVisible() || mainWin.isMinimized());
-  for (const e of ['show', 'hide', 'minimize', 'restore']) mainWin.on(e, seen);
+  // A window that fills the screen comes back with 'enter-full-screen' instead of 'restore'.
+  for (const e of ['show', 'hide', 'minimize', 'restore', 'enter-full-screen']) mainWin.on(e, seen);
   mainWin.webContents.on('did-finish-load', seen);
-  const full = () => mainWin?.webContents.send('app:full', mainWin.isFullScreen());
-  for (const e of ['enter-full-screen', 'leave-full-screen']) mainWin.on(e, full);
-  mainWin.webContents.on('did-finish-load', full);
+  let told = null;
+  const full = () => { const on = mainWin.isFullScreen(); if (on !== told) mainWin.webContents.send('app:full', told = on); };
+  // Windows can end the full screen by maximizing the window, and then there is no 'leave-full-screen': its buttons are back.
+  for (const e of ['enter-full-screen', 'leave-full-screen', 'maximize', 'unmaximize', 'restore', 'resize']) mainWin.on(e, full);
+  mainWin.webContents.on('did-finish-load', () => { told = null; full(); });
   mainWin.webContents.once('did-finish-load', () => YT.warmUp().then(() => setTimeout(tidy, 3000)));
   mainWin.webContents.on('render-process-gone', (e, { reason }) => revive(reason));
+  mainWin.on('query-session-end', () => { shuttingDown = true; });
   mainWin.on('closed', () => { mainWin = null; app.quit(); });
 }
 
@@ -206,7 +230,7 @@ function revive(reason) {
 // ---- Closing ------------------------------------------------------------------
 // The window stays behind the tray icon while music plays ("Saat aplikasi ditutup: Tetap putar") or
 // while an alarm still has to ring. Otherwise the page saves what it hasn't written yet, then we quit.
-let quitting = false, saved = false, sayGoodbye = null;
+let quitting = false, saved = false, sayGoodbye = null, openAgain = false, shuttingDown = false; // openAgain: closing only to be renewed
 function onClose(e) {
   if (saved) return;
   e.preventDefault();
@@ -225,7 +249,7 @@ function onClose(e) {
     .then(() => store.flush()).finally(() => { saved = true; app.quit(); });
 }
 app.on('before-quit', () => { quitting = true; });
-app.on('will-quit', () => downloads?.stop());
+app.on('will-quit', () => { downloads?.stop(); karaEngine?.end(); karaoke?.stop(); });
 
 function createEngine() {
   // Hidden window that plays everything you hear: it captures the (muted) main
@@ -312,6 +336,10 @@ handle('yt:look', async (id, want, light) => {
 });
 handle('yt:search', (q, type) => YT.search(str(q, 200), ['song', 'video', 'album', 'artist', 'playlist', 'podcast', 'featured'].includes(type) ? type : 'song'));
 handle('yt:songs', q => YT.searchSongs(str(q, 200)));
+handle('yt:all', q => YT.searchAll(str(q, 200)));
+handle('yt:charts', () => YT.charts(chartsOf()));
+handle('yt:releases', () => YT.releases());
+handle('yt:tileArt', name => tileArt(str(name, 20)));
 handle('yt:suggest', q => YT.suggestions(str(q, 100)));
 handle('yt:mood', key => YT.mood(str(key, 20)));
 handle('yt:radio', id => YT.radio(str(id, 100)));
@@ -319,12 +347,15 @@ handle('yt:alternatives', t => YT.alternatives(trackArg(t)));
 handle('yt:album', id => YT.album(str(id, 100)));
 handle('yt:playlist', id => YT.playlist(str(id, 100).replace(/^MPSP/, '')));
 handle('yt:artist', id => YT.artist(str(id, 100)));
+handle('yt:artistList', more => YT.artistList({ id: str(more?.id, 100), params: str(more?.params ?? '', 400) }));
 handle('yt:home', () => YT.home());
+handle('yt:video', t => YT.video(dlTrack(t))); // the video of a song
 handle('yt:match', (title, artist, d) => YT.match(str(title), str(artist), Number(d) || 0));
 handle('yt:quality', id => YT.quality(str(id, 100)));
 
 // Loudness and silence at both ends of a song: measured for files, told by YouTube for its songs.
-let facts;
+let facts, tileArt;
+const chartsOf = () => { const of = store.get('settings')?.chartCountry; return /^[A-Z]{2}$/.test(of) ? of : lang === 'id' ? 'ID' : 'ZZ'; }; // whose charts: the chosen country's, else Indonesia's or those of the whole world
 handle('sound:facts', id => facts.get(str(id, 100)));
 handle('sound:inspect', id => {
   const file = Local.fileOf(str(id, 100));
@@ -379,8 +410,9 @@ async function importAndMatch(source) {
 }
 handle('import:link', async link => {
   const l = str(link, 400).trim();
+  if (Import.isYouTube(l)) return Import.youtubeLink(l);
   const source = /spotify\.com/.test(l) ? await Import.spotifyLink(l) : /music\.apple\.com/.test(l) ? await Import.appleLink(l) : null;
-  if (!source) throw new Error(say('Tempel tautan playlist/album Spotify atau Apple Music.'));
+  if (!source) throw new Error(say('Tempel tautan playlist atau album dari YouTube, Spotify, atau Apple Music.'));
   return importAndMatch(source);
 });
 handle('import:file', async () => {
@@ -421,11 +453,7 @@ handle('local:scan', async folders => {
 const songFile = id => Local.fileOf(str(id, 100));
 handle('song:info', id => SongFile.info(songFile(id), Local));
 /** What the catalogue and the label tell about a song that isn't on this PC, or whose file doesn't say. */
-handle('song:lookup', async t => {
-  const song = dlTrack(t);
-  const description = /^[\w-]{11}$/.test(song.id) ? await YT.description(song.id).catch(() => '') : '';
-  return (await findTags(song, { description })).tags;
-});
+handle('song:lookup', t => songFacts(dlTrack(t), YT));
 handle('song:show', async id => { const file = songFile(id); await SongFile.check(file); shell.showItemInFolder(file); });
 
 // ---- Language ----------------------------------------------------------------
@@ -438,6 +466,7 @@ function installedLang() {
 const keepLang = () => store.set('settings', { ...(store.get('settings') ?? {}), lang, langStamp: installedLang()?.stamp ?? 0 });
 // The pages ask before their first line runs, so every text is right from the start.
 ipcMain.on('app:lang', e => { e.returnValue = lang; });
+handle('app:version', () => app.getVersion());
 handle('app:setLang', value => { setLang(value); tray?.setContextMenu(trayMenu()); });
 
 // ---- IPC: storage, backup --------------------------------------------------
@@ -490,10 +519,16 @@ handle('file:savePair', async (name, jpg, mov, filters) => { // a moving photo: 
   return place.jpg;
 });
 handle('file:show', p => { if (savedFiles.has(p)) shell.showItemInFolder(p); });
+handle('modules:version', id => Modules.version(str(id, 50)));
+handle('modules:check', id => Modules.check(str(id, 50), store));
+handle('modules:last', () => Modules.lastCheck(store));
+handle('update:state', () => AppUpdate.state());
+handle('update:download', () => AppUpdate.download());
+handle('update:install', () => { if (!AppUpdate.next()) return false; openAgain = true; app.quit(); return true; });
 handle('open:external', url => { if (/^https:\/\//.test(str(url, 1000))) shell.openExternal(url); });
 
 // ---- IPC: downloads (offline songs) ---------------------------------------
-let downloads;
+let downloads, karaoke, karaEngine;
 // Cleaned-up track the download service may be told to store. Only song/video/episode
 // are accepted (lib/downloads.mjs rejects everything else).
 const dlTrack = t => ({
@@ -511,6 +546,17 @@ handle('downloads:pickDir', async () => {
   const { canceled, filePaths } = await dialog.showOpenDialog(mainWin, { title: say('Pilih folder unduhan'), defaultPath: downloads.dir(), properties: ['openDirectory', 'createDirectory'] });
   return canceled || !filePaths[0] ? null : downloads.setDir(filePaths[0]);
 });
+// Karaoke: the page says which song, a hidden program takes its voice out (lib/kara-engine.mjs).
+handle('karaoke:info', () => karaoke.info());
+handle('karaoke:getModel', () => karaoke.getModel());
+handle('karaoke:stopModel', () => karaoke.stopModel());
+handle('karaoke:begin', id => karaoke.begin(str(id, 100)));
+const whole = n => Number.isSafeInteger(n) && n >= 0;
+handle('karaoke:work', job => karaEngine.work(job && whole(job.id) && whole(job.frames) && Array.isArray(job.order) ? { id: job.id, key: str(job.key, 200), frames: job.frames, order: job.order.slice(0, 1000).filter(whole) } : null));
+handle('karaoke:end', () => karaEngine.end());
+handle('karaoke:close', key => karaoke.close(str(key, 200)));
+handle('karaoke:size', () => karaoke.size());
+handle('karaoke:clear', () => karaoke.clear());
 handle('downloads:resetDir', () => downloads.setDir(''));
 handle('downloads:openDir', async () => { await mkdir(downloads.dir(), { recursive: true }); await shell.openPath(downloads.dir()); });
 
@@ -520,9 +566,22 @@ handle('app:icon', name => {
   store.set('settings', { ...(store.get('settings') ?? {}), appIcon: safe }).catch(() => {}); // already logged by the store
   return applyAppIcon(safe);
 });
-handle('app:theme', theme => mainWin?.setTitleBarOverlay({ color: '#00000000', symbolColor: theme === 'light' ? '#1d1d1f' : '#f5f5f7', height: 44 }));
+handle('app:theme', (theme, zoom) => {
+  if (!mainWin) return;
+  zoom = zoomOf({ zoom });
+  mainWin.setTitleBarOverlay(symbols(theme, zoom));
+  fitZoom(zoom);
+});
+/** Opening together with Windows. Windows itself keeps the choice, so what its own settings say is what is shown. Null when run from source. */
+const atLogin = { name: APP_NAME, path: process.execPath, args: [HIDDEN] };
+handle('app:autostart', on => {
+  if (!app.isPackaged) return null;
+  if (typeof on === 'boolean') app.setLoginItemSettings({ ...atLogin, openAtLogin: on, enabled: on });
+  return app.getLoginItemSettings(atLogin).executableWillLaunchAtLogin; // `openAtLogin` only knows an entry without a name and arguments of its own
+});
 // What this PC can do, for the automatic performance mode.
 handle('app:specs', () => ({
+  os: version(), build: release(), cpu: cpus()[0]?.model.trim() ?? '',
   ram: Math.round(totalmem() / 1048576), cores: cpus().length, software: app.getGPUFeatureStatus().gpu_compositing !== 'enabled',
   hz: Math.round((mainWin ? screen.getDisplayMatching(mainWin.getBounds()) : screen.getPrimaryDisplay()).displayFrequency) || 60,
 }));
@@ -541,10 +600,12 @@ const steady = createSteady();
 // Left alone: another window is in front, or no key or mouse was touched for a minute.
 const memory = createSpare({
   resting: () => !!mainWin && (!mainWin.isFocused() || powerMonitor.getSystemIdleTime() >= 60),
+  paused: () => powerMonitor.getSystemIdleTime() >= 3,
+  size: () => app.getAppMetrics().reduce((sum, m) => sum + m.memory.workingSetSize, karaEngine?.size() ?? 0),
   playing: () => !!lastState?.playing,
   spare: () => steady.spare(app.getAppMetrics().map(m => m.pid)),
 });
-setInterval(memory.tick, 5000).unref();
+setInterval(memory.tick, 2000).unref();
 // Main window -> everyone that shows now-playing info.
 listen('np', state => {
   lastState = state;
@@ -567,6 +628,8 @@ listen('engine:status', ok => {
 });
 // The engine tells when a song has gone quiet near its end ("Rapat").
 listen('engine:quiet', q => mainWin?.webContents.send('engine:quiet', !!q));
+// What the stage hears right now (ears() in renderer/js/hear.mjs), while it asks for it.
+listen('engine:level', v => mainWin?.webContents.send('engine:level', Array.from({ length: 11 }, (_, i) => Number(v?.[i]) || 0)));
 // Media keys, media widgets and the lock screen reach RythMe through the
 // Windows media session the engine window keeps (see renderer/js/engine.js).
 
@@ -614,7 +677,7 @@ handle('send:start', (name, jpg, mov) => Send.start({ dir: rendererDir, name: fi
 handle('send:stop', () => Send.stop());
 
 // ---- App --------------------------------------------------------------------
-app.on('second-instance', () => { mainWin?.show(); mainWin?.focus(); });
+app.on('second-instance', (e, argv) => { if (argv.includes(HIDDEN)) return; mainWin?.show(); mainWin?.focus(); });
 
 app.whenReady().then(async () => {
   forgetAccounts(app.getPath('userData')).catch(e => console.error('old sign-ins not removed', e.message));
@@ -637,6 +700,9 @@ app.whenReady().then(async () => {
   YT.useLibrary(() => YtModule.load());
   rememberLocalFiles();
   Ytdlp.setUserData(app.getPath('userData'));
+  Ffmpeg.setUserData(app.getPath('userData'));
+  AppUpdate.setup({ userData: app.getPath('userData'), version: app.getVersion(), installed: app.isPackaged && AppUpdate.isInstalled(process.execPath), wanted: () => store.get('settings')?.autoUpdate !== false,
+    onChange: news => mainWin?.webContents.send('update', news) });
   YT.useBackup(createBackup(Ytdlp.read));
   downloads = createDownloads({
     work: path.join(app.getPath('userData'), 'downloads'), home: path.join(app.getPath('music'), APP_NAME), yt: Ytdlp, tag: tagFile, store,
@@ -644,8 +710,25 @@ app.whenReady().then(async () => {
     onChange: snap => mainWin?.webContents.send('downloads:snapshot', snap),
   });
   await downloads.init().catch(e => console.error('downloads', e));
+  karaoke = createKaraoke({
+    dir: path.join(app.getPath('userData'), 'karaoke'), fileOf: Local.fileOf, yt: Ytdlp, fetch: net.fetch.bind(net),
+    onChange: news => mainWin?.webContents.send('karaoke', news),
+  });
+  karaEngine = createKaraEngine({
+    open: fast => openProgram({ own: app.isPackaged ? [] : [here], dir: path.join(app.getPath('userData'), 'karaoke', 'program'), fast }),
+    hello: async () => ({ origin, card: await cardOf(app) }), put: karaoke.put, tell: work => mainWin?.webContents.send('karaoke', { work }), spare: steady.spare,
+  });
+  await karaoke.init().catch(e => console.error('karaoke', e));
   Ytdlp.keepUpdated(store);
   YtModule.keepUpdated(store);
+  Ffmpeg.keepUpdated(store);
+  AppUpdate.keepUpdated(store);
+  tileArt = createTileArt(app.getPath('userData'), {
+    charts: { hours: 24, of: chartsOf, ask: async () => (await YT.playlist((await YT.charts(chartsOf()))[0].id, 20)).tracks },
+    releases: { hours: 24, ask: () => YT.releases() },
+    podcasts: { hours: 240, ask: () => YT.search(say('podcast indonesia'), 'podcast') },
+    ...Object.fromEntries(YT.moodKeys.map(key => [key, { hours: 168, ask: () => YT.moodSongs(key) }])),
+  });
   facts = createFacts(app.getPath('userData'), { fileOf: Local.fileOf, online: YT.loudness });
   watch = createWatch({ ownPids: () => app.getAppMetrics().map(m => m.pid), onChange: s => mainWin?.webContents.send('watch', s) });
 
@@ -696,3 +779,5 @@ app.whenReady().then(async () => {
 
 app.on('will-quit', () => { Remote.stop(); Send.stop(); watch?.set({}); steady.stop(); });
 app.on('window-all-closed', () => app.quit());
+// The last thing of all, once everything is saved. Not while Windows itself shuts down: that would cut the installer off halfway.
+app.on('quit', () => { if (!shuttingDown) AppUpdate.install({ restart: openAgain }); });

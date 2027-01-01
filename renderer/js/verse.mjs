@@ -53,17 +53,33 @@ const SCALES = {
 };
 const letters = ws => ws.reduce((n, w) => n + w.text.length + (w.space ? 1 : 0), 0);
 
-/** Cuts a long line where the singer breathes, at a comma, or in the middle. */
-function parts(ws) {
-  if (ws.length < 2 || (ws.length <= MOST && letters(ws) <= LONG)) return [ws];
+/** Cuts a long line where the singer breathes, at a comma, or in the middle, until no piece has more words or letters than this. */
+export function parts(ws, most = MOST, long = LONG) {
+  if (ws.length < 2 || (ws.length <= most && letters(ws) <= long)) return [ws];
   const all = letters(ws);
-  let best = 1, most = -Infinity;
+  let best = 1, top = -Infinity;
   for (let i = 1; i < ws.length; i++) {
     const even = 1 - Math.abs(letters(ws.slice(0, i)) / all - .5) * 2, held = ws[i - 1].end - ws[i - 1].time;
     const score = even * 1.6 + (/[,.;!?，、。]$/.test(ws[i - 1].text) ? .7 : 0) + Math.min(.5, held * .3) - (SMALL.has(plain(ws[i - 1].text)) ? .35 : 0);
-    if (score > most) { most = score; best = i; }
+    if (score > top) { top = score; best = i; }
   }
-  return [...parts(ws.slice(0, best)), ...parts(ws.slice(best))];
+  return [...parts(ws.slice(0, best), most, long), ...parts(ws.slice(best), most, long)];
+}
+
+/** Words set as a wall: rows of one width, each as large as that makes it, filling an area of W x H as well as they can. `widths`: of the
+ *  words, when the letters are 1. Returns [{ from, to, size }] from the top. */
+export function wall(widths, W, H, { rows = 4, gap = .3, tall = 1, most = .5 } = {}) {
+  let best = null;
+  const n = widths.length, sums = [0];
+  for (const w of widths) sums.push(sums.at(-1) + w);
+  const go = at => {
+    const long = at.map((from, i) => { const to = at[i + 1] ?? n; return sums[to] - sums[from] + gap * (to - from - 1); }), high = tall * long.reduce((sum, w) => sum + 1 / w, 0);
+    const wide = Math.min(W, H / high, most * H * Math.min(...long)), area = wide * wide * high;
+    if (!best || area > best.area) best = { area, rows: at.map((from, i) => ({ from, to: at[i + 1] ?? n, size: wide / long[i] })) };
+    if (at.length < rows) for (let next = at.at(-1) + 1; next < n; next++) go([...at, next]);
+  };
+  if (n) go([0]);
+  return best?.rows ?? [];
 }
 
 /** Every way to put n words on one to five rows, as the places where a row begins. */
@@ -140,4 +156,13 @@ export function typed(words, t, pace) {
     n += (i && words[i - 1].space ? 1 : 0) + Math.min(size, Math.floor((t - w.time) / takes * size + 1e-6) + 1);
   }
   return n;
+}
+
+const bare = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** The lines holding `words`, in the song's order: in the lyrics themselves, their Latin letters or their translation. */
+export function linesWith(words, { synced = [], plain = '' }, ...others) {
+  const q = bare(words).trim(), lines = synced.length ? synced : plain.split('\n').map(text => ({ text }));
+  if (!q) return [];
+  return lines.map((l, i) => ({ i, text: l.text, time: l.time })).filter(({ i, text }) => text && [text, ...others.map(o => o?.[i])].some(s => bare(s).includes(q)));
 }

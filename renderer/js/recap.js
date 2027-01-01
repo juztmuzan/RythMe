@@ -96,7 +96,7 @@ function dial(s, size, inside, { peak = false } = {}) {
 export const emblem = (s, c, size) => dial(s, size, icon(c.icon, { size: Math.round(size * .27), fill: SOLID.has(c.icon) }));
 const reasons = c => (c.missing
   ? el('p.why-none', { textContent: c.missing.plays ? say`Putar sekitar ${c.missing.plays} lagu lagi di rentang ini.` : say`Dengarkan sekitar ${c.missing.minutes} menit lagi di rentang ini.` })
-  : c.traits.length ? el('ul.why', {}, ...c.traits.map((t, i) => el('li', { style: `--c:${t.color};--w:${Math.max(6, t.score * 100)}%;--i:${i}` }, el('strong', { textContent: t.label }), el('span', { textContent: t.why(t) }), el('i')))) : null);
+  : c.traits.length ? el('ul.why', {}, ...c.traits.map((t, i) => el('li', { style: `--w:${Math.max(6, t.score * 100)}%;--i:${i}` }, el('strong', { textContent: t.label }), el('span', { textContent: t.why(t) }), el('i')))) : null);
 
 function momentsFor(s) {
   const m = [];
@@ -133,7 +133,7 @@ function karakter(r, s) {
   const c = characterFor(r);
   return el('section', {},
     el('div.sec-head', {}, el('h2', { textContent: say('Karakter kamu') }), el('span.eyebrow', { textContent: say`Dibaca dari ${s.plays.length} putaran` })),
-    el('div.surface.kilas-char', { style: `--c:${c.color}` },
+    el('div.surface.kilas-char', { style: '--c: var(--accent)' },
       el('div.kc-who', {}, emblem(s, c, 176), el('strong', { textContent: c.name }), el('p.muted', { textContent: c.desc })), reasons(c)));
 }
 

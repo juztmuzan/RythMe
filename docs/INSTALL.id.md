@@ -4,7 +4,7 @@
 
 Untuk Windows 10 dan 11 64-bit.
 
-1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 227 MB).
+1. **[Unduh RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (sekitar 228 MB).
 2. Buka file-nya dan pilih bahasa.
 3. Ikuti langkahnya. Folder yang disarankan sudah pas.
 
@@ -60,5 +60,5 @@ Kode yang sama berarti unduhannya lengkap dan tidak berubah. Itu tidak membuktik
 
 ## Memperbarui dan menghapus
 
-- **Memperbarui:** unduh installer terbaru dan jalankan. Prosesnya sekitar satu menit. Pustaka dan pengaturanmu tetap ada.
+- **Memperbarui:** mulai 1.9.0 RythMe melakukannya sendiri: versi baru diunduh, lalu dipasang saat kamu menutup aplikasi. Dari versi yang lebih lama, atau secara manual, unduh installer terbaru dan jalankan. Prosesnya sekitar satu menit. Pustaka dan pengaturanmu tetap ada.
 - **Menghapus:** **Settings Windows → Apps → Installed apps → RythMe → Uninstall**. Pustakamu tetap ada di `%APPDATA%\RythMe`; hapus juga folder itu kalau ingin semuanya hilang.

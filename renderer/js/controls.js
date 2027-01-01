@@ -1,13 +1,13 @@
 // The control panel of the player bar, the sound styles, and speed & pitch.
 import { state, setSetting, on } from './state.js';
-import { player, applyRate, effectiveRate, tapeWorks } from './player.js';
+import { applyRate, effectiveRate, tapeWorks } from './player.js';
 import { EFFECTS, engineSound } from './styles.mjs';
 import { headroomDb } from './tone.js';
 import { el, icon, menu, popover, ruler, sheet, slider, toast } from './ui.js';
-import { setVideoMode } from './nowplaying.js';
 import { go } from './views.js';
 import { sleep } from './automation.js';
 import { currentFix } from './tone-page.js';
+import { karaokeRows } from './kara-ui.js';
 import { locale, say, point } from './i18n.js';
 
 const api = window.api;
@@ -24,22 +24,20 @@ on('output', () => pushEngine());
 const needsEngine = () => { if (!state.engineOk) toast(say('Fitur ini butuh mesin audio, yang belum aktif di PC ini.')); return state.engineOk; };
 
 // ---- Control panel ------------------------------------------------------------------------
-/** Opens from its button in the player bar: what can change while a song plays, each with its state. */
+/** Opens from its button in the player bar: how it sounds, and below that when the music stops and starts by itself. */
 export async function controlPanel(anchor) {
   const { sleepSheet, nextWake } = await import('./playback.js');
   const hm = d => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   popover(anchor, say('Panel kontrol'), close => {
-    const tile = (ic, label, status, on, run) => el('button.cp-tile' + (on ? '.on' : ''), { on: { click: () => { close(); run(); } } }, icon(ic), el('span', { textContent: label }), el('small', { textContent: status }));
-    const video = document.body.classList.contains('video-mode'), wake = nextWake(), sound = soundControls();
+    const link = (ic, label, status, run) => el('button.cp-link', { on: { click: () => { close(); run(); } } }, icon(ic, { size: 19 }), el('span', { textContent: label }), el('small', { textContent: status }), icon('chevron-right', { size: 16 }));
+    const wake = nextWake(), sound = soundControls(close);
     return [
-      el('div.cp-tiles', {},
-        tile('moon', say('Timer tidur'), sleep.until === -1 ? say('Akhir lagu ini') : sleep.until ? hm(sleep.until) : say('Mati'), sleep.until !== 0, sleepSheet),
-        state.settings.videoFrom !== 'off' && player.current() && !player.isLocal() ? tile('video', say('Mode video'), video ? say('Nyala') : say('Mati'), video, () => setVideoMode(!video)) : null,
-        tile('sun', say('Musik pagi'), wake ? hm(wake) : say('Mati'), !!wake, () => go('wakes'))),
       el('header.cp-head', {}, el('h2', { textContent: say('Suara') }), sound.reset),
       ...sound.rows,
-      el('button.cp-link', { on: { click: () => { close(); go('tone'); } } }, el('span', { textContent: say('Bentuk suara') }),
-        el('small', { textContent: state.settings.tone.some(Boolean) || state.settings.turn !== 1 ? say('Diubah') : '' }), icon('chevron-right', { size: 16 })),
+      el('div.cp-links', {},
+        link('gauge', say('Bentuk suara'), state.settings.tone.some(Boolean) || state.settings.turn !== 1 ? say('Diubah') : '', () => go('tone')),
+        link('moon', say('Timer tidur'), sleep.until === -1 ? say('Akhir lagu ini') : sleep.until ? hm(sleep.until) : '', sleepSheet),
+        link('sun', say('Musik pagi'), wake ? hm(wake) : '', () => go('wakes'))),
     ];
   }, { edge: document.querySelector('#bar') });
 }
@@ -81,7 +79,7 @@ export const roomLabel = v => {
   return own > v ? say`${Math.round(own * 100)}% dari gaya` : v ? `${Math.round(v * 100)}%` : say('Tanpa ruang');
 };
 
-function soundControls() {
+function soundControls(close) {
   const s = state.settings;
   const styleName = el('span'), note = el('p.muted.cp-note');
   const reset = el('button.link', { textContent: say('Atur ulang'), on: { click: () => {
@@ -104,10 +102,10 @@ function soundControls() {
   const tone = ruler(say('Nada'), { min: -6, max: 6, major: 3, value: s.pitch, name: i => (i > 0 ? '+' : '') + i, format: v => (v ? say`${v > 0 ? '+' : ''}${v} semiton` : say('Asli')), onInput: v => set('pitch', v) });
   const room = slider(say('Ruang'), { min: 0, max: 1, step: 0.05, value: s.reverb, format: roomLabel, onInput: v => set('reverb', v) });
   draw();
-  return { reset, rows: [el('div.cp-row', {}, el('span', { textContent: say('Gaya suara') }), styleBtn), speed, tone, room, note] };
+  return { reset, rows: [el('div.cp-row', {}, el('span', { textContent: say('Gaya suara') }), styleBtn), ...karaokeRows(close), speed, tone, room, note] };
 }
 export function tempoSheet() {
-  const sound = soundControls();
+  const sound = soundControls(() => s.close());
   const s = sheet(say('Suara'), el('div.cp-sheet', {}, ...sound.rows));
   s.panel.querySelector('h2').after(sound.reset);
 }

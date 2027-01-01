@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { createSteady, createSpare } from '../lib/steady.mjs';
+import { createSteady, createSpare, ROOM } from '../lib/steady.mjs';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 /** Helpers that never really start. */
@@ -74,7 +74,7 @@ test('memory is handed back by the helper that runs already, or by one that is s
 
 test('memory is only handed back while nobody uses the app: soon after, then now and then as long as music plays', () => {
   let now = 0, resting = false, playing = true, times = 0;
-  const s = createSpare({ resting: () => resting, playing: () => playing, spare: () => times++, now: () => now });
+  const s = createSpare({ resting: () => resting, playing: () => playing, spare: () => times++, now: () => now, paused: () => true, size: () => ROOM });
   const pass = sec => { for (let i = 0; i < sec; i += 5) { now += 5000; s.tick(); } };
   pass(600); assert.equal(times, 0);
   resting = true; pass(10); assert.equal(times, 0);
@@ -85,6 +85,24 @@ test('memory is only handed back while nobody uses the app: soon after, then now
   resting = false; pass(5); resting = true; pass(20); assert.equal(times, 3);
   for (let i = 0; i < 3; i++) { resting = false; pass(5); resting = true; pass(20); }
   assert.equal(times, 3, 'going back and forth does not start it each time');
+});
+
+test('while the app is used, memory goes back only above the limit, in a pause, and at most twice a minute', () => {
+  let now = 0, times = 0, paused = false, size = ROOM + 1;
+  const s = createSpare({ resting: () => false, playing: () => true, spare: () => times++, now: () => now, paused: () => paused, size: () => size });
+  const pass = sec => { for (let i = 0; i < sec; i += 2) { now += 2000; s.tick(); } };
+  pass(600); assert.equal(times, 0, 'not under the hands');
+  paused = true; pass(2); assert.equal(times, 1);
+  pass(26); assert.equal(times, 1);
+  pass(10); assert.equal(times, 2);
+  size = ROOM; pass(600); assert.equal(times, 2, 'small enough');
+});
+test('opening the app is left in peace', () => {
+  let now = 0, times = 0;
+  const s = createSpare({ resting: () => false, playing: () => false, spare: () => times++, now: () => now, paused: () => true, size: () => ROOM + 1 });
+  for (now = 0; now < 15000; now += 2000) s.tick();
+  assert.equal(times, 0);
+  now = 15000; s.tick(); assert.equal(times, 1);
 });
 
 test('the real helper empties a process and leaves it working', { skip: process.platform !== 'win32' }, async () => {

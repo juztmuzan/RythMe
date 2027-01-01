@@ -15,9 +15,9 @@ export const SPRING = 'linear(0, .12 3%, .44 8%, .9 15%, 1.06 20%, 1.1 24%, 1.04
 export const GLIDE = 'cubic-bezier(.22, 1, .36, 1)';
 
 // ---- Press ------------------------------------------------------------------------------------
-const PRESSABLE = 'button, .trow, .srow, .streak-card';
+const PRESSABLE = 'button, .trow, .srow';
 // Groups with a sliding glass lens already react through the lens; story taps have no shape of their own.
-const LENS = '.seg, #nav, .np-tabs, .text-tabs, .chips:has(.tab-lens), .recap-nav';
+const LENS = '.seg, #nav, .text-tabs, .chips:has(.tab-lens), .recap-nav';
 const HOLD = 110; // ms a quick tap stays pressed, so it is still seen
 let press = null;
 const swells = new WeakMap(); // control → its springs while they move
@@ -157,7 +157,7 @@ export function enterPage(view, dir) {
   view.animate([{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: 'none' }], { duration: x ? 380 : 190, easing: x ? GLIDE : 'ease-out' });
   if (dir === 'pop') return; // coming back lands on a page you already know
   let i = 0;
-  for (const it of view.querySelectorAll('.surface, .card, .trow, .tile')) {
+  for (const it of view.querySelectorAll('.surface, .card, .trow, .art-tile, .top-song')) {
     if (i > 16) break;
     if (it.parentElement.closest('.surface')) continue;
     it.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 26, easing: GLIDE, fill: 'backwards' });

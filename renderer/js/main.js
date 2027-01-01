@@ -11,14 +11,19 @@ import { applyTheme } from './settings.js';
 import { startPerf } from './perf-page.js';
 import { avatar, profileName } from './profile.js';
 import { initGlassTabs } from './glasstabs.js';
+import { mountTop, openSearch } from './topbar.js';
 import { initPress } from './motion.js';
 import './home.js'; // registers the Beranda page and its mood pages
-import './search.js'; // registers the Cari page
+import './search.js'; // registers the Cari page, and through explore.js the pages it leads to
 import './library.js'; // registers the Pustaka page
 import { startDownloads } from './downloads.js'; // also registers the Unduhan page
 import './playback.js'; // registers Musik pagi, Rutinitas and Jam tidur
 import './tone-page.js'; // registers Bentuk suara
 import './groups.js'; // registers the song-list pages (PC music, liked, history, all songs) and their groups
+import { toggleStage } from './big.js';
+import { startIdle } from './idle.js';
+import { startKaraoke } from './karaoke.js';
+import { startUpdates } from './update-card.js';
 import { say, lang } from './i18n.js';
 
 const api = window.api;
@@ -28,7 +33,7 @@ document.documentElement.lang = lang;
 for (const n of document.querySelectorAll('[data-say]')) n.textContent = say(n.dataset.say);
 for (const n of document.querySelectorAll('[aria-label]')) n.setAttribute('aria-label', say(n.getAttribute('aria-label')));
 
-const NAV = [['home', say('Beranda'), 'home'], ['search', say('Cari'), 'search'], ['library', say('Pustaka'), 'library'], ['you', say('Kamu'), 'user']];
+const NAV = [['home', say('Beranda'), 'home'], ['search', say('Cari'), 'search'], ['library', say('Pustaka'), 'library'], ['you', say('Kamu'), 'user'], ['settings', say('Pengaturan'), 'settings']];
 
 /** Opened without internet: try again until YouTube's script arrives. */
 function loadYouTube() {
@@ -43,25 +48,30 @@ async function boot() {
   await startPerf();
   await startDownloads(); // before the queue comes back: a downloaded song is loaded from its file
   // The 'Kamu' button shows the profile photo and name once there is one.
-  const drawNav = () => $('#nav').replaceChildren(...NAV.map(([k, label, ic]) => el('button.nav-btn' + (k === route()?.name || (k === 'you' && route()?.name === 'settings') ? '.on' : ''), { dataset: { route: k }, on: { click: () => go(k) } },
+  const drawNav = () => $('#nav').replaceChildren(...NAV.map(([k, label, ic]) => el('button.nav-btn' + (k === route()?.name ? '.on' : ''), { dataset: { route: k }, on: { click: () => go(k) } },
     k === 'you' && (state.profile.photo || profileName()) ? avatar(22) : icon(ic), el('span', { textContent: k === 'you' ? profileName() || label : label }))));
   drawNav();
   on('profile', drawNav);
   on('saveFailed', () => toast(say('Perubahan terakhir gagal disimpan.')));
-  on('route', name => document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.route === name || (name === 'settings' && b.dataset.route === 'you'))));
+  on('route', name => { // the pages the settings lead to belong to them
+    const at = ['tone', 'wakes', 'routines', 'night'].includes(name) ? 'settings' : name;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.route === at));
+    document.body.classList.toggle('on-search', name === 'search'); // its own field is large enough
+  });
 
   // The window is about to close: write down what is still waiting to be saved.
   api.app.onClosing(async () => { beforeClose(); await saveNow(); api.app.saved(); });
 
+  mountTop();
   mountNowPlaying();
   initPress();
   emit('playlists');
   // After a language change the page has just reloaded: go on where the listener was.
   const changed = JSON.parse(sessionStorage.getItem('langChange') ?? 'null');
   sessionStorage.removeItem('langChange');
-  go('home');
-  if (changed) { go('settings'); go('settings', { part: 'tampilan' }); }
-  initGlassTabs(); // sliding liquid-glass indicator for the sidebar nav + now-playing tabs
+  go(['search', 'library'].includes(state.settings.startPage) ? state.settings.startPage : 'home');
+  if (changed) { go('settings'); }
+  initGlassTabs(); // the sliding glass that marks the open page in the menu
 
   // Load the YouTube player API only now that our handler is in place.
   loadYouTube();
@@ -73,6 +83,9 @@ async function boot() {
   api.engine.onStatus(ok => { if (ok) pushEngine(); });
   restoreQueue(changed ?? undefined);
   startAutomation();
+  startIdle();
+  startKaraoke().catch(e => console.error('karaoke', e));
+  startUpdates().catch(e => console.error('update', e));
 
   // Commands from the tray, phone remote and Windows media controls (media keys, media widgets).
   api.onCommand((cmd, arg) => {
@@ -105,11 +118,12 @@ async function boot() {
       if (tabbed && target?.closest('button, a, [role=button]')) return;
       e.preventDefault(); toggle();
     }
-    else if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); go('search'); }
+    else if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); }
     else if (e.ctrlKey && e.key === 'ArrowRight') next();
     else if (e.ctrlKey && e.key === 'ArrowLeft') prev();
     else if (e.key === 'ArrowRight' && player.current()) seek(player.time() + 5);
     else if (e.key === 'ArrowLeft' && player.current()) seek(player.time() - 5);
+    else if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.altKey && !e.repeat) toggleStage();
     else if (e.ctrlKey && e.key.toLowerCase() === 'l' && player.current()) toggleLike(player.current());
   });
 }

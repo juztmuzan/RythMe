@@ -4,7 +4,7 @@
 
 For 64-bit Windows 10 and 11.
 
-1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 227 MB).
+1. **[Download RythMe-Setup.exe](https://github.com/juztmuzan/RythMe/releases/latest/download/RythMe-Setup.exe)** (about 228 MB).
 2. Open the file and choose a language.
 3. Follow the steps. The suggested folder is fine.
 
@@ -60,5 +60,5 @@ The same code means the download is complete and unchanged. It does not prove th
 
 ## Updating and removing
 
-- **Update:** download the newest installer and run it. It takes about a minute. Your library and settings stay.
+- **Update:** from 1.9.0 on RythMe does this by itself: it downloads a new version and installs it when you close the app. From an older version, or by hand, download the newest installer and run it. It takes about a minute. Your library and settings stay.
 - **Remove:** **Windows Settings → Apps → Installed apps → RythMe → Uninstall**. Your library stays in `%APPDATA%\RythMe`; delete that folder too if you want everything gone.

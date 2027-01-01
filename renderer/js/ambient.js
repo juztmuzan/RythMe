@@ -6,8 +6,9 @@ import { lyricsHome, nextBtn, seekBar, setVideoFull } from './nowplaying.js';
 import { backdrop } from './backdrop.js';
 import { fitLens } from './liquid.js';
 import { moves, GLIDE } from './motion.js';
-import { el, $, iconBtn, artColors, large, cover, popover, restClass, segmented, slider, toast, toggle, playIcon, setPlayIcon } from './ui.js';
+import { el, $, iconBtn, artColors, filled, popover, restClass, segmented, slider, toast, toggle, playIcon, setPlayIcon } from './ui.js';
 import { fontOf, loadFont } from './studio.js';
+import { browse, otherFace } from './big.js';
 import { say, locale } from './i18n.js';
 
 const api = window.api;
@@ -88,24 +89,26 @@ export function ambientOptions() {
   ];
 }
 
-export function ambient(onOff) {
-  if (leave) { leave(); return; }
+/** `over`: the stage takes its place, so the screen stays full. */
+export function ambient(onOff, over = false) {
+  if (leave) { leave(over); return; }
   if (!onOff) return;
   let cur = player.current();
-  if (!cur) { toast(say('Putar lagu dulu untuk masuk mode ambient.')); return; }
+  if (!cur) { toast(say('Putar lagu dulu untuk masuk mode ambient.')); return false; }
   const s = state.settings;
   setVideoFull(false);
 
   const canvas = el('canvas.amb-bg', { attrs: { 'aria-hidden': 'true' } });
   const date = el('span.amb-date'), clock = el('span.amb-time');
-  const pic = el('div.amb-pic'), rim = el('i.amb-rim', { attrs: { 'aria-hidden': 'true' } }), cov = el('div.amb-cover', {}, pic, rim), title = el('div.amb-title'), artist = el('div.amb-artist'), likeSlot = el('div.amb-like');
+  const pic = el('div.amb-pic'), rim = el('i.amb-rim', { attrs: { 'aria-hidden': 'true' } }), peek = el('span.amb-peek', { textContent: say('Klik sampul untuk memutar') }), cov = el('div.amb-cover', {}, pic, rim, peek), title = el('div.amb-title'), artist = el('div.amb-artist'), likeSlot = el('div.amb-like');
   const track = el('input.pos', { type: 'range', min: 0, max: 0, step: 0.1, value: 0, attrs: { 'aria-label': say('Posisi lagu') } });
   const curT = el('span'), remT = el('span'), drawSeek = seekBar(track, curT, remT);
   const playIc = playIcon(player.playing, 30), playBtn = iconBtn('play', say('Putar'), playPause, { cls: 'amb-play' });
   playBtn.replaceChildren(playIc);
   const right = el('div.amb-right');
   const tune = iconBtn('sliders', say('Tampilan ambient'), () => popover(tune, say('Tampilan ambient'), ambientOptions));
-  tune.classList.add('amb-round');
+  const other = otherFace('ambient');
+  for (const b of [tune, other]) b.classList.add('amb-round');
 
   const clockBox = el('div.amb-clock', {}, date, clock), area = el('div.amb-area', {}, el('div.amb-stage', {},
       el('div.amb-player', {}, cov,
@@ -114,16 +117,16 @@ export function ambient(onOff) {
         el('div.amb-controls', {}, iconBtn('prev', say('Sebelumnya'), prev, { size: 28 }), playBtn, nextBtn(28))),
       right));
   const box = el('div#ambient', { attrs: { role: 'dialog', 'aria-label': say('Mode ambient') } }, canvas,
-    el('div.amb-top', {}, iconBtn('x', say('Keluar dari mode ambient'), () => ambient(false), { cls: 'amb-round' }), tune),
+    el('div.amb-top', {}, iconBtn('x', say('Keluar dari mode ambient'), () => ambient(false), { cls: 'amb-round' }), el('div', {}, other, tune)),
     clockBox, area);
-  const scene = backdrop(canvas);
+  const scene = backdrop(canvas), colours = () => scene.visible(s.ambientColor && !document.body.classList.contains('away'));
 
   // The glass edge: a bevel that grows with its strength, bends the picture like the player bar's lens and catches the light. It bends the
   // picture itself, which stands still, so it is drawn once.
   const lens = fitLens(cov, () => {
     if (s.ambientShape !== 'glass' || s.ambientCover === 'split') return null;
     const g = s.ambientRim / 100, w = cov.offsetWidth;
-    return { radius: w * (.07 + .05 * g), bezel: Math.max(2, w * (.012 + .088 * g)), bend: Math.round(w * .085 * g), split: .02, shine: .25 + .75 * g, res: .4 };
+    return { radius: w * (.07 + .05 * g), bezel: Math.max(2, w * (.012 + .088 * g)), bend: Math.round(w * .085 * g), shine: .25 + .75 * g, res: .4 };
   });
   /** How far a point of the cover (0 its top, .5 its middle, 1 its bottom) lies under the top of the lyrics; gliding and the smaller paused cover aside. */
   const coverAt = part => {
@@ -157,7 +160,7 @@ export function ambient(onOff) {
     box.classList.toggle('no-lyrics', !s.ambientLyrics);
     box.classList.toggle('bare', !s.ambientControls);
     box.classList.toggle('solo', !s.ambientLyrics && !(s.ambientClock && (split || auto && !center))); // nothing beside the player
-    scene.motion(s.ambientMotion); scene.visible(s.ambientColor);
+    scene.motion(s.ambientMotion); colours();
     lens.fit(); level();
   };
   const MOVES = /^ambient(Cover|CoverSize|Layout|Lyrics|Clock|ClockPlace|ClockSize|Controls)$|^lyricStyle$/;
@@ -176,10 +179,22 @@ export function ambient(onOff) {
     });
   };
   const fillLike = () => { const liked = isLiked(cur.id); likeSlot.replaceChildren(iconBtn('heart', liked ? say('Hapus dari Disukai') : say('Suka'), () => toggleLike(cur), { cls: 'amb-heart' + (liked ? ' liked' : ''), fill: liked })); };
+  /** The cover and the names in front: of the song that plays, or of the one the wheel turned to, which comes in from its side. */
+  const front = way => {
+    const t = look.track ?? cur, old = pic.firstElementChild, now = filled(t.thumb);
+    title.textContent = t.title; artist.textContent = t.artist;
+    cov.classList.toggle('peeking', !!look.track);
+    if (!way || !old || !moves()) { pic.replaceChildren(now); return; }
+    pic.replaceChildren(old, now);
+    old.animate({ transform: ['none', `translateX(${-way * 30}%)`], opacity: [1, .4] }, { duration: 420, easing: GLIDE });
+    now.animate({ transform: [`translateX(${way * 100}%)`, 'none'] }, { duration: 420, easing: GLIDE }).finished.then(() => old.remove(), () => {});
+  };
+  const look = browse(front);
+  cov.addEventListener('wheel', look.wheel, { passive: false });
+  cov.addEventListener('click', () => look.play());
   const fillTrack = async tr => {
     cur = tr;
-    title.textContent = tr.title; artist.textContent = tr.artist;
-    pic.replaceChildren(cover(large(tr.thumb), '', { full: true }));
+    look.reset(); front(0);
     fillLike();
     const c = await artColors(tr.thumb);
     if (cur !== tr || !box.isConnected) return;
@@ -198,21 +213,21 @@ export function ambient(onOff) {
   const unrest = restClass(box, 'idle', () => document.querySelector('body > .popover, .overlay') || box.querySelector('.amb-top :focus-visible'));
   // Whatever lies on top (the options, a sheet) closes first.
   const esc = e => { if (e.key === 'Escape' && !document.querySelector('body > .popover:not([inert]), body > .menu, .overlay')) ambient(false); };
-  const offs = [on('track', tr => fillTrack(tr)), on('liked', fillLike), on('playing', setPlay), on('perf', () => scene.playing(player.playing)), on('settings', key => { if (key.startsWith('ambient') || key === 'lyricStyle') dress(key); else if (key === 'lyricPast') level(); })];
+  const offs = [on('track', tr => fillTrack(tr)), on('queue', () => { if (look.track) { look.reset(); front(0); } }), on('liked', fillLike), on('playing', setPlay), on('away', colours), on('perf', () => scene.playing(player.playing)), on('settings', key => { if (key.startsWith('ambient') || key === 'lyricStyle') dress(key); else if (key === 'lyricPast') level(); })];
   const timer = setInterval(tick, 250);
   document.addEventListener('keydown', esc);
 
-  leave = () => {
+  leave = keep => {
     leave = null;
     document.querySelector('body > .popover')?.shut();
     offs.forEach(off => off());
-    clearInterval(timer); unrest();
+    clearInterval(timer); look.stop(); unrest();
     document.removeEventListener('keydown', esc);
     alignLyrics(null); lyricsHome();
     sized.disconnect(); lens.stop();
     scene.stop();
     box.remove();
-    api.app.fullscreen(false);
+    if (!keep) api.app.fullscreen(false);
   };
 
   dress();

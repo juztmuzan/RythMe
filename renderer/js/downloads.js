@@ -1,13 +1,14 @@
 // Offline downloads in the page: the "Unduh" card on Home, the Downloads page and the folder setting. The queue
 // itself runs in the main process (lib/downloads.mjs); the buttons in menus and on albums are in download-ui.js.
-import { state, emit, on, save } from './state.js';
-import { el, icon, iconBtn, blank, cover, toast } from './ui.js';
+import { state, emit, on, save, setSetting } from './state.js';
+import { el, icon, iconBtn, blank, cover, toast, toggle } from './ui.js';
 import { registerPage, head, section, go, trackList, rerender, route } from './views.js';
-import { confirmRemove, howFar } from './download-ui.js';
+import { confirmRemove, howFar, canDownload } from './download-ui.js';
 import { rescanLocal, hasFolder } from './groups.js';
 import { replaceFolder, respell } from './folders.js';
 import { joinTwins } from './twins.js';
-import { group, rowEl } from './rows.js';
+import { group, rowEl, item } from './rows.js';
+import { offline } from './net.js';
 import { say } from './i18n.js';
 
 const api = window.api;
@@ -52,8 +53,9 @@ async function changeDir(ask) {
 const folderButtons = () => el('div.conn-ctl', {},
   el('button.pill', { textContent: say('Buka'), on: { click: () => api.downloads.openDir().catch(e => toast(e.message)) } }),
   el('button.pill', { textContent: say('Ganti…'), on: { click: () => changeDir(api.downloads.pickDir) } }));
-/** Pengaturan > Data > Unduhan. */
+/** Pengaturan > Musik dan unduhan. */
 export const downloadSettings = () => group(say('Unduhan'),
+  item('heart', toggle(say('Unduh lagu yang disukai'), state.settings.autoDownload, v => setSetting('autoDownload', v), say('Lagu yang kamu sukai mulai sekarang langsung disimpan untuk didengar tanpa internet.'))),
   rowEl('folder', say('Folder unduhan'), state.downloadsLive.dir, folderButtons()),
   state.downloadsLive.ownDir ? rowEl('repeat', say('Folder awal'), say('Simpan unduhan di Musik\\RythMe lagi. Lagu unduhan ikut dipindah.'), el('button.pill', { textContent: say('Kembalikan'), on: { click: () => changeDir(api.downloads.resetDir) } })) : null);
 
@@ -110,6 +112,10 @@ export async function startDownloads() {
   apply(await api.downloads.list().catch(() => ({ items: [], done: [], dir: '' })));
   api.downloads.onSnapshot(apply);
 }
+on('liked', (id, liked) => {
+  const t = liked && state.settings.autoDownload && !offline() && !state.downloads.has(id) && state.liked.find(x => x.id === id);
+  if (t && canDownload(t)) api.downloads.add(t).catch(e => toast(e.message));
+});
 on('downloading', i => {
   const row = document.querySelector(`[data-dl="${i.id}"]`);
   if (!row) return;

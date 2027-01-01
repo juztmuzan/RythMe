@@ -65,10 +65,10 @@ They are in the repository, in `renderer/vendor/cutter/`. `person.onnx` is `onnx
 npm run dist
 ```
 
-The result is `dist/RythMe Setup <version>.exe`, roughly 227 MB with the "essentials" build of ffmpeg and yt-dlp.
+The result is `dist/RythMe Setup <version>.exe`, roughly 228 MB with the "essentials" build of ffmpeg and yt-dlp.
 
 - The first dialog asks for the language. The choice is written to `resources/language.txt` (`build/installer.nsh`) and used at first start.
-- A silent install, `"RythMe Setup <version>.exe" /S`, uses English.
+- A silent install, `"RythMe Setup <version>.exe" /S`, uses English. With `--updated` as well, as RythMe runs it to renew itself, the app keeps its language.
 - The installer is not code-signed, so SmartScreen warns about it, and Smart App Control blocks it. The `author` in `package.json` is only text and does not help, and neither does a self-signed certificate: signing needs a certificate from an authority Windows trusts, for every `.exe` and `.dll`.
 - `appId` stays `app.senandung.desktop`, the app's first name. Windows knows an installed copy by it: with another id, RythMe would be installed next to Lumewave instead of replacing it. `build/installer.nsh` moves the folder from `Lumewave` to `RythMe`, and `lib/home.mjs` moves the library at first start.
 

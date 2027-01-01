@@ -14,6 +14,7 @@ RythMe is an Electron app in plain JavaScript modules. There is no bundler and n
 ## Folders
 
 ```
+start.mjs           the first file: opens main.mjs, or the hidden karaoke program
 main.mjs            app start, windows, tray, local web server, every request from the renderer
 preload.cjs         the only bridge between renderer and main (window.api)
 lib/                main-process modules
@@ -22,7 +23,7 @@ renderer/js/        the interface
 renderer/css/       glass.css, all styles
 renderer/vendor/    third-party code, see THIRD-PARTY.md
 test/               node --test
-build/              icon, installer script, ffmpeg, yt-dlp
+build/              icon, installer script, ffmpeg, yt-dlp, and the monthly renewal (renew.mjs)
 ```
 
 ## Processes
@@ -90,16 +91,21 @@ flowchart LR
 | `local.mjs`, `decode.mjs`, `facts.mjs` | scanning files, decoding with ffmpeg, loudness and silence of a song |
 | `inspect.mjs`, `inspect-worker.mjs` | reads a whole file for *This song's quality*, on a thread of its own; the sums are in `renderer/js/sound-check.mjs` |
 | `downloads.mjs`, `ytdlp.mjs` | the queue and folder of downloads; running yt-dlp and keeping it up to date |
+| `kara-engine.mjs`, `kara-process.mjs`, `kara-preload.cjs` | the hidden program that takes voices out of songs: a second copy of the app (`start.mjs --karaoke-work`) with a graphics card of its own choice, so its work never stands in line with the drawing of the window. Started when there is a song to do, ended 20 seconds after the last |
+| `karaoke.mjs` | files of karaoke: fetching and checking the model, a song as samples, and the song without its voice, which plays while it is still being made |
 | `yt-module.mjs`, `yt-trial.mjs` | keeping youtubei.js up to date from npm, and trying a new version on a thread of its own before it is used |
 | `yt-backup.mjs` | the same answers through yt-dlp, asked by `youtube.mjs` when youtubei.js fails or suddenly finds nothing. |
-| `daily.mjs` | looks once a day for newer versions of yt-dlp and youtubei.js |
+| `app-update.mjs` | a new RythMe: fetched from GitHub, and its installer run once the app is closed (`renderer/js/update-card.js` tells of it) |
+| `ffmpeg.mjs` | where ffmpeg is, and keeping it up to date: a release that is a week old, has the right checksum and passes a trial is used |
+| `daily.mjs` | looks once a day for newer versions of yt-dlp, youtubei.js and ffmpeg |
+| `modules.mjs` | versions of the parts RythMe is made of, and the check for newer ones, for Settings → Modules (`renderer/js/modules-page.js`) |
 | `song-tags.mjs` | data and cover of a downloaded song, from Deezer or else YouTube, written into the file |
 | `song-file.mjs` | a song's file: where it is, and its details |
 | `pair-place.mjs` | the names of the two files of a moving photo |
 | `importers.mjs`, `autoeq.mjs` | playlist import, headphone corrections |
 | `watch.mjs`, `watch.ps1` | whether another app makes sound or fills the screen |
 | `small.mjs` | makes the JavaScript engine keep its memory small, and clears away once what opening the app left behind; the first import of `main.mjs` |
-| `steady.mjs` | asks Windows for precise timers while music plays, so the captured sound has no gaps; hands idle memory back while nobody uses the app |
+| `steady.mjs` | asks Windows for precise timers while music plays, so the captured sound has no gaps; hands idle memory back while nobody uses the app, and in short pauses of use once the app is larger than `ROOM`; the karaoke program has its own handed back while it works |
 | `remote.mjs` | phone remote; every request needs the token from the QR code, and phones hear of changes over one open connection |
 | `send.mjs` | hands one moving photo to a phone, on an address of its own that gives nothing else and ends with its window |
 | `stickers.mjs` | the stickers made for posters, one folder each |
@@ -116,6 +122,7 @@ flowchart LR
 | `player.js`, `timing.js`, `automation.js` | queue and two decks, playback rules, music that starts and stops by itself |
 | `engine.js`, `styles.mjs`, `tone.js`, `tone-page.js` | sound chain, sound styles and sound shape |
 | `pitch.mjs`, `fx.mjs`, and `pitch-worklet.js`, `fx-worklet.js` | pitch shifter, and room, lo-fi, 8D, loudness match and limiter, in the audio thread |
+| `karaoke.js`, `kara-page.js`, `kara-worker.js`, `kara-dsp.mjs`, `kara-mix.js`, `kara-ui.js` | karaoke: which song is worked on and when it is ready, the page and worker of the hidden program with the model, its arithmetic, playing files of four channels (music and voice), and the switch. `refit()` in `player.js` does the changing over |
 | `nowplaying.js`, `controls.js`, `lyrics.js`, `reff.mjs` | player bar, side panel and video mode, control panel, lyrics, finding the chorus |
 | `lyric-stage.js`, `verse.mjs` | the Dynamic and Typewriter lyric styles, and the arithmetic behind them |
 | `video-picture.js`, `video-shape.mjs`, `video-line.js` | video mode: quality, a frame without black bars and its glow, and the line of lyrics in full screen |
@@ -160,7 +167,10 @@ The key of a text is its Indonesian wording: `say('Putar')`, or ``say`${n} lagu`
 | `covers/`, `decoded/`, `sound-facts.json`, `autoeq-index.md` | covers, decoded copies, measurements and the list of headphones; made again when missing |
 | `stickers/` | your stickers: the cut-out, its photo and its mask, so it can be touched up later. Not in the backup |
 | `downloads/`, `ytdlp/` | downloads that are not finished, and the app's own copy of yt-dlp. Finished songs are in `Music\RythMe` or the chosen folder |
+| `karaoke/` | the karaoke model, songs without their voice as four-channel FLAC (music and voice), at most 2 GB, and in `work/` what is being made, emptied at start |
 | `youtubei/` | a newer youtubei.js than the shipped one, when there is one |
+| `update/` | the installer of a newer RythMe that waits for the app to be closed, and how often it was tried |
+| `ffmpeg/` | the same for ffmpeg, and a note for a release that failed its trial |
 | `library.rusak-<time>.json` | a library file that could not be read, kept aside |
 
 The other folders there belong to Chromium.

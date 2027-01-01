@@ -1,4 +1,4 @@
-// Import playlists: Spotify / Apple Music links, CSV or M3U files.
+// Import playlists: YouTube / Spotify / Apple Music links, CSV or M3U files.
 import { newPlaylist } from './state.js';
 import { el, icon, sheet, toast } from './ui.js';
 import { go } from './views.js';
@@ -7,7 +7,7 @@ import { say } from './i18n.js';
 const api = window.api;
 
 export function importSheet() {
-  const input = el('input.input', { placeholder: say('https://open.spotify.com/playlist/… atau https://music.apple.com/…') });
+  const input = el('input.input', { placeholder: 'https://music.youtube.com/playlist?list=…' });
   const status = el('p.muted');
   const bar = el('div.progress', { hidden: true }, el('i'));
   const off = api.importer.onProgress(({ done, total }) => {
@@ -24,11 +24,11 @@ export function importSheet() {
   };
   const run = async fn => {
     status.textContent = say('Membaca…');
-    try { finish(await fn()); } catch (e) { bar.hidden = true; status.textContent = e.message; }
+    try { finish(await fn()); } catch (e) { bar.hidden = true; status.textContent = /fetch failed/.test(e.message) ? say('Tidak bisa tersambung. Periksa internet, lalu coba lagi.') : e.message; }
   };
   const s = sheet(say('Impor playlist'), el('div.stack', {},
     el('div.field', {}, el('span', { textContent: say('Tempel tautan playlist atau album') }), input,
-      el('small.muted', { textContent: say('Spotify (playlist publik, album, lagu) atau Apple Music. Lagunya diputar lewat YouTube Music.') })),
+      el('small.muted', { textContent: say('YouTube dan YouTube Music (playlist publik atau tidak publik, album), Spotify (playlist publik, album, lagu), atau Apple Music. Tidak perlu masuk akun. Lagunya diputar lewat YouTube Music.') })),
     el('div.row-center', {}, el('button.pill.primary', { textContent: say('Impor tautan'), on: { click: () => run(() => api.importer.link(input.value)) } })),
     el('hr', { style: 'border:0;height:1px;background:var(--rim-soft);width:100%' }),
     el('div.row-center', {},

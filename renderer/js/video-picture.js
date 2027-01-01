@@ -47,7 +47,7 @@ export function pictureOff() {
 
 async function look(turn) {
   clearTimeout(timer);
-  const id = player.current()?.id;
+  const id = player.version()?.id;
   if (!id || turn !== run) return;
   let shape = shapes.get(id);
   const seen = await api.ytLook(id, null, fx.moving && !document.hidden).catch(() => null);
@@ -64,7 +64,7 @@ async function look(turn) {
 }
 
 function fit() {
-  const { x, y, ratio } = (shapes.get(player.current()?.id) ?? new Shape()).cut, key = [x, y, ratio].map(v => v.toFixed(3)).join();
+  const { x, y, ratio } = (shapes.get(player.version()?.id) ?? new Shape()).cut, key = [x, y, ratio].map(v => v.toFixed(3)).join();
   if (key === shown) return;
   shown = key;
   reshape(() => {

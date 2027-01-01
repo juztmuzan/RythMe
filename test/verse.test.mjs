@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rowAt, timed, verses, fillRows, typed, lamp, rowSizes } from '../renderer/js/verse.mjs';
+import { rowAt, timed, verses, fillRows, typed, lamp, rowSizes, linesWith, parts, wall } from '../renderer/js/verse.mjs';
 
 const line = (text, time, end) => { const w = text.split(' '), step = (end - time) / w.length; return { text, time, end, words: w.map((t, i) => ({ text: t, time: time + i * step })) }; };
 const song = ['How can you stand and watch', 'And I\'ve been waiting for the sunset', 'But you\'re never sorry', 'Oh', '', 'I could have told you every single thing that you wanted to hear, but you walked away', 'How can you stand and watch', 'Stay with me tonight'].map((t, i) => (t ? line(t, i * 5, i * 5 + 4) : { text: '', time: i * 5, end: i * 5, words: [] }));
@@ -103,4 +103,33 @@ test('dynamic: a very long line kept whole keeps every word and is set quickly',
   const long = line(Array.from({ length: 45 }, (_, i) => `word${i}`).join(' '), 0, 20), from = performance.now(), [v] = verses([long], 1, true);
   assert.equal(v.rows.flatMap(r => r.words.map(w => w.text)).join(' '), long.text);
   assert.ok(performance.now() - from < 1000);
+});
+
+test('find in the lyrics: capitals and accents do not matter, Latin letters and translation count, empty lines do not', () => {
+  const synced = [{ text: 'Déjà vu, again', time: 1 }, { text: '', time: 2 }, { text: '夜に駆ける', time: 3 }, { text: 'Again and again', time: 4 }], data = { synced };
+  assert.deepEqual(linesWith('AGAIN', data).map(l => l.i), [0, 3]);
+  assert.deepEqual(linesWith('deja', data), [{ i: 0, text: 'Déjà vu, again', time: 1 }]);
+  assert.deepEqual(linesWith('yoru', data, ['', '', 'Yoru ni kakeru', ''], null).map(l => l.time), [3]);
+  assert.deepEqual(linesWith('  ', data), []);
+  assert.deepEqual(linesWith('dua', { plain: 'satu\ndua' }), [{ i: 1, text: 'dua', time: undefined }]);
+});
+
+test('stage: a line cut into short phrases keeps every word in order', () => {
+  for (const l of song.filter(l => l.text)) {
+    const ws = timed(l), cut = parts(ws, 3, 13);
+    assert.deepEqual(cut.flat(), ws);
+    assert.ok(cut.every(p => p.length === 1 || p.length <= 3 && p.map(w => w.text).join('').length <= 16), JSON.stringify(cut.map(p => p.map(w => w.text))));
+  }
+});
+
+test('stage: a wall of words has rows of one width inside its area', () => {
+  for (const widths of [[2], [1, .4, 2.6, 3], [2.1, .5, 1.7, .9, 3.4, 2, 1.1, .6, 2.8, 1.4]]) {
+    const W = 900, H = 420, rows = wall(widths, W, H);
+    const wide = rows.map(r => r.size * (widths.slice(r.from, r.to).reduce((a, b) => a + b, 0) + .3 * (r.to - r.from - 1)));
+    assert.ok(wide.every(w => Math.abs(w - wide[0]) < 1 && w <= W + 1));
+    assert.ok(rows.reduce((sum, r) => sum + r.size, 0) <= H + 1);
+    assert.equal(rows[0].from, 0); assert.equal(rows.at(-1).to, widths.length);
+    rows.slice(1).forEach((r, i) => assert.equal(r.from, rows[i].to));
+  }
+  assert.deepEqual(wall([], 900, 420), []);
 });

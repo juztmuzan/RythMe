@@ -7,8 +7,8 @@ Copy this list into the pull request or an issue for each version. The how and w
 **Prepare**
 - [ ] No open P0 or P1 fault ([levels](QUALITY_STANDARDS.md#how-serious-is-a-fault))
 - [ ] Version raised in `package.json` and `package-lock.json`
-- [ ] `CHANGELOG.md` has the version and its date
-- [ ] yt-dlp and youtubei.js refreshed
+- [ ] `CHANGELOG.md` has the version and its date, and `news()` in `renderer/js/about.js` shows its best four
+- [ ] yt-dlp, youtubei.js and ffmpeg refreshed
 - [ ] Documents and pictures up to date, English and Indonesian
 - [ ] `npm test` passes
 
@@ -22,7 +22,7 @@ Copy this list into the pull request or an issue for each version. The how and w
 - [ ] Every page opens
 - [ ] A file plays, and one format that needs ffmpeg
 - [ ] A song from YouTube Music plays, for some minutes, also minimized
-- [ ] Search, a mood on Home, lyrics and video mode work
+- [ ] Search, the charts, new releases, a mood and a genre on Search, lyrics, video mode and stage mode (key P) work
 - [ ] One song downloads and plays without internet
 - [ ] The phone remote and the media keys work
 - [ ] A poster with a photo behind it saves as a picture, a video and a moving photo, and a phone can fetch the photo with the QR code

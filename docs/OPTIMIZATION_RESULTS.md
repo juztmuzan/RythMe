@@ -22,6 +22,34 @@
 
 Memory is the private working set. Processor time while nothing happens stayed the same: about 0.27 s in 2 s over all processes in both, just after opening.
 
+## Memory while in use, after 1.8.1
+
+Measured on 1 January 2027 from the source, with YouTube's real player, a library of 1,000 invented songs plus 600 from YouTube, and music playing: pages opened and scrolled, short pauses, then stage mode. Same PC; one run without the change, one with it as it is now.
+
+| Private working set of all processes | Before | After |
+|---|---|---|
+| Just opened, until the first pause | 398–426 MB | 396–446 MB |
+| Browsing and reading, after the first pause | 422–444 MB | 97–195 MB |
+| Stage mode | 486–500 MB | 151–191 MB |
+| Browsing after stage mode | 485–490 MB | 236–248 MB |
+| Pieces missing from the sound | 0 | 0 |
+
+- **How:** over half of what opening the app puts into memory is never touched again. Above the limit (`ROOM` in `lib/steady.mjs`), and after 3 seconds without a key or the mouse, RythMe asks Windows to take it back, at most every 30 seconds.
+- **What it is not:** the memory the app has reserved stays the same, about 850–1,300 MB. Windows keeps the contents and gives them back when they are needed.
+- **Movement:** done three times in stage mode, one frame took 41 ms, all others 17 ms or less. Done three times during a 720p music video: no frame of the video was dropped.
+- **Not measured:** a PC with little memory, where giving it back may take longer.
+
+Used by hand the same day, with Task Manager beside it, two more things showed up:
+
+| Private working set | Before | After |
+|---|---|---|
+| The karaoke program while it takes the voices out of a song (test run) | 552–669 MB | mostly 110–230 MB |
+| RythMe with karaoke at work (the app in real use) | 680–935 MB | mostly 200–390 MB |
+| The Search page opened and scrolled, highest value (test run) | 821–925 MB | 493–495 MB |
+
+- **Karaoke** is a program of its own, which was not counted or handed back. It now reports its processes every 5 seconds and has their memory handed back while it works. Its speed stayed the same: 5 to 6 times as fast as the song plays. While the model is loaded, for some 5 seconds, RythMe still reaches 870–990 MB.
+- **Search:** some thirty tiles, cut to the app's corner shape on one layer, cost the graphics process about 400 MB. Each tile has a layer of its own now. Scrolling is as smooth (141–144 frames per second with and without), and the picture differs by less than one pixel.
+
 ## Size
 
 | | 1.8.0 | New | Difference |
@@ -36,7 +64,6 @@ The first three were measured before the licence text of the bundled libraries, 
 ## Not measured
 
 - Movement in the page: no file of the page was changed.
-- Memory while a music video is watched.
 - Other PCs.
 
 ## Taking it back

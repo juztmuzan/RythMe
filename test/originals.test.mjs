@@ -17,6 +17,11 @@ test('covers hardly anyone plays, karaoke and sped-up copies stand behind the so
   assert.equal(versions.length, 4);
 });
 
+test('the same recording from two editions of an album stands there once', () => {
+  const eyes = (id, duration, album = 'Everything') => ({ track: { id, title: 'Ocean Eyes', artist: 'Billie Eilish', album, duration }, plays: 1e6 });
+  assert.deepEqual(originals('ocean eyes', [eyes('a', 203), eyes('b', 202), eyes('c', 202, 'dont smile at me'), eyes('d', 260)]).songs.map(t => t.id), ['a', 'c', 'd'], 'another album or length is another one');
+});
+
 test('another song with the same title stays when people do play it', () => {
   const { songs, versions } = originals('about you', [row('About You', 'The 1975', '450M plays'), row('About You', 'Nomyn', '76K plays'), row('About You', 'Rokudenashi', '6.6M plays')]);
   assert.deepEqual(names(songs), ['The 1975', 'Rokudenashi']);

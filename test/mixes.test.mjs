@@ -18,6 +18,12 @@ test('tags name a genre in many ways', () => {
   assert.deepEqual(familiesOf(undefined), []);
 });
 
+test('songs without an artist play along, but give the mix no empty name', () => {
+  const mixes = make({ songs: songs.map((s, i) => (i % 16 < 3 ? { ...s, artist: '' } : s)) });
+  assert.ok(mixes.some(m => m.ids.some(id => Number(id.slice(1)) % 16 < 3)));
+  for (const m of mixes) assert.ok(m.artists.every(Boolean), `${m.kind}: ${JSON.stringify(m.artists)}`);
+});
+
 test('a small library gets no mixes', () => assert.deepEqual(make({ songs: songs.slice(0, 29) }), []));
 
 test('mixes hold 20 to 40 songs, none twice, and no artist twice in a row or too often', () => {

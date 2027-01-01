@@ -12,6 +12,7 @@ import { openQuality, openOutput } from './quality.js';
 import { styleLabel, styleSheet, tempoSheet } from './controls.js';
 import { say, locale } from './i18n.js';
 
+const api = window.api;
 const pad = n => String(n).padStart(2, '0');
 export const nextWake = () => state.wakes.filter(w => w.on).map(w => nextOf(w)).filter(Boolean).sort((a, b) => a - b)[0];
 
@@ -25,18 +26,11 @@ export function playbackRows() {
   (v, row) => v === 'blend' && slider(say('Lama berbaur'), { min: 1, max: 10, value: s.blendSec, format: n => say`${n} detik`, onInput: n => { setSetting('blendSec', n); row.setValue(between('blend')); } }));
   betweenRow.setValue(between(s.between));
 
-  const out = linkRow('volume', say('Sekarang lewat'), null, openOutput, player.current() ? outputName() || say('Perangkat sistem') : say('Putar lagu untuk melihatnya'));
-  whileShown(out, ['output'], () => out.setValue(outputName() || say('Perangkat sistem')));
-  const dac = item('link', toggle(say('Utamakan DAC USB'), s.usbDac, v => { setSetting('passedDac', ''); setSetting('usbDac', v); }, say('Dipakai begitu tersambung')));
-  const drawDac = () => { const d = usbDac(); dac.querySelector('small').textContent = d && outputSink() === d.deviceId ? say`${outputName(d)} sedang dipakai` : say('Dipakai begitu tersambung'); };
-  whileShown(dac, ['output'], drawDac); drawDac();
-  const speaker = item('volume', toggle(say('Samakan juga di speaker PC'), s.loudnessOnSpeaker, set('loudnessOnSpeaker'), say('Matikan supaya speaker bawaan memakai kenyaringan asli lagu.')));
-  speaker.hidden = s.loudness === 'off';
-  const next = nextWake(), routines = state.routines.filter(r => r.on).length;
-
   return [
-    ...group(say('Kualitas'),
-      linkRow('gauge', say('Kualitas lagu ini'), say('Pemutar YouTube memilih kualitas sendiri menurut koneksi. File di PC diputar utuh.'), () => openQuality())),
+    ...group(say('Musik mulai'),
+      rowEl('play', say('Saat aplikasi dibuka'), null, segmented([['resume', say('Lanjutkan antrean')], ['empty', say('Mulai kosong')]], s.onOpen, set('onOpen'))),
+      withWindows(),
+      rowEl('link', say('Saat Bluetooth tersambung'), null, segmented([['play', say('Langsung putar')], ['wait', say('Tunggu')]], s.onBluetooth, set('onBluetooth')))),
     ...group(say('Selama diputar'),
       betweenRow,
       rowEl('queue', say('Lagu yang sudah menunggu'), say('Saat ditambahkan lagi ke antrean'), segmented([['move', say('Pindahkan')], ['again', say('Tambah lagi')]], s.waiting, set('waiting'))),
@@ -44,27 +38,60 @@ export function playbackRows() {
       pickRow('video', say('Video musik'), null, [['off', say('Mati'), say('Hanya sampul lagu')], ['ask', say('Pilih di pemutar'), say('Buka lewat Mode video')], ['auto', say('Langsung dari hasil Video'), say('Video terbuka begitu diputar')]], s.videoFrom, set('videoFrom')),
       rowEl('lyrics', say('Lirik di layar penuh'), say('Satu baris di bawah video, saat videonya memenuhi layar'), segmented([['word', say('Per kata')], ['line', say('Per baris')], ['off', say('Mati')]], s.videoLyric, set('videoLyric'))),
       item('wave', toggle(say('Tanda Reff di bilah putar'), s.reffMarks, set('reffMarks'), say('Bagian reff tampak lebih terang. Tahan tombol Berikutnya untuk loncat ke sana.')))),
+    ...group(say('Musik berhenti'),
+      rowEl('radio', say('Saat antrean habis'), say('Lagu sejenis tersedia untuk lagu dari YouTube Music'), segmented([[true, say('Lanjut lagu sejenis')], [false, say('Berhenti')]], s.autoRadio, set('autoRadio'))),
+      rowEl('headphones', say('Saat headphone dicabut'), say('Juga saat Bluetooth terputus, supaya musik tidak keluar dari speaker PC'), segmented([['pause', say('Jeda')], ['keep', say('Tetap putar')]], s.onUnplug, set('onUnplug'))),
+      rowEl('volume', say('Saat aplikasi lain bersuara'), say('Kalau dijeda, musik lanjut setelah aplikasi itu diam'), segmented([['keep', say('Tetap putar')], ['pause', say('Jeda')]], s.otherSound, set('otherSound'))),
+      rowEl('expand', say('Saat layar penuh'), say('Turunkan volume RythMe saat game atau video memenuhi layar'), segmented([[0, say('Mati')], [25, '25%'], [40, '40%'], [60, '60%'], [80, '80%']], s.fullscreenVolume, set('fullscreenVolume'))),
+      rowEl('x', say('Saat aplikasi ditutup'), say('Tetap putar: jendela sembunyi di tray selama musik menyala'), segmented([['keep', say('Tetap putar')], ['stop', say('Hentikan musik')]], s.onClose, set('onClose')))),
+  ];
+}
+
+/** Opening with Windows. Windows keeps this choice itself, so it is asked for each time the page opens. */
+function withWindows() {
+  const row = item('layers', toggle(say('Buka bersama Windows'), false, on => api.app.autostart(on).then(show).catch(e => toast(e.message)), say('RythMe menunggu di tray, siap untuk musik pagi dan rutinitas.')));
+  const input = row.querySelector('input'), show = on => { input.checked = !!on; input.disabled = on === null; if (on === null) row.querySelector('small').textContent = say('Hanya untuk RythMe yang dipasang lewat installer.'); };
+  api.app.autostart().then(show).catch(() => show(null));
+  return row;
+}
+
+// ---- Suara ---------------------------------------------------------------------------------------
+export function soundRows() {
+  const s = state.settings;
+  const out = linkRow('volume', say('Sekarang lewat'), null, openOutput, player.current() ? outputName() || say('Perangkat sistem') : say('Putar lagu untuk melihatnya'));
+  whileShown(out, ['output'], () => out.setValue(outputName() || say('Perangkat sistem')));
+  const dac = item('link', toggle(say('Utamakan DAC USB'), s.usbDac, v => { setSetting('passedDac', ''); setSetting('usbDac', v); }, say('Dipakai begitu tersambung')));
+  const drawDac = () => { const d = usbDac(); dac.querySelector('small').textContent = d && outputSink() === d.deviceId ? say`${outputName(d)} sedang dipakai` : say('Dipakai begitu tersambung'); };
+  whileShown(dac, ['output'], drawDac); drawDac();
+  const speaker = item('volume', toggle(say('Samakan juga di speaker PC'), s.loudnessOnSpeaker, v => setSetting('loudnessOnSpeaker', v), say('Matikan supaya speaker bawaan memakai kenyaringan asli lagu.')));
+  speaker.hidden = s.loudness === 'off';
+
+  return [
     ...group(say('Suara keluar'),
       out,
-      linkRow('sliders', say('Bentuk suara'), null, () => go('tone'), shapeName()),
+      dac,
+      rowEl('disc', say('Presisi'), say('Suara selalu diolah dalam 32-bit float, cocok untuk headset dan DAC'), el('span.set-value', { textContent: '32-bit float' })),
+      linkRow('gauge', say('Kualitas lagu ini'), say('Pemutar YouTube memilih kualitas sendiri menurut koneksi. File di PC diputar utuh.'), () => openQuality())),
+    ...group(say('Kenyaringan'),
       pickRow('music', say('Kenyaringan lagu'), null, [
         ['off', say('Asli tiap lagu'), say('Sesuai rekaman')], ['std', say('Standar'), '-16 LUFS'], ['calm', say('Tenang'), '-20 LUFS'], ['night', say('Malam'), '-23 LUFS'],
       ], s.loudness, v => { setSetting('loudness', v); speaker.hidden = v === 'off'; }),
-      speaker,
-      rowEl('disc', say('Presisi'), say('Suara selalu diolah dalam 32-bit float, cocok untuk headset dan DAC'), el('span.set-value', { textContent: '32-bit float' })),
-      dac,
+      speaker),
+    ...group(say('Rasa suara'),
+      linkRow('sliders', say('Bentuk suara'), null, () => go('tone'), shapeName()),
       linkRow('sparkles', say('Gaya suara'), null, styleSheet, styleLabel()),
       linkRow('gauge', say('Kecepatan dan nada'), null, tempoSheet)),
-    ...group(say('Musik mulai'),
-      rowEl('play', say('Saat aplikasi dibuka'), null, segmented([['resume', say('Lanjutkan antrean')], ['empty', say('Mulai kosong')]], s.onOpen, set('onOpen'))),
-      rowEl('link', say('Saat Bluetooth tersambung'), null, segmented([['play', say('Langsung putar')], ['wait', say('Tunggu')]], s.onBluetooth, set('onBluetooth'))),
+  ];
+}
+
+// ---- Jadwal dan timer ------------------------------------------------------------------------------
+export function timedRows() {
+  const next = nextWake(), routines = state.routines.filter(r => r.on).length;
+  return [
+    ...group(say('Mulai sendiri'),
       linkRow('sun', say('Musik pagi'), say('Bangun dengan playlist kamu'), () => go('wakes'), next ? clock(next.getHours() * 60 + next.getMinutes()) : state.wakes.length ? say('Tidak berbunyi') : say('Belum ada')),
       linkRow('clock', say('Rutinitas'), say('Musik jalan sendiri menurut jam, headset, atau daya'), () => go('routines'), routines ? say`${routines} aktif` : state.routines.length ? say('Tidak berjalan') : say('Belum ada'))),
-    ...group(say('Musik berhenti'),
-      rowEl('radio', say('Saat antrean habis'), say('Lagu sejenis tersedia untuk lagu dari YouTube Music'), segmented([[true, say('Lanjut lagu sejenis')], [false, say('Berhenti')]], s.autoRadio, set('autoRadio'))),
-      rowEl('volume', say('Saat aplikasi lain bersuara'), say('Kalau dijeda, musik lanjut setelah aplikasi itu diam'), segmented([['keep', say('Tetap putar')], ['pause', say('Jeda')]], s.otherSound, set('otherSound'))),
-      rowEl('expand', say('Saat layar penuh'), say('Turunkan volume RythMe saat game atau video memenuhi layar'), segmented([[0, say('Mati')], [25, '25%'], [40, '40%'], [60, '60%'], [80, '80%']], s.fullscreenVolume, set('fullscreenVolume'))),
-      rowEl('x', say('Saat aplikasi ditutup'), say('Tetap putar: jendela sembunyi di tray selama musik menyala'), segmented([['keep', say('Tetap putar')], ['stop', say('Hentikan musik')]], s.onClose, set('onClose'))),
+    ...group(say('Berhenti sendiri'),
       linkRow('moon', say('Jam tidur'), say('Musik berhenti sendiri di malam hari'), () => go('night'), nightText()),
       linkRow('clock', say('Timer tidur'), say('Untuk sekarang saja'), sleepSheet, sleep.until ? sleepText() : say('Mati'))),
   ];

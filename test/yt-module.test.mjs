@@ -137,6 +137,15 @@ test('a package with another checksum never runs', async t => {
   assert.equal(existsSync(path.join(dir, file('18.4.0'))), false);
 });
 
+test('a slow connection gets the time to bring in the package', async t => {
+  const { go } = await setup(t, release('18.4.0')), limits = new WeakMap(), timeout = AbortSignal.timeout, given = new Map(), npm = globalThis.fetch;
+  t.mock.method(AbortSignal, 'timeout', ms => { const signal = timeout.call(AbortSignal, ms); limits.set(signal, ms); return signal; });
+  t.mock.method(globalThis, 'fetch', (url, init) => { given.set(url.endsWith('.tgz') ? 'package' : 'list', limits.get(init.signal)); return npm(url); });
+  assert.match(await go(), /^18\.4\.0 is used/);
+  assert.ok(given.get('list') <= 60e3, 'the list is small');
+  assert.ok(2.7e6 / (given.get('package') / 1e3) < 12e3, 'about 2.7 MB, also at 100 kbit/s');
+});
+
 test('a copy that does not open makes way for the shipped one', async t => {
   const { dir, keep } = await setup(t);
   keep('18.4.0');

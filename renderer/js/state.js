@@ -7,6 +7,11 @@ const api = window.api;
 export const DEFAULT_SETTINGS = {
   theme: 'dark',            // dark | light | auto
   glass: true,              // Liquid Glass (true) or flat
+  glassBlur: 'normal',      // Kejernihan kaca: clear | normal | frosted
+  zoom: 1,                  // Ukuran tampilan: 0.9 | 1 | 1.1 | 1.25
+  startPage: 'home',        // Halaman pembuka: home | search | library
+  idleScreen: 0,            // Layar santai: minutes without a touch before the full-screen view opens by itself, 0 = never
+  chartCountry: '',         // whose charts: a country, 'ZZ' = the whole world, empty = the one that goes with the language
   appIcon: 'default',
   perfLevel: 'auto',        // auto | saver | balanced | max | custom (perf.mjs)
   perfCustom: null,         // { effect: on } of Custom, once it has been used
@@ -27,6 +32,21 @@ export const DEFAULT_SETTINGS = {
   ambientLyrics: true,
   ambientTextSize: 100,     // lyrics in ambient mode, in percent; the song panel has lyricSize
   ambientControls: true,    // seek bar, buttons and the heart
+  bigMode: 'ambient',       // the face of the full-screen view used last: ambient | stage (big.js)
+  stageView: 'words',       // words | covers (the queue side by side)
+  stageStyle: 'auto',       // auto (Sutradara, director.mjs) | see STAGE_STYLES in stage-words.js
+  stageBack: 'auto',        // auto (video, photo or cover, whatever there is) | video | artist | cover
+  stageBlur: 0,             // how soft the picture or video behind is, 0-100
+  stageDim: 40,             // how dark it is, 0-100
+  stageEdge: 'fire',        // off | fire | aurora | line
+  stageEdgeForce: 70,       // 0-100
+  stageClock: 'glass',      // off | glass | line; beside the covers
+  stageCover: 'mirror',     // mirror (large covers on a shining floor) | card (a glass card each)
+  stageQueue: true,         // the queue left of the covers
+  stageSide: true,          // the lyrics right of them
+  stageTilt: true,          // a camera that glides after the pointer (stage-camera.js)
+  stageLive: true,          // Suasana konser: lamps, people with lights and the breath before a chorus (stage-live.js)
+  stageAlive: true,         // Lirik hidup: rain falls when "rain" is sung (imagery.mjs)
   npTab: 'song',            // what the player shows: song (cover) | lyrics | queue
   lyricMode: 'word',        // word | line
   lyricSize: 26,
@@ -45,12 +65,13 @@ export const DEFAULT_SETTINGS = {
   lyricTypePace: 'normal',  // slow | normal | fast
   lyricCaret: true,         // typewriter: blinking cursor
   lyricDuet: true,          // chat: second singer on the other side ("Duet di dua sisi")
+  lyricGap: 'normal',       // room between the lines: tight | normal | wide
   lyricMutedSources: [],    // lyric sources not to contact ("…tidak dihubungi lagi")
   translateTo: lang,
   lyricRomaji: false,        // show Latin romanization under non-Latin lines ("Huruf Latin")
   lockLyrics: false,        // current lyric line in Windows media controls / lock screen
   reffMarks: true,          // show reff (chorus) markers on the seek bar
-  streakOnHome: true,       // show the streak card on the Home page ("Tampilkan streak di Beranda")
+  streakOnHome: true,       // show the streak in the row above the page
   streakMotion: true,       // animate the streak flame ("Animasi streak")
   outputSinkId: '',         // chosen audio output device (empty = system default)
   lyricLatency: 0.15,       // seconds; the audio engine adds a little delay
@@ -67,10 +88,16 @@ export const DEFAULT_SETTINGS = {
   usbDac: true,             // use a USB DAC as soon as it is connected (until 1.3.1 `preferDac`, off for everyone)
   passedDac: '',            // the connected DAC for which another device was chosen by hand; forgotten once it is unplugged
   onOpen: 'resume',         // Saat aplikasi dibuka: resume | empty
+  onUnplug: 'pause',        // Saat headphone dicabut: pause | keep
   onBluetooth: 'wait',      // Saat Bluetooth tersambung: play | wait
   autoRadio: true,          // Saat antrean habis: similar songs, or stop
   otherSound: 'keep',       // Saat aplikasi lain bersuara: keep | pause (pausing would surprise people on a PC)
   fullscreenVolume: 0,      // Saat layar penuh: 0 = leave it, else turn down to this many percent
+  keepHistory: true,        // write down what is played (history, statistics, streak, suggestions)
+  keepSearches: true,       // remember what was looked for
+  autoDownload: false,      // download a song once it is liked
+  autoUpdate: true,         // a new RythMe is put in place by itself once the app is closed
+  updateTold: '',           // the version whose card was sent away with Nanti
   onClose: 'keep',          // Saat aplikasi ditutup: keep playing in the tray | stop
   // Jam tidur: minutes after midnight per weekday (1 = Monday), null = not that night
   night: { on: false, nights: { 1: 1260, 2: 1260, 3: 1260, 4: 1260, 5: 1260, 6: 1260, 7: 1260 }, morning: 300 },
@@ -87,6 +114,8 @@ export const DEFAULT_SETTINGS = {
   tempo: 1,
   pitch: 0,
   reverb: 0,   // manual room amount 0..1 ("Ruang")
+  karaoke: false,           // songs without their voice (karaoke.js)
+  karaokeVoice: 0,          // how much of it stays, 0..1
 };
 
 export const state = {
@@ -335,5 +364,6 @@ export function recoverStreak() {
   if (!st.recover.recoverable || !st.today) return false; // only once today's goal is met
   state.streakSaves = [...(state.streakSaves ?? []), st.recover.missedKey];
   save('streakSaves');
+  emit('streak');
   return true;
 }

@@ -5,73 +5,46 @@
 // Two ways to drive it:
 //   attach(container, axis)    — watches the container for .on changes (used for
 //                                persistent groups whose state other code flips:
-//                                the sidebar nav and now-playing tabs).
+//                                the menu at the left).
 //   slideLens(container, axis) — observer-free; the component repositions the lens
 //                                itself via the returned controller's to(btn). Used
 //                                by segmented controls and filter-chip rows, which are
 //                                rebuilt on navigation, so no MutationObserver lingers.
-import { dropGlass, inkGlass } from './liquid.js';
+import { dropGlass } from './liquid.js';
 import { flows, moves } from './motion.js';
 import { Spring, wake } from './spring.js';
 
 const WIDER = 14, TALLER = 18; // px the drop is larger than the capsule
 const SEEN = 220;                // ms a short tap keeps the drop up
 const GRAB = 4;                  // px the pointer has to move before a press becomes a drag
-const LARGER = .18;              // how much a coloured label grows inside the drop
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // Whenever a group gets another size (first shown, window resized, a scrollbar beside it), its glass follows.
 // One observer and a WeakMap, so a group that is gone from the page is not kept alive.
 const fit = new WeakMap();
 const sizes = new ResizeObserver(all => { for (const { target } of all) fit.get(target)?.(); });
 
-const SVG = 'http://www.w3.org/2000/svg';
-let count = 0;
-/** Coloured, larger copies of the labels for inside the drop; under it the real ones are cut out with a mask, which leaves them clickable. */
-function inkIn(drop, labels, w, h, r) {
-  const ink = document.createElement('div'), copy = document.createElement('div'), svg = document.createElementNS(SVG, 'svg');
-  ink.className = 'tab-ink'; copy.className = 'tab-copy';
-  ink.style.cssText = `clip-path:inset(0 round ${r}px);filter:${inkGlass(w, h, r)}`;
-  svg.style.cssText = 'position:absolute;width:0;height:0';
-  const holes = labels.map(b => {
-    const c = b.cloneNode(true), mask = document.createElementNS(SVG, 'mask'), path = document.createElementNS(SVG, 'path');
-    for (const a of [...c.attributes]) if (a.name !== 'class') c.removeAttribute(a.name);
-    c.style.cssText = `position:absolute;left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;
-    copy.append(c);
-    mask.id = `tab-hole-${++count}`;
-    for (const [k, v] of Object.entries({ maskUnits: 'userSpaceOnUse', x: -50, y: -50, width: 4000, height: 4000 })) mask.setAttribute(k, v);
-    path.setAttribute('fill', '#fff'); path.setAttribute('fill-rule', 'evenodd');
-    mask.append(path); svg.append(mask);
-    b.style.mask = `url(#${mask.id})`;
-    return { b, path, x: b.offsetLeft, y: b.offsetTop };
-  });
-  ink.append(copy); drop.append(svg, ink);
-  return {
-    /** The drop's middle, its size on screen, and how far it is lifted. */
-    draw(x, y, dw, dh, p) {
-      copy.style.transform = `translate(${w / 2 - x * w / dw}px, ${h / 2 - y * h / dh}px) scale(${w / dw}, ${h / dh})`;
-      copy.style.setProperty('--big', 1 + LARGER * p);
-      const e = dh / 2, half = Math.max(0, dw / 2 - e);
-      for (const o of holes) {
-        const l = x - half - o.x, t = y - e - o.y;
-        o.path.setAttribute('d', `M-50-50H4000V4000H-50ZM${l} ${t}h${2 * half}a${e} ${e} 0 0 1 0 ${dh}h${-2 * half}a${e} ${e} 0 0 1 0 ${-dh}Z`);
-      }
-    },
-    out() { for (const { b } of holes) b.style.mask = ''; },
-  };
-}
-
-function makeLens(container, axis, inked = false) {
+function makeLens(container, axis) {
   const lens = document.createElement('div');
   lens.className = 'tab-lens';
   const x = new Spring(0, 1, 1000), y = new Spring(0, 1, 1000), w = new Spring(0, 1, 1000), h = new Spring(0, 1, 1000); // middle and size of the capsule
   const up = new Spring(0, 1, 632), pull = new Spring(0, .5, 300); // lifted 0-1, stretched along the way
   const all = [x, y, w, h, up, pull], along = axis === 'x' ? x : y;
-  let W = 0, H = 0, cur = null, held = false, since = 0, landing = 0, drop = null, ink = null;
+  let W = 0, H = 0, cur = null, held = false, since = 0, landing = 0, drop = null;
   const buttons = () => [...container.querySelectorAll('button')].filter(b => !drop?.contains(b));
   const ensure = () => { if (!lens.isConnected || container.firstChild !== lens) container.prepend(lens); };
 
+  /** The label the capsule really covers has .under. That is not always the chosen one (.on): the capsule leaves it, or turns to clear glass. */
+  let covered = null;
+  const mark = () => {
+    const b = !cur || up.x > .5 ? null : buttons().find(b => Math.abs(b.offsetLeft + b.offsetWidth / 2 - x.x) <= b.offsetWidth / 2 && Math.abs(b.offsetTop + b.offsetHeight / 2 - y.x) <= b.offsetHeight / 2) ?? null;
+    if (b === covered) return;
+    covered?.classList.remove('under'); b?.classList.add('under');
+    covered = b;
+  };
+
   const draw = () => {
+    mark();
     const p = up.x, by = clamp(pull.x, 0, .27), long = 1 / (1 - Math.min(.2, by * .41)), thin = 1 - by * .14;
     const dw = (w.x + WIDER * p) * (axis === 'x' ? long : thin), dh = (h.x + TALLER * p) * (axis === 'x' ? thin : long);
     const put = (node, nw, nh) => { node.style.transform = `translate(${(x.x - nw / 2).toFixed(2)}px, ${(y.x - nh / 2).toFixed(2)}px) scale(${(nw ? dw / nw : 1).toFixed(4)}, ${(nh ? dh / nh : 1).toFixed(4)})`; };
@@ -81,7 +54,6 @@ function makeLens(container, axis, inked = false) {
     lens.style.opacity = 1 - q;
     drop.style.setProperty('--up', q.toFixed(3));
     put(drop, W + WIDER, H + TALLER);
-    ink?.draw(x.x, y.x, dw, dh, q);
   };
   const frame = dt => {
     for (const s of all) if (s !== pull) s.step(dt);
@@ -93,17 +65,15 @@ function makeLens(container, axis, inked = false) {
 
   /** The drop is drawn for one exact size: another tab, another drop. */
   const build = () => {
-    ink?.out();
     const dw = W + WIDER, dh = H + TALLER, r = Math.min(dh / 2, dw / 2, axis === 'y' && H > 44 ? (parseFloat(getComputedStyle(lens).borderTopLeftRadius) || 0) + TALLER / 2 : 1e4);
     const made = document.createElement('div');
     made.className = 'tab-drop'; made.inert = true;
     made.style.cssText = `width:${dw}px;height:${dh}px;border-radius:${r}px;--lens:${dropGlass(dw, dh, r)}`;
-    ink = inked ? inkIn(made, buttons(), dw, dh, r) : null;
     if (drop) drop.replaceWith(made); else lens.after(made);
     drop = made;
     container.classList.add('lifted');
   };
-  const lower = () => { ink?.out(); drop.remove(); drop = ink = null; container.classList.remove('lifted'); lens.style.opacity = cur ? 1 : 0; };
+  const lower = () => { drop.remove(); drop = null; container.classList.remove('lifted'); lens.style.opacity = cur ? 1 : 0; };
   const lift = () => {
     clearTimeout(landing);
     if (!flows() || !document.body.classList.contains('glass-on') || !W) return;
@@ -123,7 +93,7 @@ function makeLens(container, axis, inked = false) {
   };
   const place = (btn, animate) => {
     ensure();
-    if (!btn) { cur = null; if (drop) lower(); lens.style.opacity = 0; return; }
+    if (!btn) { cur = null; if (drop) lower(); lens.style.opacity = 0; mark(); return; }
     const glide = animate && cur && moves(); // nothing to glide from: it simply is there, instead of flying in from the corner of the bar
     cur = btn;
     size(btn);
@@ -189,10 +159,10 @@ export function slideLens(container, axis = 'x') {
   return { to: g.place, sync: g.sync };
 }
 
-/** Lens that watches a persistent container for .on changes (sidebar nav, now-playing tabs). */
-function attach(container, axis, inked) {
+/** Lens that watches a persistent container for .on changes (the menu at the left). */
+function attach(container, axis) {
   if (!container) return;
-  const g = makeLens(container, axis, inked);
+  const g = makeLens(container, axis);
   new MutationObserver(muts => {
     let cls = false, child = false;
     for (const m of muts) {
@@ -206,6 +176,5 @@ function attach(container, axis, inked) {
 }
 
 export function initGlassTabs() {
-  attach(document.getElementById('nav'), 'y');       // sidebar nav slides vertically
-  attach(document.getElementById('npTabs'), 'x', true);  // now-playing tabs slide horizontally
+  attach(document.getElementById('nav'), 'y');
 }

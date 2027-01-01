@@ -43,9 +43,24 @@ Then install the real one through its windows, over the previous version.
 1. Copy `dist/RythMe Setup <version>.exe` to `RythMe-Setup.exe`. The download links in the READMEs point to that exact name in the latest release. Do not commit the file.
 2. Get its code: `Get-FileHash .\RythMe-Setup.exe`.
 3. Merge to `main` and push. Until the release is out, the READMEs can be ahead of the download, so do the next step soon.
-4. Make a **draft** release on GitHub with the tag `v<version>`, the changes in plain words, known faults and the SHA-256 code. Attach `RythMe-Setup.exe` and publish.
+4. Make a **draft** release on GitHub with the tag `v<version>`, the changes in plain words, known faults and the SHA-256 code. Attach `RythMe-Setup.exe` and publish. RythMe shows the first points (`- …`) of the notes when it tells of the new version; what comes after a heading *Bahasa Indonesia* is shown to those who use it in Indonesian.
 
-Releases are published by hand, on purpose: the maintainer decides when.
+## Renewals without anybody
+
+`.github/workflows/renew.yml` runs on the fifth of every month and starts `build/renew.mjs`. When there is a newer Electron, it makes the next *patch* version by itself:
+
+1. Electron that is at least a week old, and a new major version only four weeks after it came out. If the new major doesn't pass, the newest version of the one before is tried.
+2. The npm packages the app uses, within their major version; the newest ffmpeg that is a week old, and the newest yt-dlp.
+3. All tests, on the Node inside that Electron.
+4. The installer, and a trial of the finished app (`build/try-app.mjs`): every page, two songs through the whole sound chain, stage and ambient mode.
+5. The release that is published now is installed, the new one is put over it without a window, and the trial runs again.
+6. Only then: the changelog, a commit on `main`, the tag and the release. An installed RythMe (1.9.0 or newer) fetches it, see `lib/app-update.mjs`.
+
+Nothing is published when something fails; GitHub sends a mail and the next month tries again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
+
+To try it without publishing, choose **Actions → Renew → Run workflow** on GitHub, or run `node build/renew.mjs` in a fresh clone (it runs `npm ci` and puts `package.json` back first). To stop the renewals, choose **Disable workflow** there.
+
+It can't see: karaoke and video mode, since GitHub's machines have no graphics card and YouTube turns them away.
 
 ## 5. Check afterwards
 
@@ -53,7 +68,7 @@ Download the file through the link in the README and compare its SHA-256 with th
 
 ## When a release turns out bad
 
-1. On GitHub, mark the release as a **pre-release**. The download link then gives the previous version again.
+1. On GitHub, mark the release as a **pre-release**. The download link then gives the previous version again, and no RythMe fetches it any more; those that have it keep it until a newer one is out.
 2. Say in its notes what is wrong and what to do.
 3. Repair it, with a test, and publish a new patch version. Never replace the file of a published version: its code would no longer match.
 

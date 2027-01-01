@@ -4,7 +4,7 @@
 // Album is omitted on purpose: the play log stores no album, so there is nothing honest to rank.
 // Controls (tabs, toggle) are kept alive and only the data below them is refilled, so the liquid-glass
 // lens slides instead of being rebuilt on every tap.
-import { state, streak } from './state.js';
+import { state } from './state.js';
 import { playList, playTrack } from './player.js';
 import { el, icon, iconBtn, cover, segmented, menu, fold } from './ui.js';
 import { go, head, registerPage } from './views.js';
@@ -176,7 +176,7 @@ function polaSection(first) {
 
 // ---- Page -----------------------------------------------------------------------------
 function statistikPage() {
-  const first = firstHeardMap(), days = streak().days;
+  const first = firstHeardMap();
   const stepLabel = el('span.kilas-step-label'), stepSub = el('span.st-step-sub.muted'), content = el('div');
   const nextBtn = iconBtn('chevron-right', say('Berikutnya'), () => { offset--; paint(); });
   const tabs = segmented(GRAINS, grain, v => { grain = v; offset = 0; paint(); }, { cls: 'kilas-grain' });
@@ -189,7 +189,7 @@ function statistikPage() {
     content.replaceChildren(...[mainCard(p, c, first), c.plays.length ? palingSection(c, p) : null].filter(Boolean));
   }
   paint();
-  return [head(say('Statistik'), el('span.st-streak', { title: say`Streak ${days} hari` }, icon('flame', { size: 14, fill: true }), String(days))), tabs, stepper, content, polaSection(first)].filter(Boolean);
+  return [head(say('Statistik')), tabs, stepper, content, polaSection(first)].filter(Boolean);
 }
 
 registerPage('statistik', statistikPage);

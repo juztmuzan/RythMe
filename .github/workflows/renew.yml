@@ -1,0 +1,48 @@
+# Keeps RythMe up to date without anybody: once a month it looks for a newer Electron, builds RythMe with it, tries that out, and publishes it.
+# Every installed RythMe then fetches it (lib/app-update.mjs). What it does is in build/renew.mjs and docs/RELEASE_PROCESS.md.
+# No actions of others are used here, only what the machine has on board: nothing that can be taken over, and nothing that needs renewing itself.
+name: Renew
+
+on:
+  schedule:
+    - cron: '23 4 5 * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish it when everything passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # the new version and its release
+  actions: write  # see the last step
+
+concurrency: renew
+
+jobs:
+  renew:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Fetch the source
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" RythMe
+      - name: Renew, try out and publish
+        working-directory: RythMe
+        env:
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+        run: node build/renew.mjs
+      # GitHub switches a schedule off when nothing happens in a repository for 60 days. Switching it on again starts that count anew.
+      - name: Stay switched on
+        if: always()
+        run: gh workflow enable renew.yml --repo "$GITHUB_REPOSITORY"

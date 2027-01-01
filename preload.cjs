@@ -12,9 +12,9 @@ const listen = channel => fn => {
 contextBridge.exposeInMainWorld('api', {
   lang: ipcRenderer.sendSync('app:lang'),
   yt: {
-    search: invoke('yt:search'), songs: invoke('yt:songs'), suggest: invoke('yt:suggest'), radio: invoke('yt:radio'), mood: invoke('yt:mood'),
+    search: invoke('yt:search'), songs: invoke('yt:songs'), all: invoke('yt:all'), charts: invoke('yt:charts'), releases: invoke('yt:releases'), tileArt: invoke('yt:tileArt'), suggest: invoke('yt:suggest'), radio: invoke('yt:radio'), mood: invoke('yt:mood'),
     alternatives: invoke('yt:alternatives'), album: invoke('yt:album'), playlist: invoke('yt:playlist'),
-    artist: invoke('yt:artist'), home: invoke('yt:home'), match: invoke('yt:match'), quality: invoke('yt:quality'),
+    artist: invoke('yt:artist'), artistList: invoke('yt:artistList'), home: invoke('yt:home'), match: invoke('yt:match'), video: invoke('yt:video'), quality: invoke('yt:quality'),
   },
   sound: { facts: invoke('sound:facts'), inspect: invoke('sound:inspect'), stopInspect: invoke('sound:stopInspect'), onInspect: listen('sound:inspecting') },
   ytSpeed: invoke('yt:speed'), ytLook: invoke('yt:look'),
@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('api', {
   store: { get: invoke('store:get'), set: invoke('store:set') },
   backup: { export: invoke('backup:export'), import: invoke('backup:import') },
   file: { save: invoke('file:save'), savePair: invoke('file:savePair'), show: invoke('file:show') },
+  modules: { version: invoke('modules:version'), check: invoke('modules:check'), last: invoke('modules:last') },
+  update: { state: invoke('update:state'), download: invoke('update:download'), install: invoke('update:install'), onChange: listen('update') },
   openExternal: invoke('open:external'),
   downloads: {
     list: invoke('downloads:list'),
@@ -38,7 +40,12 @@ contextBridge.exposeInMainWorld('api', {
     pickDir: invoke('downloads:pickDir'), resetDir: invoke('downloads:resetDir'), openDir: invoke('downloads:openDir'),
     onSnapshot: listen('downloads:snapshot'),
   },
-  app: { setLang: invoke('app:setLang'), icon: invoke('app:icon'), theme: invoke('app:theme'), specs: invoke('app:specs'), online: invoke('app:online'), fullscreen: invoke('window:fullscreen'), focusMain: invoke('window:focusMain'),
+  karaoke: {
+    info: invoke('karaoke:info'), getModel: invoke('karaoke:getModel'), stopModel: invoke('karaoke:stopModel'),
+    begin: invoke('karaoke:begin'), work: invoke('karaoke:work'), end: invoke('karaoke:end'), close: invoke('karaoke:close'),
+    size: invoke('karaoke:size'), clear: invoke('karaoke:clear'), onNews: listen('karaoke'),
+  },
+  app: { version: invoke('app:version'), setLang: invoke('app:setLang'), icon: invoke('app:icon'), theme: invoke('app:theme'), specs: invoke('app:specs'), autostart: invoke('app:autostart'), online: invoke('app:online'), fullscreen: invoke('window:fullscreen'), focusMain: invoke('window:focusMain'),
     onClosing: listen('app:closing'), onAway: listen('app:away'), onFull: listen('app:full'), saved: () => ipcRenderer.send('app:saved') },
   remote: { start: invoke('remote:start'), stop: invoke('remote:stop'), info: invoke('remote:info'), onPhones: listen('remote:phones') },
   stickers: { list: invoke('stickers:list'), save: invoke('stickers:save'), remove: invoke('stickers:remove') },
@@ -57,5 +64,7 @@ contextBridge.exposeInMainWorld('api', {
     onStatus: listen('engine:status'),
     quiet: q => ipcRenderer.send('engine:quiet', q),
     onQuiet: listen('engine:quiet'),
+    level: v => ipcRenderer.send('engine:level', v),
+    onLevel: listen('engine:level'),
   },
 });

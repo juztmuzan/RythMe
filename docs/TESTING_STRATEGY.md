@@ -26,7 +26,7 @@ They use Node's own test runner and never touch the network or your library.
 | Library and settings | `store*`, `state`, `home`, `folders`, `twins` |
 | Network, YouTube and search | `net*`, `yt-*`, `search`, `originals`, `mixes` |
 | Downloads | `downloads`, `ytdlp*`, `song-tags`, `song-file` |
-| Files and sound | `local`, `decode`, `inspect`, `sound`, `steady`, `watch`, `playback`, `playlist-end` |
+| Files and sound | `local`, `decode`, `inspect`, `sound`, `steady`, `watch`, `playback`, `playlist-end`, `karaoke*` |
 | Lyrics | `lyrics`, `latin`, `verse`, `reff` |
 | Phone | `remote`, `send` |
 | Posters and moving photos | `layers`, `stickers`, `live-photo` |

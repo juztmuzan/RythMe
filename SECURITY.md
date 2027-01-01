@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/juztmuzan/RythMe/releases/latest) gets security fixes. RythMe does not update itself, so please install the newest version before you report something.
+Only the [latest release](https://github.com/juztmuzan/RythMe/releases/latest) gets security fixes. RythMe installs it by itself when it is closed (from 1.9.0 on); please see that you have the newest version before you report something.
 
 ## Report a vulnerability
 
@@ -32,7 +32,7 @@ Problems in Electron, ffmpeg, yt-dlp or a package belong with those projects. Do
 - **The phone remote** is off until you turn it on. Every request needs a random 128-bit key from the QR code, and a new key is made each time.
 - **Sending a moving photo to a phone** opens an address of its own with its own key. It gives that one photo, takes no commands, and closes with the window that shows the code.
 - **youtubei.js**, which RythMe renews by itself, must be at least a week old, carry npm's provenance record of the project's own repository, match its SHA-512 checksum and pass a trial before it is used.
-- **yt-dlp** renews itself with its own updater, which checks the SHA-256 of the release.
+- **yt-dlp** renews itself with its own updater, which checks the SHA-256 of the release. **ffmpeg** and **RythMe** itself are fetched from their GitHub releases and used only with the SHA-256 that GitHub lists. The installer is not signed, so whoever controls the repository controls the updates: protect that GitHub account with two-factor sign-in.
 - **Each release** lists the SHA-256 code of the installer, so you can [check the file](docs/INSTALL.md#check-the-file).
 
 ## Known limits

@@ -6,45 +6,44 @@
   <title>RythMe</title>
   <link rel="stylesheet" href="css/glass.css">
 </head>
-<body class="theme-dark glass-on lens-on">
+<body class="theme-dark glass-on lens-on np-hidden">
   <div id="bg" aria-hidden="true"><div class="bg-ambient"></div><div class="bg-art"></div><div class="bg-art"></div><div class="bg-tint"></div></div>
   <div id="titlebar"></div>
 
+  <div class="brand">
+    <!-- The logo without its tile (build/make_icons.py): clear glass that takes the colour of what lies behind it. -->
+    <svg viewBox="66 102 348 276" aria-hidden="true">
+      <defs>
+        <linearGradient id="brandEdge" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="372"><stop offset="0"/><stop offset="1"/></linearGradient>
+        <mask id="brandBehind"><path fill="#fff" d="M0 0h480v480H0z"/><rect x="169" y="108" width="142" height="178" rx="71"/></mask>
+      </defs>
+      <g mask="url(#brandBehind)"><rect x="87" y="123" width="112" height="234" rx="56"/><rect x="281" y="123" width="112" height="234" rx="56"/></g>
+      <rect x="184" y="123" width="112" height="148" rx="56"/>
+    </svg>
+    <!-- The name, drawn with round strokes like the logo; its M is the logo's. -->
+    <svg class="wordmark" viewBox="2 4 251 74" role="img" aria-label="RythMe">
+      <defs><linearGradient id="brandInk" gradientUnits="userSpaceOnUse" x1="75" y1="0" x2="230" y2="0"><stop offset="0"/><stop offset="1"/></linearGradient></defs>
+      <path pathLength="1" d="M6 54V8h12a12 12 0 0 1 0 24H6h12a12 12 0 0 1 12 12v10"/>
+      <path pathLength="1" d="M46 28v13a12 12 0 0 0 24 0V28v28a12 12 0 0 1-21.5 7.3"/>
+      <path pathLength="1" d="M92 12v32a10 10 0 0 0 10 10"/><path pathLength="1" d="M84 28h18"/>
+      <path pathLength="1" d="M117 8v46V40a12 12 0 0 1 24 0v14"/>
+      <path pathLength="1" d="M158 54V20a12 12 0 0 1 24 0v17V20a12 12 0 0 1 24 0v34"/>
+      <path pathLength="1" d="M222 41h26a13 13 0 1 0-4.6 9.9"/>
+    </svg></div>
+  <div id="top"></div>
+
   <aside id="side" class="glass">
-    <div class="brand">
-      <!-- The logo without its tile (build/make_icons.py): clear glass that takes the colour of what lies behind it. -->
-      <svg viewBox="66 102 348 276" aria-hidden="true">
-        <defs>
-          <linearGradient id="brandEdge" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="372"><stop offset="0"/><stop offset="1"/></linearGradient>
-          <mask id="brandBehind"><path fill="#fff" d="M0 0h480v480H0z"/><rect x="169" y="108" width="142" height="178" rx="71"/></mask>
-        </defs>
-        <g mask="url(#brandBehind)"><rect x="87" y="123" width="112" height="234" rx="56"/><rect x="281" y="123" width="112" height="234" rx="56"/></g>
-        <rect x="184" y="123" width="112" height="148" rx="56"/>
-      </svg>
-      <!-- The name, drawn with round strokes like the logo; its M is the logo's. -->
-      <svg class="wordmark" viewBox="2 4 251 74" role="img" aria-label="RythMe">
-        <defs><linearGradient id="brandInk" gradientUnits="userSpaceOnUse" x1="75" y1="0" x2="230" y2="0"><stop offset="0"/><stop offset="1"/></linearGradient></defs>
-        <path pathLength="1" d="M6 54V8h12a12 12 0 0 1 0 24H6h12a12 12 0 0 1 12 12v10"/>
-        <path pathLength="1" d="M46 28v13a12 12 0 0 0 24 0V28v28a12 12 0 0 1-21.5 7.3"/>
-        <path pathLength="1" d="M92 12v32a10 10 0 0 0 10 10"/><path pathLength="1" d="M84 28h18"/>
-        <path pathLength="1" d="M117 8v46V40a12 12 0 0 1 24 0v14"/>
-        <path pathLength="1" d="M158 54V20a12 12 0 0 1 24 0v17V20a12 12 0 0 1 24 0v34"/>
-        <path pathLength="1" d="M222 41h26a13 13 0 1 0-4.6 9.9"/>
-      </svg></div>
     <nav id="nav" aria-label="Navigasi utama"></nav>
-    <div class="side-section">
-      <div class="side-head"><span data-say="Playlist##many">Playlist</span></div>
-      <div id="sidePlaylists" class="side-list"></div>
-    </div>
+    <div id="sidePlaylists" class="side-list"></div>
   </aside>
 
   <main id="view" tabindex="-1"></main>
   <div id="pageBar" aria-hidden="true"><i></i></div>
 
-  <section id="np" class="glass" aria-label="Sedang diputar">
+  <section id="np" class="glass" aria-label="Panel lagu">
     <header class="np-head">
-      <div class="np-from"><small class="eyebrow" data-say="Sedang diputar">Sedang diputar</small><strong id="npFrom"></strong></div>
-      <div id="npTools" class="np-group"></div>
+      <div class="np-from"><h2 id="npName"></h2><small id="npFrom" class="eyebrow"></small></div>
+      <div id="npTools" class="np-tools"></div>
     </header>
     <div id="media" class="media">
       <div id="yt"></div>
@@ -52,7 +51,6 @@
       <div id="mediaEmpty" data-say="Pilih lagu untuk mulai">Pilih lagu untuk mulai</div>
       <div id="videoGuard" class="video-guard" aria-hidden="true"><span id="videoGuardPlay" class="vg-play"></span></div>
     </div>
-    <div id="npLine" class="np-line" aria-hidden="true"></div>
     <div id="npPanel" class="np-panel">
       <div id="lyrics" class="lyrics"></div>
       <div id="queueView" class="queue-view" hidden></div>
@@ -61,11 +59,10 @@
       <div class="np-text"><div id="npTitle" class="np-title"></div><button id="npArtist" class="np-artist"></button></div>
       <div id="npActions" class="np-actions"></div>
     </div>
-    <button id="npNext" class="np-next" hidden></button>
-    <div id="npTabs" class="np-tabs" role="tablist"></div>
+    <div id="npLine" class="np-line" aria-hidden="true" hidden></div>
+    <div id="npNext" class="np-next"></div>
   </section>
 
-  <header id="videoHead" hidden></header>
   <div id="videoLine" aria-hidden="true"></div>
 
   <footer id="bar" class="glass">
@@ -73,7 +70,7 @@
     <div class="bar-track">
       <button id="barCover" class="cover sm" aria-label="Panel lagu"></button>
       <div class="bar-text"><div id="barTitle" class="t"></div><div id="barArtist" class="a"></div></div>
-      <span id="barLike" class="np-twin"></span>
+      <span id="barLike"></span>
     </div>
     <div class="bar-center">
       <div id="controls" class="controls"></div>

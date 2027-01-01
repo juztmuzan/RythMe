@@ -1,11 +1,11 @@
 {
   "name": "rythme",
   "productName": "RythMe",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Desktop music player with synced lyrics",
   "author": "RythMe",
   "license": "MIT",
-  "main": "main.mjs",
+  "main": "start.mjs",
   "type": "module",
   "private": true,
   "scripts": {
@@ -35,6 +35,7 @@
     ],
     "productName": "RythMe",
     "files": [
+      "start.mjs",
       "main.mjs",
       "preload.cjs",
       "renderer/**/*",

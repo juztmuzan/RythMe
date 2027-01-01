@@ -155,7 +155,7 @@ export function performanceRows() {
   // ---- Effects: built once, so that the switch under the finger keeps its focus and its motion.
   const HINTS = { frost: say('Yang ada di belakang panel terlihat buram'), lens: say('Tepi panel dan menu membengkokkan yang lewat di baliknya'),
     liquid: say('Tab, tombol, slider, dan menu bergerak seperti cairan saat disentuh'),
-    moving: say('Cahaya dan piringan di bar pemutar, api streak, dan latar mode ambient'), motion: say('Perpindahan halaman, daftar, dan lirik'),
+    moving: say('Cahaya dan piringan di bar pemutar, api streak, serta latar dan cahaya mode ambient dan panggung'), motion: say('Perpindahan halaman, daftar, dan lirik'),
     lyricBlur: say('Tanpa ini, baris lain cukup dibuat pudar'), highRefresh: say('Lirik digambar mengikuti layar, bukan sekitar 60 kali per detik'),
     pictures: say('Hemat memakai sampul yang lebih kecil, jadi RAM lebih ringan'), video: say('Untuk kartu lirik dan poster') };
   const WHY = { glass: say('Perlu gaya Kaca di Tampilan'), frost: say('Perlu kaca buram'), motion: say('Perlu animasi halus'), hz: say('Layar ini hanya 60 Hz') };

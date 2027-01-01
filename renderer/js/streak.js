@@ -1,7 +1,7 @@
-// Streak ("Nyala" / HARI BERUNTUN): Home card + "Api kamu sekarang" sheet + "Tingkat api" gallery.
+// Streak ("Nyala" / HARI BERUNTUN): "Api kamu sekarang" sheet + "Tingkat api" gallery.
 // Layout, flame ladder, progress ("N hari lagi menuju X"), stats and toggles.
 // The flame itself is drawn in flame.js.
-import { state, setSetting, on, streak, recoverStreak, FLAMES, FLAME_AT } from './state.js';
+import { state, setSetting, streak, recoverStreak, FLAMES, FLAME_AT } from './state.js';
 import { el, icon, iconBtn, sheet, toggle, toast } from './ui.js';
 import { flame, flameOn, FLAME_COLORS } from './flame.js';
 import { moves, GLIDE } from './motion.js';
@@ -23,12 +23,6 @@ function nextInfo(st) {
 const stat = (value, label) =>
   el('div.sh-stat', {}, el('b', { textContent: value }), el('small', { textContent: label }));
 
-/** The streak's place on the Home page, empty when the card is switched off. */
-export const streakSlot = () => el('div.streak-slot', {}, state.settings.streakOnHome ? streakCard() : null);
-
-// Shows at once, also on the Home page behind the sheet.
-on('settings', k => { if (k === 'streakOnHome') document.querySelector('.streak-slot')?.replaceWith(streakSlot()); });
-
 /** Counts up to the number while the flame catches. */
 function countUp(node, to) {
   node.textContent = String(to);
@@ -42,22 +36,10 @@ function countUp(node, to) {
   requestAnimationFrame(step);
 }
 
-/** The streak card — taps open the detail sheet. */
-function streakCard() {
-  const st = streak();
-  // Grey until today's minutes are in, with the bar showing how far along you are.
-  const line = st.today ? say('Hari ini sudah terisi. Streak aman.')
-    : st.recover.recoverable ? say`Dengarkan ${st.goal} menit hari ini untuk memulihkan streak (${st.todayMin}/${st.goal} menit)`
-    : say`Dengarkan ${st.goal} menit hari ini agar api tidak padam (${st.todayMin}/${st.goal} menit)`;
-  return el('div.streak.surface.streak-card', { style: `--flame:${FLAME_COLORS[st.today ? st.level : 0].glow}`, attrs: { role: 'button', tabindex: '0' }, on: { click: openStreak, keydown: e => { if (e.key === 'Enter') openStreak(); } } },
-    flame(st.today ? st.level : 0, 64, { live: st.today }),
-    el('div.streak-main', {},
-      el('span.streak-n', { textContent: String(st.days) }),
-      el('span.streak-u', { textContent: say('hari beruntun') }),
-      el('span.streak-lv', { textContent: line }),
-      st.today ? null : el('div.streak-today', {}, el('i', { style: `width:${Math.min(100, st.todayMin / st.goal * 100)}%` }))),
-    icon('chevron-right', { size: 22, cls: 'streak-go' }));
-}
+/** Whether today is in, and what is still missing. */
+export const streakLine = st => (st.today ? say('Hari ini sudah terisi. Streak aman.')
+  : st.recover.recoverable ? say`Dengarkan ${st.goal} menit hari ini untuk memulihkan streak (${st.todayMin}/${st.goal} menit)`
+  : say`Dengarkan ${st.goal} menit hari ini agar api tidak padam (${st.todayMin}/${st.goal} menit)`);
 
 /** "Api kamu sekarang" — hero flame, level progress, stats, recovery and toggles. */
 export function openStreak() {
@@ -94,13 +76,14 @@ export function openStreak() {
           iconBtn('share', say('Kirim gambar streak'), openStreakShare),
           iconBtn('info', say('Tingkat api'), openFlameGallery))),
       progress,
+      st.recover.recoverable ? '' : el('p.streak-line', { textContent: streakLine(st) }),
       el('div.sh-stats', {},
         stat(String(st.best), say('Terpanjang')),
         stat(String(st.totalDays), say('Hari bermusik')),
         stat(`${st.recover.cap - st.recover.monthUsed}/${st.recover.cap}`, say('Pemulihan'))),
       recover ?? '',
       el('div.streak-toggles', {},
-        toggle(say('Tampilkan streak di Beranda'), state.settings.streakOnHome, v => setSetting('streakOnHome', v)),
+        toggle(say('Tampilkan streak di atas halaman'), state.settings.streakOnHome, v => setSetting('streakOnHome', v)),
         toggle(say('Animasi streak'), state.settings.streakMotion, v => setSetting('streakMotion', v),
           fx.motion ? '' : say('Tidak bergerak selama Animasi halus mati di Performa'))));
     if (first) {
