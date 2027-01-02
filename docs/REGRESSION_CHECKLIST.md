@@ -23,6 +23,7 @@ Tried on 1 January 2027, on one Windows 11 PC and on GitHub's machine.
 | Panels and menus stay on the screen | source, three window sizes | Passed |
 | Memory while in use | source, real YouTube, with Task Manager beside it | Passed, see the [results](OPTIMIZATION_RESULTS.md#memory-while-in-use-190) |
 | A release made by the robot | on GitHub, 2 January 2027 | Passed: 1.9.1-beta.1 at the second try, 1.9.1 at the first |
+| The robot started by its timetable | on GitHub, 2 January 2027 | Passed, but almost eight hours after the timetable was changed; it found nothing newer |
 | Karaoke on a card of AMD or Intel | | Not tested |
 | A PC with little memory; listening for an hour | | Not tested |
 | Phone remote and *Send moving photo to phone* with a real phone | | Not tested |
