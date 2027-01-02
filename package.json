@@ -1,7 +1,7 @@
 {
   "name": "rythme",
   "productName": "RythMe",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Desktop music player with synced lyrics",
   "author": "RythMe",
   "license": "MIT",
@@ -16,14 +16,14 @@
   "dependencies": {
     "any-ascii": "^0.3.3",
     "kuromoji": "^0.1.2",
-    "music-metadata": "^13.5.1",
+    "music-metadata": "^13.8.0",
     "pinyin-pro": "^3.29.5",
     "qrcode": "^1.5.4",
     "youtubei.js": "^18.3.0"
   },
   "devDependencies": {
     "@mediapipe/tasks-vision": "^1.4.0",
-    "electron": "^45.8.2",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0",
     "mediabunny": "^1.66.7"
   },

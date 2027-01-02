@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 (2027-01-02)
+
+- Renewed: Electron 45.8.2 → 45.8.3, music-metadata 13.5.1 → 13.8.0.
+- Comes with FFmpeg 9.1 and yt-dlp 2026.12.12.
+
 ## 1.9.0 (2027-01-01)
 
 A new layout: the page has the whole window, and everything around it floats.
