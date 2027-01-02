@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { later } from '../lib/daily.mjs';
-import { again, choose, logged, nextBeta, nextVersion } from '../build/choose.mjs';
+import { again, choose, leftover, logged, nextBeta, nextVersion } from '../build/choose.mjs';
 
 const NOW = Date.parse('2027-06-01'), ago = days => new Date(NOW - days * 864e5).toISOString();
 
@@ -34,6 +34,19 @@ test('a renewal is a repair, written on top of the changelog', () => {
   assert.equal(logged(log.replace('## ', '## Not released yet\n\n- Half done.\n\n## '), '1.9.1', '2027-02-05', []), null);
 });
 
+test('what was tried out but not published is found again, and nothing else is', () => {
+  const sha = 'ab'.repeat(32), file = { name: 'RythMe-Setup.exe', state: 'uploaded', digest: `sha256:${sha}` };
+  const release = (tag_name, o = {}) => ({ tag_name, draft: true, author: { login: 'github-actions[bot]' }, body: `SHA-256 \`${sha}\``, assets: [file], ...o });
+  const old = release('v1.9.0', { draft: false });
+  assert.equal(leftover([release('v1.9.1'), old], '1.9.1', false)?.tag_name, 'v1.9.1');
+  assert.equal(leftover([release('v1.9.1-beta.2'), old], '1.9.0', true)?.tag_name, 'v1.9.1-beta.2');
+  for (const [why, r, beta] of [['published', release('v1.9.1', { draft: false })], ['of a person', release('v1.9.1', { author: { login: 'somebody' } })], ['half there', release('v1.9.1', { assets: [{ ...file, state: 'starter' }] })],
+    ['another file', release('v1.9.1', { assets: [{ ...file, digest: `sha256:${'cd'.repeat(32)}` }] })], ['no file', release('v1.9.1', { assets: [] })], ['no notes', release('v1.9.1', { body: null })],
+    ['another version', release('v1.9.2')], ['a beta for everybody', release('v1.9.1-beta.1')], ['not a beta', release('v1.9.1'), true], ['a beta of long ago', release('v1.9.1-beta.1'), true]]) {
+    assert.equal(leftover([r, old], '1.9.1', !!beta), undefined, why);
+  }
+});
+
 test('the schedule leans on nobody else\'s actions', () => {
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/renew.yml', import.meta.url), 'utf8'), /^\s*-?\s*uses:/m);
 });
@@ -45,4 +58,7 @@ test('a connection that broke is asked again, one that stays broken is told', as
   asked = 0;
   await assert.rejects(again(async () => { asked++; throw new TypeError('fetch failed'); }, 0), /fetch failed/);
   assert.equal(asked, 3);
+  asked = 0;
+  await assert.rejects(again(() => { asked++; throw new Error('HTTP 500'); }, 0, 5), /HTTP 500/, 'also when it throws at once');
+  assert.equal(asked, 6);
 });

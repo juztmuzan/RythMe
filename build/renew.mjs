@@ -10,7 +10,7 @@ import path from 'node:path';
 import { later } from '../lib/daily.mjs';
 import { fetched, trial, unpack } from '../lib/ffmpeg.mjs';
 import { toFile } from '../lib/net.mjs';
-import { again, choose, logged, nextBeta, nextVersion } from './choose.mjs';
+import { again, choose, leftover, logged, nextBeta, nextVersion } from './choose.mjs';
 
 const root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(root, ...p), json = p => JSON.parse(readFileSync(at(p), 'utf8'));
 const publish = process.env.PUBLISH === 'true', beta = process.env.BETA === 'true', CI = !!process.env.GITHUB_ACTIONS, REPO = process.env.GITHUB_REPOSITORY, DAY = 864e5, WEEK = 7 * DAY, AGE = beta ? 3 : 7; // days that Electron has to be out
@@ -80,11 +80,21 @@ async function tryUpdate(setup, version) {
   tryApp(installed(), 'installed', version);
 }
 
+const releases = () => get(`https://api.github.com/repos/${REPO}/releases?per_page=20`);
+/** What goes to GitHub at the very end, when all the work is done: that may take a few minutes more. */
+const surely = work => again(work, 30e3, 6);
+/** What is latest goes to every RythMe. */
+const release = tag => surely(() => run(`gh release edit ${tag} --repo ${REPO} --draft=false ${beta ? '--prerelease' : '--latest'}`));
+
 async function main() {
-  const used = lockedAt('electron'), now = json('package.json').version, version = beta ? nextBeta(now, ask('git tag').split(/\s+/)) : publish ? nextVersion(now) : now;
+  const used = lockedAt('electron'), now = json('package.json').version, there = publish ? await releases() : [], ready = publish && leftover(there, now, beta);
+  if (ready) { console.log(`${ready.tag_name} was tried out before, but not published.`); return release(ready.tag_name); }
+  // The version on main is not out, and its file is lost: then that one is made again.
+  const redo = publish && !beta && !there.some(r => !r.draft && r.tag_name === `v${now}`);
+  const version = beta ? nextBeta(now, ask('git tag').split(/\s+/)) : publish && !redo ? nextVersion(now) : now;
   const { time } = await get('https://registry.npmjs.org/electron'), found = choose(time, used, Date.now(), AGE);
   console.log(`Electron ${used}; to try: ${found.join(', ') || 'nothing newer'}`);
-  if (publish && !found.length) return;
+  if (publish && !found.length && !redo) return;
   const date = new Date().toISOString().slice(0, 10), log = readFileSync(at('CHANGELOG.md'), 'utf8');
   if (publish && !logged(log, version, date, [])) throw new Error('The changelog has changes that are not released: release those by hand first.');
   const was = Object.fromEntries(['electron', ...LIBRARIES].map(n => [n, lockedAt(n)])), outside = await programs();
@@ -101,19 +111,22 @@ async function main() {
   console.log(`\nRythMe ${version}\n${lines.join('\n')}\nSHA-256 ${sha256}`);
   if (!publish) return;
 
-  writeFileSync(at('CHANGELOG.md'), logged(log, version, date, lines));
+  if (!redo) writeFileSync(at('CHANGELOG.md'), logged(log, version, date, lines));
   const notes = at('dist', 'notes.md'), says = beta
     ? [`A beta: a first try of RythMe ${nextVersion(now)}, for who wants to help. No RythMe fetches it by itself; once installed, it does move on to the finished version.`, `Versi beta: percobaan pertama RythMe ${nextVersion(now)}, untuk yang mau ikut mencoba. RythMe tidak mengambilnya sendiri; kalau sudah dipasang, ia tetap pindah ke versi jadinya.`]
     : ['An installed RythMe (1.9.0 or newer) fetches this by itself and installs it when it is closed.', 'RythMe 1.9.0 ke atas mengambilnya sendiri dan memasangnya saat ditutup.'];
   writeFileSync(notes, `RythMe itself is the same; the parts it is made of are newer. Made, tried out and published by itself.\n\n${lines.map(l => `- ${l}`).join('\n')}\n\n${says[0]}\n\nSHA-256 \`RythMe-Setup.exe\`: \`${sha256}\`\n\n## Bahasa Indonesia\n\nRythMe-nya sama, bagian penyusunnya yang lebih baru. Dirakit, diuji, dan diterbitkan secara otomatis.\n\n${baris.map(l => `- ${l}`).join('\n')}\n\n${says[1]}\n`);
   run('git add package.json package-lock.json CHANGELOG.md build/ffmpeg/ffmpeg-LICENSE.txt build/ffmpeg/ffmpeg-README.txt');
-  run(`git commit -m "RythMe ${version}: Electron ${electron}"`);
+  run(`git commit --allow-empty -m "RythMe ${version}: Electron ${electron}"`);
   // Refused when somebody changed main meanwhile: then nothing is published either. A beta is only a tag.
-  run(`git push origin HEAD:${beta ? `refs/tags/v${version}` : 'main'}`);
+  await surely(() => run(`git push origin HEAD:${beta ? `refs/tags/v${version}` : 'main'}`));
   // First as a draft, so nobody can fetch half a file.
-  run(`gh release create v${version} "${setup}" --repo ${REPO} --draft ${beta ? '--prerelease ' : ''}--target ${ask('git rev-parse HEAD')} --title "RythMe ${version}" --notes-file "${notes}"`);
-  const draft = (await get(`https://api.github.com/repos/${REPO}/releases?per_page=10`)).find(r => r.tag_name === `v${version}`);
-  if (draft?.assets[0]?.digest !== `sha256:${sha256}`) throw new Error('GitHub has another file than the one that was tried. It stays a draft.');
-  run(`gh release edit v${version} --repo ${REPO} --draft=false ${beta ? '--prerelease' : '--latest'}`); // what is latest goes to every RythMe
+  const head = ask('git rev-parse HEAD'), mine = async () => (await releases()).filter(r => r.draft && r.tag_name === `v${version}` && r.author.login === 'github-actions[bot]');
+  await surely(async () => {
+    for (const half of await mine()) run(`gh api -X DELETE repos/${REPO}/releases/${half.id}`); // of a try that broke off
+    run(`gh release create v${version} "${setup}" --repo ${REPO} --draft ${beta ? '--prerelease ' : ''}--target ${head} --title "RythMe ${version}" --notes-file "${notes}"`);
+  });
+  if ((await mine())[0]?.assets[0]?.digest !== `sha256:${sha256}`) throw new Error('GitHub has another file than the one that was tried. It stays a draft.');
+  await release(`v${version}`);
 }
 await main();

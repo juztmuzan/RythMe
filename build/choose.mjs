@@ -18,11 +18,11 @@ export function choose(times, current, now = Date.now(), days = 7) {
   return [...best.values()].sort((a, b) => (later(a, b) ? -1 : 1));
 }
 /**
- * `ask()` once more when the connection breaks, twice at most. The robot stands still for minutes while it builds; GitHub hangs up meanwhile,
+ * `ask()` once more when the connection breaks, `times` at most. The robot stands still for minutes while it builds; GitHub hangs up meanwhile,
  * and the first request afterwards goes out on that dead connection: "fetch failed".
  */
-export async function again(ask, pause = 5000) {
-  for (let left = 2; ; left--) {
+export async function again(ask, pause = 5000, times = 2) {
+  for (let left = times; ; left--) {
     try { return await ask(); } catch (e) {
       if (!left) throw e;
       console.warn(`${e.message} (${e.cause?.code ?? e.name}), once more`);
@@ -37,6 +37,15 @@ export function nextBeta(v, tags) {
   const start = `${nextVersion(v)}-beta.`, used = tags.filter(t => t.startsWith(`v${start}`)).map(t => Number(t.slice(start.length + 1)));
   return start + (Math.max(0, ...used) + 1);
 }
+/**
+ * The release that an earlier run made and tried out, but that GitHub didn't publish (it answered HTTP 500 on 2027-01-02). `now`: the version on
+ * main, which is already the new one then; a beta isn't on main. Its file has to be there whole, and be the one that its notes speak of.
+ */
+export const leftover = (releases, now, beta) => releases.find(r => {
+  const file = r.assets.find(a => a.name === 'RythMe-Setup.exe'), sha256 = /^sha256:([0-9a-f]{64})$/.exec(file?.digest)?.[1];
+  return r.draft && r.author.login === 'github-actions[bot]' && (beta ? r.tag_name.startsWith(`v${nextVersion(now)}-beta.`) : r.tag_name === `v${now}`)
+    && file?.state === 'uploaded' && !!sha256 && !!r.body?.includes(sha256);
+});
 /** The changelog with the new version on top. Null when it holds something that is not released yet: that is for a person to finish. */
 export function logged(changelog, version, date, lines) {
   if (/^## not released yet/im.test(changelog)) return null;

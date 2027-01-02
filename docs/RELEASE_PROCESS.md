@@ -56,7 +56,7 @@ Then install the real one through its windows, over the previous version.
 5. The release that is published now is installed, the new one is put over it without a window, and the trial runs again.
 6. Only then: the changelog, a commit on `main`, the tag and the release. An installed RythMe (1.9.0 or newer) fetches it, see `lib/app-update.mjs`.
 
-Nothing is published when something fails; GitHub sends a mail and the next month tries again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
+Nothing is published when something fails; GitHub sends a mail and the next month tries again. When everything passed and only GitHub itself failed at the end, the robot asks again for a few minutes; if that doesn't help, the next run publishes what is ready, or makes the version on `main` again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
 
 **A beta** is made the same way, with *beta* ticked under **Actions → Renew → Run workflow**. Its Electron need only be three days old. It gets a number such as 1.9.1-beta.1, and a tag and a *pre-release* of its own: `main` stays as it is, no RythMe fetches it, and the download link in the README keeps giving the finished version. Who installed a beta moves on to the finished version by themselves.
 
