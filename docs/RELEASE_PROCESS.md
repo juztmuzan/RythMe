@@ -62,7 +62,7 @@ Nothing is published when something fails; GitHub sends a mail and the next mont
 
 To try it without publishing, leave *publish* unticked there, or run `node build/renew.mjs` in a fresh clone (it runs `npm ci` and puts `package.json` back first). To stop the renewals, choose **Disable workflow** there.
 
-It was tried on GitHub on 1 January 2027, up to publishing. Publishing itself happens for the first time with the next new Electron.
+It published its first release, 1.9.1-beta.1, on 2 January 2027. GitHub refused the last request once with HTTP 500, and took the same one from the next run.
 
 It can't see: karaoke and video mode, since GitHub's machines have no graphics card and YouTube turns them away.
 

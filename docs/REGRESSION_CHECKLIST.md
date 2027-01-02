@@ -22,7 +22,7 @@ Tried on 1 January 2027, on one Windows 11 PC and on GitHub's machine.
 | The download link in the README | fetched and compared with what was tested | Passed, same file |
 | Panels and menus stay on the screen | source, three window sizes | Passed |
 | Memory while in use | source, real YouTube, with Task Manager beside it | Passed, see the [results](OPTIMIZATION_RESULTS.md#memory-while-in-use-190) |
-| A release made by the monthly renewal | rehearsed up to publishing | Publishing itself: not tried yet |
+| A release made by the monthly renewal | 1.9.1-beta.1, on GitHub, 2 January 2027 | Passed at the second try. A finished version, which goes to everybody: not tried yet |
 | Karaoke on a card of AMD or Intel | | Not tested |
 | A PC with little memory; listening for an hour | | Not tested |
 | Phone remote and *Send moving photo to phone* with a real phone | | Not tested |
