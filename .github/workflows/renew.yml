@@ -12,6 +12,10 @@ on:
         description: Publish it when everything passes
         type: boolean
         default: false
+      beta:
+        description: As a beta, which no RythMe fetches by itself
+        type: boolean
+        default: false
 
 permissions:
   contents: write # the new version and its release
@@ -41,6 +45,7 @@ jobs:
         working-directory: RythMe
         env:
           PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+          BETA: ${{ inputs.beta }}
         run: node build/renew.mjs
       # GitHub switches a schedule off when nothing happens in a repository for 60 days. Switching it on again starts that count anew.
       - name: Stay switched on

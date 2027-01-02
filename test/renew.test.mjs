@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { again, choose, logged, nextVersion } from '../build/choose.mjs';
+import { later } from '../lib/daily.mjs';
+import { again, choose, logged, nextBeta, nextVersion } from '../build/choose.mjs';
 
 const NOW = Date.parse('2027-06-01'), ago = days => new Date(NOW - days * 864e5).toISOString();
 
@@ -11,6 +12,19 @@ test('the newest Electron that others have tried for a while comes first, the on
   assert.deepEqual(choose(times, '45.8.2', NOW), ['46.3.0', '45.10.0']);
   assert.deepEqual(choose(times, '46.3.0', NOW), []);
   assert.deepEqual(choose({ ...times, '47.0.0': ago(28) }, '46.3.0', NOW), ['47.0.1']);
+});
+
+test('a beta may take a younger Electron, never a younger major', () => {
+  const times = { '45.0.0': ago(200), '45.8.2': ago(20), '45.8.3': ago(4), '45.8.4': ago(2), '46.0.0': ago(10), '46.0.1': ago(5) };
+  assert.deepEqual(choose(times, '45.8.2', NOW), []);
+  assert.deepEqual(choose(times, '45.8.2', NOW, 3), ['45.8.3']);
+});
+
+test('betas are counted, and the version they lead to comes after all of them', () => {
+  assert.equal(nextBeta('1.9.0', ['v1.8.1', 'v1.9.0']), '1.9.1-beta.1');
+  assert.equal(nextBeta('1.9.0', ['v1.9.0', 'v1.9.1-beta.1', 'v1.9.1-beta.9', 'v1.9.1-beta.10', 'v1.9.10-beta.20', '']), '1.9.1-beta.11');
+  const inOrder = ['1.9.0', '1.9.1-beta.1', '1.9.1-beta.2', '1.9.1-beta.10', '1.9.1', '1.9.2-beta.1'];
+  for (const [i, a] of inOrder.entries()) for (const [j, b] of inOrder.entries()) assert.equal(later(a, b), i > j, `${a} after ${b}`);
 });
 
 test('a renewal is a repair, written on top of the changelog', () => {

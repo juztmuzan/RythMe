@@ -58,7 +58,9 @@ Then install the real one through its windows, over the previous version.
 
 Nothing is published when something fails; GitHub sends a mail and the next month tries again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
 
-To try it without publishing, choose **Actions → Renew → Run workflow** on GitHub, or run `node build/renew.mjs` in a fresh clone (it runs `npm ci` and puts `package.json` back first). To stop the renewals, choose **Disable workflow** there.
+**A beta** is made the same way, with *beta* ticked under **Actions → Renew → Run workflow**. Its Electron need only be three days old. It gets a number such as 1.9.1-beta.1, and a tag and a *pre-release* of its own: `main` stays as it is, no RythMe fetches it, and the download link in the README keeps giving the finished version. Who installed a beta moves on to the finished version by themselves.
+
+To try it without publishing, leave *publish* unticked there, or run `node build/renew.mjs` in a fresh clone (it runs `npm ci` and puts `package.json` back first). To stop the renewals, choose **Disable workflow** there.
 
 It was tried on GitHub on 1 January 2027, up to publishing. Publishing itself happens for the first time with the next new Electron.
 
