@@ -1,11 +1,13 @@
-# Keeps RythMe up to date without anybody: once a month it looks for a newer Electron, builds RythMe with it, tries that out, and publishes it.
+# Keeps RythMe up to date without anybody: it looks for a newer Electron, builds RythMe with it, tries that out, and publishes it, about once a month at most.
 # Every installed RythMe then fetches it (lib/app-update.mjs). What it does is in build/renew.mjs and docs/RELEASE_PROCESS.md.
 # No actions of others are used here, only what the machine has on board: nothing that can be taken over, and nothing that needs renewing itself.
 name: Renew
 
 on:
   schedule:
-    - cron: '23 4 5 * *'
+    # Every third day, though it releases less: GitHub may start a schedule hours late, or leave one out. What failed is also tried again sooner.
+    - cron: '23 4 */3 * *'
+    - cron: '7,37 * * * *' # on 2 January 2027 only, to see the schedule work
   workflow_dispatch:
     inputs:
       publish:

@@ -37,6 +37,8 @@ export function nextBeta(v, tags) {
   const start = `${nextVersion(v)}-beta.`, used = tags.filter(t => t.startsWith(`v${start}`)).map(t => Number(t.slice(start.length + 1)));
   return start + (Math.max(0, ...used) + 1);
 }
+/** Whether the schedule may release again: RythMe is 228 MB, so nobody has to fetch it more than about once a month. */
+export const due = (releases, now = Date.now()) => releases.every(r => r.draft || r.prerelease || now - Date.parse(r.published_at) >= 25 * DAY);
 /**
  * The release that an earlier run made and tried out, but that GitHub didn't publish (it answered HTTP 500 on 2027-01-02). `now`: the version on
  * main, which is already the new one then; a beta isn't on main. Its file has to be there whole, and be the one that its notes speak of.

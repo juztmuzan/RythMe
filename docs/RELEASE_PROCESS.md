@@ -47,7 +47,7 @@ Then install the real one through its windows, over the previous version.
 
 ## Renewals without anybody
 
-`.github/workflows/renew.yml` runs on the fifth of every month and starts `build/renew.mjs`. When there is a newer Electron, it makes the next *patch* version by itself:
+`.github/workflows/renew.yml` runs every third day and starts `build/renew.mjs`. When there is a newer Electron and the last release is at least 25 days old, it makes the next *patch* version by itself. It looks more often than it releases because GitHub may start a schedule hours late, or leave one out.
 
 1. Electron that is at least a week old, and a new major version only four weeks after it came out. If the new major doesn't pass, the newest version of the one before is tried.
 2. The npm packages the app uses, within their major version; the newest ffmpeg that is a week old, and the newest yt-dlp.
@@ -56,7 +56,7 @@ Then install the real one through its windows, over the previous version.
 5. The release that is published now is installed, the new one is put over it without a window, and the trial runs again.
 6. Only then: the changelog, a commit on `main`, the tag and the release. An installed RythMe (1.9.0 or newer) fetches it, see `lib/app-update.mjs`.
 
-Nothing is published when something fails; GitHub sends a mail and the next month tries again. When everything passed and only GitHub itself failed at the end, the robot asks again for a few minutes; if that doesn't help, the next run publishes what is ready, or makes the version on `main` again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
+Nothing is published when something fails; GitHub sends a mail and the next run tries again. When everything passed and only GitHub itself failed at the end, the robot asks again for a few minutes; if that doesn't help, the next run publishes what is ready, or makes the version on `main` again. It also stops when `CHANGELOG.md` has a part *Not released yet*: unfinished work on `main` would go out with it. So push such work to a branch.
 
 **A beta** is made the same way, with *beta* ticked under **Actions → Renew → Run workflow**. Its Electron need only be three days old. It gets a number such as 1.9.1-beta.1, and a tag and a *pre-release* of its own: `main` stays as it is, no RythMe fetches it, and the download link in the README keeps giving the finished version. Who installed a beta moves on to the finished version by themselves.
 

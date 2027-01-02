@@ -23,7 +23,7 @@ renderer/js/        the interface
 renderer/css/       glass.css, all styles
 renderer/vendor/    third-party code, see THIRD-PARTY.md
 test/               node --test
-build/              icon, installer script, ffmpeg, yt-dlp, the monthly renewal (renew.mjs, choose.mjs) and the trial of a finished app (try-app.mjs)
+build/              icon, installer script, ffmpeg, yt-dlp, the renewal without anybody (renew.mjs, choose.mjs) and the trial of a finished app (try-app.mjs)
 .github/            the timetable of that renewal (workflows/renew.yml)
 ```
 

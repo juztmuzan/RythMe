@@ -10,7 +10,7 @@ Three layers, from quick to slow. Each finds what the one before it can't.
 | [In the running app](#in-the-running-app) | with every change someone can see or hear | the app from source |
 | [The finished package](#the-finished-package) | before every release | the installer |
 
-GitHub runs them once a month, before the [renewal](RELEASE_PROCESS.md#renewals-without-anybody) publishes anything. It does not run them for a push or a pull request: whoever makes the change does.
+GitHub runs them before the [renewal](RELEASE_PROCESS.md#renewals-without-anybody) publishes anything. It does not run them for a push or a pull request: whoever makes the change does.
 
 ## Automatic tests
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { later } from '../lib/daily.mjs';
-import { again, choose, leftover, logged, nextBeta, nextVersion } from '../build/choose.mjs';
+import { again, choose, due, leftover, logged, nextBeta, nextVersion } from '../build/choose.mjs';
 
 const NOW = Date.parse('2027-06-01'), ago = days => new Date(NOW - days * 864e5).toISOString();
 
@@ -45,6 +45,14 @@ test('what was tried out but not published is found again, and nothing else is',
     ['another version', release('v1.9.2')], ['a beta for everybody', release('v1.9.1-beta.1')], ['not a beta', release('v1.9.1'), true], ['a beta of long ago', release('v1.9.1-beta.1'), true]]) {
     assert.equal(leftover([r, old], '1.9.1', !!beta), undefined, why);
   }
+});
+
+test('looked for often, released once in a while', () => {
+  const out = (days, o = {}) => ({ draft: false, prerelease: false, published_at: ago(days), ...o });
+  assert.equal(due([out(24), out(90)], NOW), false);
+  assert.equal(due([out(25), out(90)], NOW), true);
+  assert.equal(due([out(1, { prerelease: true }), out(1, { draft: true, published_at: null }), out(40)], NOW), true, 'a beta or a draft is nobody\'s update');
+  assert.equal(due([], NOW), true);
 });
 
 test('the schedule leans on nobody else\'s actions', () => {

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { later } from '../lib/daily.mjs';
 import { fetched, trial, unpack } from '../lib/ffmpeg.mjs';
 import { toFile } from '../lib/net.mjs';
-import { again, choose, leftover, logged, nextBeta, nextVersion } from './choose.mjs';
+import { again, choose, due, leftover, logged, nextBeta, nextVersion } from './choose.mjs';
 
 const root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(root, ...p), json = p => JSON.parse(readFileSync(at(p), 'utf8'));
 const publish = process.env.PUBLISH === 'true', beta = process.env.BETA === 'true', CI = !!process.env.GITHUB_ACTIONS, REPO = process.env.GITHUB_REPOSITORY, DAY = 864e5, WEEK = 7 * DAY, AGE = beta || process.env.YOUNG === 'true' ? 3 : 7; // days that Electron has to be out
@@ -96,6 +96,7 @@ async function main() {
   const { time } = await get('https://registry.npmjs.org/electron'), found = choose(time, used, Date.now(), AGE);
   console.log(`Electron ${used}; to try: ${found.join(', ') || 'nothing newer'}`);
   if (publish && !found.length && !redo) return;
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && !redo && !due(there)) return console.log('The last release is less than 25 days old. It waits.');
   const date = new Date().toISOString().slice(0, 10), log = readFileSync(at('CHANGELOG.md'), 'utf8');
   if (publish && !logged(log, version, date, [])) throw new Error('The changelog has changes that are not released: release those by hand first.');
   const was = Object.fromEntries(['electron', ...LIBRARIES].map(n => [n, lockedAt(n)])), outside = await programs();
