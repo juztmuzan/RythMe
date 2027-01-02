@@ -1,6 +1,7 @@
 // Makes the next RythMe without anybody: newer Electron, libraries, ffmpeg and yt-dlp, all tried out. Run by .github/workflows/renew.yml.
 //   node build/renew.mjs             builds and tries, and leaves it at that; with nothing newer it does so with the Electron in use
 //   PUBLISH=true node build/renew.mjs  also raises the version and publishes, and only when there is a newer Electron
+//   YOUNG=true: an Electron that is out for three days will do, in place of a week. By hand only, never on the schedule.
 //   BETA=true, with or without PUBLISH: a beta, with an Electron that may be younger. It goes to who fetches it by hand, and main stays as it is.
 // Nothing is published that fails a test, a trial of the app, or an update of the RythMe that is published now.
 import { execFileSync, execSync } from 'node:child_process';
@@ -13,7 +14,7 @@ import { toFile } from '../lib/net.mjs';
 import { again, choose, leftover, logged, nextBeta, nextVersion } from './choose.mjs';
 
 const root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(root, ...p), json = p => JSON.parse(readFileSync(at(p), 'utf8'));
-const publish = process.env.PUBLISH === 'true', beta = process.env.BETA === 'true', CI = !!process.env.GITHUB_ACTIONS, REPO = process.env.GITHUB_REPOSITORY, DAY = 864e5, WEEK = 7 * DAY, AGE = beta ? 3 : 7; // days that Electron has to be out
+const publish = process.env.PUBLISH === 'true', beta = process.env.BETA === 'true', CI = !!process.env.GITHUB_ACTIONS, REPO = process.env.GITHUB_REPOSITORY, DAY = 864e5, WEEK = 7 * DAY, AGE = beta || process.env.YOUNG === 'true' ? 3 : 7; // days that Electron has to be out
 const run = (cmd, options = {}) => { console.log(`> ${cmd}`); execSync(cmd, { cwd: root, stdio: 'inherit', ...options }); };
 const ask = cmd => execSync(cmd, { cwd: root, encoding: 'utf8', maxBuffer: 64e6 }).trim();
 const web = (url, options) => again(() => fetch(url, options));

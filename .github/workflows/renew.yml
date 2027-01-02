@@ -16,6 +16,10 @@ on:
         description: As a beta, which no RythMe fetches by itself
         type: boolean
         default: false
+      young:
+        description: With an Electron that is out for three days, not a week
+        type: boolean
+        default: false
 
 permissions:
   contents: write # the new version and its release
@@ -46,6 +50,7 @@ jobs:
         env:
           PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
           BETA: ${{ inputs.beta }}
+          YOUNG: ${{ inputs.young }}
         run: node build/renew.mjs
       # GitHub switches a schedule off when nothing happens in a repository for 60 days. Switching it on again starts that count anew.
       - name: Stay switched on
