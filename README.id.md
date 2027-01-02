@@ -13,10 +13,6 @@
   <p><a href="README.md">English</a> · <b>Bahasa Indonesia</b></p>
 </div>
 
-https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
-
-<p align="center"><sub>Musikmu dalam satu menit. Ada juga: <a href="#lirik-kata-demi-kata">lirik dan suara</a> · <a href="#lihat-kebiasaan-dengarmu">harimu dan kebiasaanmu</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">film utuhnya</a> (3 menit, 97 MB).<br>Filmnya dibuat dengan versi 1.6; gambar-gambarnya menunjukkan tampilan RythMe sekarang.</sub></p>
-
 ## Sekilas
 
 <table>
@@ -45,10 +41,6 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 ## Lirik, kata demi kata
 
 RythMe mencari ke sepuluh sumber lirik, memilih versi yang cocok dengan lagunya, lalu menyalakan tiap kata saat dinyanyikan. Terjemahan atau huruf Latin bisa tampil di bawah tiap baris. Tidak ada yang cocok? Tulis sendiri dan atur waktunya dengan mengetuk mengikuti lagu.
-
-https://github.com/user-attachments/assets/61f854c2-ca28-4a71-9749-968751e6a7de
-
-<p align="center"><sub>Lirik, suara, mode video, dan mode ambient dalam satu menit</sub></p>
 
 <p align="center"><img src="docs/images/show-lyrics.webp" alt="Dua gaya lirik: kata-kata besar yang muncul saat dinyanyikan, dan baris sebagai gelembung chat, masing-masing di samping sampul"><br><sub>Dua dari empat gaya: Dinamis dan Chat</sub></p>
 
@@ -82,10 +74,6 @@ Pindai kode QR di **Pengaturan → Kontrol dari HP**, lalu atur musiknya dari so
 
 Statistik per hari, pekan, bulan, dan tahun, kilas balik yang bisa diputar seperti cerita, karakter yang dibaca dari kebiasaanmu, dan streak yang apinya tumbuh setiap hari kamu mendengarkan musik. Semuanya tetap di PC-mu.
 
-https://github.com/user-attachments/assets/cac307f9-f776-4ef2-9985-ceb0d3ab40e2
-
-<p align="center"><sub>Jam tidur, streak, statistik, berbagi, dan remote dari HP dalam satu menit</sub></p>
-
 <p align="center"><img src="docs/images/show-you.webp" alt="Profil dengan waktu mendengarkan, karakter, dan streak; kilas balik; menit minggu ini sebagai grafik batang; streak 40 hari dengan apinya"><br><sub>Profil, kilas balik, statistik, dan streak</sub></p>
 
 ## Untuk dibagikan
@@ -98,7 +86,7 @@ Keduanya bisa disimpan sebagai gambar atau video dengan suara. Poster juga bisa 
 
 Masih ada lagi: lihat [semua fitur](docs/FEATURES.id.md).
 
-<sub>Lagu, artis, sampul, lirik, video, dan orang di poster pada gambar ini rekaan. Filmnya memakai rekaman dan sampul asli milik pemiliknya masing-masing: "BIRDS OF A FEATHER" dari Billie Eilish, "Drunken Sailor" dari The Irish Rovers, dan "さくらさくら" dari はいだしょうこ. Video musiknya <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" dari Vök</a>, sutradara Geoff McAuliffe dan Sean McLean, ditampilkan sebagian dengan <a href="https://creativecommons.org/licenses/by/3.0/deed.id">lisensi Creative Commons Attribution</a>. Musik latar: "Coffee or Tea" dari Michael Ramir C., Mixkit. Gambar dan filmnya memakai menu bahasa Inggris.</sub>
+<sub>Lagu, artis, sampul, lirik, video, dan orang di poster pada gambar ini rekaan. Gambarnya memakai menu bahasa Inggris.</sub>
 
 ## Baru di 1.9
 

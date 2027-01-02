@@ -13,10 +13,6 @@
   <p><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></p>
 </div>
 
-https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
-
-<p align="center"><sub>Your music in one minute. Also: <a href="#lyrics-word-by-word">lyrics and sound</a> · <a href="#see-how-you-listen">your day and your habits</a> · <a href="https://github.com/juztmuzan/RythMe/releases/download/v1.6.0/RythMe-film.mp4">the whole film</a> (3 minutes, 97 MB).<br>The films were made with version 1.6; the pictures show how RythMe looks now.</sub></p>
-
 ## At a glance
 
 <table>
@@ -45,10 +41,6 @@ https://github.com/user-attachments/assets/c6bdd6b3-d7e6-4daf-b8b8-cc9ef0748cfe
 ## Lyrics, word by word
 
 RythMe asks ten lyric sources, picks the version that fits the song, and lights up each word as it is sung. It can add a translation or Latin letters under each line. Nothing fits? Write your own and time it by tapping along.
-
-https://github.com/user-attachments/assets/dcbe0971-2dda-41ed-85eb-575f9b213a54
-
-<p align="center"><sub>Lyrics, sound, video mode and ambient mode in one minute</sub></p>
 
 <p align="center"><img src="docs/images/show-lyrics.webp" alt="Two lyric styles: large words that appear as they are sung, and lines as chat bubbles, each beside the cover"><br><sub>Two of the four styles: Dynamic and Chat</sub></p>
 
@@ -82,10 +74,6 @@ Scan the QR code in **Settings → Control from your phone** and control the mus
 
 Statistics by day, week, month and year, a look back you can play like a story, a character read from your habits, and a streak whose flame grows with every day of music. All of it stays on your PC.
 
-https://github.com/user-attachments/assets/cbbc2207-bf81-4c49-8b76-2378680fd773
-
-<p align="center"><sub>Bedtime, streak, statistics, sharing and the phone remote in one minute</sub></p>
-
 <p align="center"><img src="docs/images/show-you.webp" alt="The profile with listening time, character and streak; the look back; minutes heard this week as a bar chart; a streak of 40 days with its flame"><br><sub>Your profile, look back, statistics and streak</sub></p>
 
 ## Something to share
@@ -98,7 +86,7 @@ Save either as a picture or as a video with sound. A poster can also become a mo
 
 There is more: see [all features](docs/FEATURES.md).
 
-<sub>The songs, artists, covers, lyrics, the video and the person on the poster in these pictures are made up. The films use real recordings and covers, which belong to their owners: "BIRDS OF A FEATHER" by Billie Eilish, "Drunken Sailor" by The Irish Rovers and "さくらさくら" by はいだしょうこ. The music video is <a href="https://www.youtube.com/watch?v=N0icH0bHwcE">"Night &amp; Day" by Vök</a>, directed by Geoff McAuliffe and Sean McLean, shown in part under the <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution licence</a>. Background music: "Coffee or Tea" by Michael Ramir C., from Mixkit.</sub>
+<sub>The songs, artists, covers, lyrics, the video and the person on the poster in these pictures are made up.</sub>
 
 ## New in 1.9
 
